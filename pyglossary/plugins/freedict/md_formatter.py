@@ -11,7 +11,7 @@ import re
 from typing import TYPE_CHECKING, Any
 from urllib.parse import quote
 
-from .formatter import Formatter, linkTarget
+from .formatter import Formatter, FormatterOwner, linkTarget
 
 if TYPE_CHECKING:
 	from collections.abc import Sequence
@@ -45,7 +45,7 @@ class MdFormatter(Formatter):
 
 	defiFormat = "m"
 
-	def __init__(self, owner: Any) -> None:
+	def __init__(self, owner: FormatterOwner) -> None:
 		super().__init__(owner)
 		self._parts: list[str] = []
 		self._bufs: list[list[str]] = []

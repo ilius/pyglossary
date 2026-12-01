@@ -8,9 +8,9 @@ lxml ``htmlfile`` output. It owns all HTML tag and attribute decisions.
 from __future__ import annotations
 
 from io import BytesIO
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, cast
 
-from .formatter import Formatter, linkTarget
+from .formatter import Formatter, FormatterOwner, linkTarget
 
 if TYPE_CHECKING:
 	from collections.abc import Sequence
@@ -49,29 +49,29 @@ class HtmlFormatter(Formatter):
 		"border-radius:0.5ex;"
 	)
 
-	def __init__(self, owner: Any) -> None:
+	def __init__(self, owner: FormatterOwner) -> None:
 		super().__init__(owner)
 		self._hf: T_htmlfile
 
 	@property
 	def _pron_color(self) -> str:
-		return cast("str", self._owner._pron_color)
+		return self._owner._pron_color
 
 	@property
 	def _gram_color(self) -> str:
-		return cast("str", self._owner._gram_color)
+		return self._owner._gram_color
 
 	@property
 	def _usage_color(self) -> str:
-		return cast("str", self._owner._usage_color)
+		return self._owner._usage_color
 
 	@property
 	def _label_color(self) -> str:
-		return cast("str", self._owner._label_color)
+		return self._owner._label_color
 
 	@property
 	def _example_padding(self) -> int:
-		return cast("int", self._owner._example_padding)
+		return self._owner._example_padding
 
 	def formatDocument(self, document: Sequence[Node]) -> str:
 		from lxml import etree as ET

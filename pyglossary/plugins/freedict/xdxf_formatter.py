@@ -8,10 +8,10 @@ which PyGlossary stores separately) that can be read back by the XDXF plugin.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING
 from xml.sax.saxutils import escape, quoteattr
 
-from .formatter import Formatter, linkTarget
+from .formatter import Formatter, FormatterOwner, linkTarget
 
 if TYPE_CHECKING:
 	from collections.abc import Sequence
@@ -42,17 +42,17 @@ class XdxfFormatter(Formatter):
 
 	defiFormat = "x"
 
-	def __init__(self, owner: Any) -> None:
+	def __init__(self, owner: FormatterOwner) -> None:
 		super().__init__(owner)
 		self._parts: list[str] = []
 
 	@property
 	def _usage_color(self) -> str:
-		return cast("str", self._owner._usage_color)
+		return self._owner._usage_color
 
 	@property
 	def _label_color(self) -> str:
-		return cast("str", self._owner._label_color)
+		return self._owner._label_color
 
 	def formatDocument(self, document: Sequence[Node]) -> str:
 		self._parts = []

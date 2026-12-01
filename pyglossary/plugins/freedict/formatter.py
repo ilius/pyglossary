@@ -9,7 +9,7 @@ the node methods and choose which ``defiFormat`` they produce.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Protocol
 
 from .document import (
 	Block,
@@ -29,8 +29,21 @@ from .document import (
 if TYPE_CHECKING:
 	from collections.abc import Sequence
 
+	from pyglossary.stubs.glossary_types import ReaderGlossaryType
 
-__all__ = ["Formatter", "linkTarget"]
+
+__all__ = ["Formatter", "FormatterOwner", "linkTarget"]
+
+
+class FormatterOwner(Protocol):
+	"""Reader attributes that formatters need."""
+
+	_glos: ReaderGlossaryType
+	_pron_color: str
+	_gram_color: str
+	_usage_color: str
+	_label_color: str
+	_example_padding: int
 
 
 class Formatter:
@@ -38,7 +51,7 @@ class Formatter:
 
 	defiFormat = ""
 
-	def __init__(self, owner: Any) -> None:
+	def __init__(self, owner: FormatterOwner) -> None:
 		self._owner = owner
 
 	def formatDocument(
