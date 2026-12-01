@@ -48,12 +48,12 @@ class MdFormatter(Formatter):
 	def __init__(self, owner: Any) -> None:
 		super().__init__(owner)
 		self._parts: list[str] = []
-		self._bufs: list[list[str]] | None = None
+		self._bufs: list[list[str]] = []
 		self._list_levels: list[dict[str, Any]] = []
 
 	def formatDocument(self, document: Sequence[Node]) -> str:
 		self._parts = []
-		self._bufs = None
+		self._bufs = []
 		self._list_levels = []
 		self._writeNodes(document)
 		s = "".join(self._parts)
@@ -62,10 +62,10 @@ class MdFormatter(Formatter):
 		return s.strip()
 
 	def _effective_append(self, s: str) -> None:
-		if self._bufs is None:
-			self._parts.append(s)
-		else:
+		if self._bufs:
 			self._bufs[-1].append(s)
+		else:
+			self._parts.append(s)
 
 	def _appendText(self, text: str) -> None:
 		self._effective_append(text.replace("\xa0", " "))
@@ -77,14 +77,11 @@ class MdFormatter(Formatter):
 		self._effective_append("\n")
 
 	def _writeLink(self, link: Link) -> None:
-		self._bufs = self._bufs or []
 		self._bufs.append([])
 		try:
 			self._writeNodes(link.children)
 		finally:
 			buf_list = self._bufs.pop()
-			if not self._bufs:
-				self._bufs = None
 			label = "".join(buf_list).replace("\xa0", " ").strip()
 			href = linkTarget(link)
 			self._effective_append(f"[{label}]({_md_url(href)})")
@@ -190,15 +187,12 @@ class MdFormatter(Formatter):
 				self._effective_append(contTab + ln + "\n")
 
 	def _writeBlockquote(self, children: Sequence[Node]) -> None:
-		self._bufs = self._bufs or []
 		self._bufs.append([])
 		try:
 			self._writeNodes(children)
 		finally:
 			buf_list = self._bufs.pop()
 			body = "" if not buf_list else "".join(buf_list).strip()
-			if not self._bufs:
-				self._bufs = None
 			if body:
 				if self._parts and not self._parts[-1].endswith("\n"):
 					self._effective_append("\n")
