@@ -215,17 +215,18 @@ class UI(UIBase):
 	def __init__(self, progressbar: bool = True) -> None:  # noqa: ARG002 — API parity
 		UIBase.__init__(self)
 		# Runner constructs UI before `run()`, so widgets must wait for QApplication.
-		if QApplication.instance() is None:
-			QApplication(sys.argv)
+		# Keep a reference: PyQt6 destroys the C++ application when the Python
+		# wrapper is garbage-collected, breaking later QPixmap/QIcon creation.
+		self._qt_app = QApplication.instance()
+		if self._qt_app is None:
+			self._qt_app = QApplication(sys.argv)
 
 		self._qt_app_icon: QIcon | None = None
 		logo_abs = ""
 		if logo and Path(logo).is_file():
 			logo_abs = logo
 			self._qt_app_icon = QIcon(logo)
-			app_inst = QApplication.instance()
-			if app_inst:
-				app_inst.setWindowIcon(self._qt_app_icon)
+			self._qt_app.setWindowIcon(self._qt_app_icon)
 			if sys.platform == "darwin":
 				configure_macos_dock_icon(logo_abs)
 
@@ -846,6 +847,7 @@ class UI(UIBase):
 		app = QApplication.instance()
 		if app is None:
 			app = QApplication(sys.argv)
+		self._qt_app = app
 		self._mw.resize(840, 480)
 		self._mw.show()
 
