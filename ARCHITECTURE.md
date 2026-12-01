@@ -8,7 +8,7 @@ PyGlossary converts **dictionary glossaries** between many file formats. Concept
 
 ## Layers (high level)
 
-![Architecture](./doc/arch/arch.avif)
+![Architecture](./doc/arch/arch-v2.avif)
 
 Interfaces differ in how they collect paths, formats, and options, but they converge on the same **`pyglossary.glossary_v2.Glossary`** API for **read → transform → write**.
 
