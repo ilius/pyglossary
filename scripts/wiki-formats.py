@@ -37,7 +37,6 @@ hasIconSet = {
 	"dicformids",
 	"dict_cc",
 	"dict_cc_split",
-	"digitalnk",
 	"dsl",
 	"epub2",
 	"jmdict",

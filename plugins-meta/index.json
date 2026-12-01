@@ -537,18 +537,6 @@
 		]
 	},
 	{
-		"module": "digitalnk",
-		"lname": "digitalnk",
-		"name": "DigitalNK",
-		"description": "DigitalNK (SQLite3, N-Korean)",
-		"extensions": [],
-		"singleFile": true,
-		"optionsProp": {},
-		"canRead": true,
-		"canWrite": false,
-		"readOptions": {}
-	},
-	{
 		"module": "dikt_json",
 		"lname": "dikt_json",
 		"name": "DiktJson",

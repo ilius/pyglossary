@@ -86,7 +86,6 @@ Web interface
 | [Almaany.com](./doc/p/almaany.md) (Arabic) | 🛢️ | .db | ✅ | ❌ |
 | [Dict.cc source](./doc/p/dict_cc_source.md) 🇩🇪 | 📝 | .tsv | ✅ | ❌ |
 | [Dict.cc](./doc/p/dict_cc.md) 🇩🇪 | 🛢️ | .db | ✅ | ❌ |
-| [DigitalNK](./doc/p/digitalnk.md) 🇰🇵 | 🛢️ | .db | ✅ | |
 | [EDICT2 (CEDICT)](./doc/p/edict2.md) 🇨🇳 | 📝 | (.u8) | ✅ | ❌ |
 | [EPWING](./doc/p/epwing.md) 🇯🇵 | 📁 | | ✅ | ❌ |
 | [JMDict](./doc/p/jmdict.md) 🇯🇵 | 📝 | | ✅ | ❌ |
