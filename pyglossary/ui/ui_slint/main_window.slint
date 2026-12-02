@@ -182,7 +182,10 @@ export component MainWindow inherits Window {
     in-out property <float> progress: 0.0;
     in-out property <string> status-text: "";
     in-out property <bool> converting: false;
+    in-out property <string> about-header;
     in-out property <string> about-text;
+    in-out property <string> authors-text;
+    in-out property <string> license-text;
 
     callback browse-input-file();
     callback browse-input-folder();
@@ -202,6 +205,8 @@ export component MainWindow inherits Window {
         spacing: 4px;
 
         TabWidget {
+            vertical-stretch: 1;
+
             Tab {
                 title: "Convert";
 
@@ -348,87 +353,145 @@ export component MainWindow inherits Window {
                             }
                         }
                     }
+
+                    VerticalLayout {
+                        spacing: 2px;
+
+                        Rectangle {
+                            width: 100%;
+                            height: 6px;
+                            border-radius: 3px;
+                            background: Palette.alternate-background;
+                            clip: true;
+
+                            Rectangle {
+                                x: 0px;
+                                y: 0px;
+                                width: parent.width * min(1, max(0, root.progress));
+                                height: parent.height;
+                                border-radius: parent.border-radius;
+                                background: Palette.accent-background;
+                            }
+                        }
+
+                        HorizontalLayout {
+                            spacing: 6px;
+                            height: 28px;
+
+                            Button {
+                                text: "Clear";
+                                clicked => { root.clear-console(); }
+                            }
+
+                            Text {
+                                text: "Verbosity";
+                                vertical-alignment: center;
+                            }
+
+                            UpComboBox {
+                                model: root.verbosity-levels;
+                                current-value <=> root.verbosity;
+                                selected(value) => {
+                                    root.verbosity-changed(value);
+                                }
+                                width: 140px;
+                            }
+
+                            Text {
+                                text: root.status-text;
+                                color: Palette.foreground;
+                                horizontal-alignment: left;
+                                vertical-alignment: center;
+                                horizontal-stretch: 1;
+                            }
+                        }
+                    }
                 }
             }
 
             Tab {
                 title: "About";
 
-                ScrollView {
-                    VerticalLayout {
-                        padding: 12px;
-                        spacing: 6px;
-                        alignment: start;
+                VerticalLayout {
+                    spacing: 8px;
+                    padding: 8px;
 
-                        Text {
-                            text: "PyGlossary — Slint UI";
-                            font-size: 18px;
-                            font-weight: 700;
-                        }
+                    HorizontalLayout {
+                        spacing: 12px;
 
-                        StyledText {
-                            text: @markdown("[https://github.com/ilius/pyglossary](https://github.com/ilius/pyglossary)");
-                            link-color: Palette.color-scheme == ColorScheme.dark ? #6cb6ff : #0a58ca;
-                            default-font-size: 10pt;
+                        Image {
+                            source: @image-url("pyglossary.png");
+                            width: 64px;
+                            height: 64px;
+                            image-fit: contain;
                         }
 
                         Text {
-                            text: root.about-text;
+                            text: root.about-header;
+                            vertical-alignment: center;
+                            wrap: word-wrap;
+                            horizontal-stretch: 1;
                         }
                     }
-                }
-            }
-        }
 
-        VerticalLayout {
-            spacing: 2px;
+                    TabWidget {
+                        vertical-stretch: 1;
 
-            Rectangle {
-                width: 100%;
-                height: 6px;
-                border-radius: 3px;
-                background: Palette.alternate-background;
-                clip: true;
+                        Tab {
+                            title: "About";
 
-                Rectangle {
-                    x: 0px;
-                    y: 0px;
-                    width: parent.width * min(1, max(0, root.progress));
-                    height: parent.height;
-                    border-radius: parent.border-radius;
-                    background: Palette.accent-background;
-                }
-            }
+                            ScrollView {
+                                VerticalLayout {
+                                    padding: 8px;
+                                    spacing: 6px;
+                                    alignment: start;
 
-            HorizontalLayout {
-                spacing: 6px;
-                height: 28px;
+                                    Text {
+                                        text: root.about-text;
+                                        wrap: word-wrap;
+                                    }
 
-                Button {
-                    text: "Clear";
-                    clicked => { root.clear-console(); }
-                }
+                                    StyledText {
+                                        text: @markdown("[https://github.com/ilius/pyglossary](https://github.com/ilius/pyglossary)");
+                                        link-color: Palette.color-scheme == ColorScheme.dark ? #6cb6ff : #0a58ca;
+                                        default-font-size: 10pt;
+                                    }
+                                }
+                            }
+                        }
 
-                Text {
-                    text: "Verbosity";
-                    vertical-alignment: center;
-                }
+                        Tab {
+                            title: "Authors";
 
-                UpComboBox {
-                    model: root.verbosity-levels;
-                    current-value <=> root.verbosity;
-                    selected(value) => {
-                        root.verbosity-changed(value);
+                            ScrollView {
+                                VerticalLayout {
+                                    padding: 8px;
+                                    alignment: start;
+
+                                    Text {
+                                        text: root.authors-text;
+                                        wrap: word-wrap;
+                                    }
+                                }
+                            }
+                        }
+
+                        Tab {
+                            title: "License";
+
+                            ScrollView {
+                                VerticalLayout {
+                                    padding: 8px;
+                                    alignment: start;
+
+                                    Text {
+                                        text: root.license-text;
+                                        wrap: word-wrap;
+                                    }
+                                }
+                            }
+                        }
                     }
-                    width: 140px;
-                }
-
-                Text {
-                    text: root.status-text;
-                    color: Palette.foreground;
-                    horizontal-alignment: left;
-                    vertical-alignment: center;
-                    horizontal-stretch: 1;
                 }
             }
         }

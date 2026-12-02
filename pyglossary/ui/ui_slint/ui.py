@@ -24,7 +24,6 @@ from typing import TYPE_CHECKING, Any
 
 import slint
 
-from pyglossary.core import homePage
 from pyglossary.glossary_v2 import ConvertArgs, Error, Glossary
 from pyglossary.ui.base import UIBase, aboutText, authors, licenseText
 from pyglossary.utils.os_utils import abspath2
@@ -107,7 +106,10 @@ class UI(UIBase):
 		self.win.console_lines = self.console_lines
 		self.win.verbosity_levels = slint.ListModel(levels)
 		self.win.verbosity = levels[log.getVerbosity()]
-		self.win.about_text = self._aboutText()
+		self.win.about_header = self._aboutHeader()
+		self.win.about_text = aboutText
+		self.win.authors_text = "\n".join(authors).replace("\t", "    ")
+		self.win.license_text = licenseText
 
 		self._logHandler = SlintLogHandler(self)
 		log.addHandler(self._logHandler)
@@ -128,7 +130,7 @@ class UI(UIBase):
 		log.info("Slint UI initialized")
 
 	@staticmethod
-	def _aboutText() -> str:
+	def _aboutHeader() -> str:
 		try:
 			import importlib.metadata as md
 
@@ -137,15 +139,7 @@ class UI(UIBase):
 			slintVersion = ""
 		from pyglossary.ui.version import getAboutHeader
 
-		authorsText = "\n".join(authors).replace("⚫︎", "-").replace("\t", "    ")
-		return "\n\n".join(
-			[
-				getAboutHeader("Slint", slintVersion),
-				f"{aboutText}\nHome page: {homePage}",
-				f"Authors:\n{authorsText}",
-				f"License:\n{licenseText}",
-			],
-		)
+		return getAboutHeader("Slint", slintVersion)
 
 	def _post(self, fn: Callable[[], None]) -> None:
 		"""
