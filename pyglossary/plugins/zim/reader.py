@@ -38,6 +38,8 @@ class _Stats:
 class Reader:
 	"""Read Zimfile glossary files."""
 
+	defiFormats = ["h", "m", "b"]
+
 	_text_unicode_errors = "replace"
 	_html_unicode_errors = "replace"
 	useByteProgress = False

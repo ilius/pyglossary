@@ -69,6 +69,8 @@ __all__ = ["Reader"]
 class Reader:
 	"""Read AppleDict binary glossary files."""
 
+	defiFormats = ["h", "m"]
+
 	useByteProgress = True
 	depends = {
 		"lxml": "lxml",

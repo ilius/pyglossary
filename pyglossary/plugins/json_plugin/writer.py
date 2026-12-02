@@ -29,6 +29,13 @@ __all__ = ["Writer"]
 class Writer:
 	"""Write glossary files in JSON format."""
 
+	defiFormats = {
+		"m": "m",
+		"h": "h",
+		"x": "x",
+		"b": "b",
+	}
+
 	_encoding: str = "utf-8"
 	_enable_info: bool = True
 	_resources: bool = True

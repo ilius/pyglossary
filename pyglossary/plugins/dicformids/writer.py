@@ -59,6 +59,13 @@ language1NormationClassName=de.kugihan.dictionaryformids.translation.NormationEn
 class Writer:
 	"""Write glossary files in Dicformids format."""
 
+	defiFormats = {
+		"m": "m",
+		"h": "h",
+		"x": "x",
+		"b": "",  # dropped
+	}
+
 	def __init__(self, glos: WriterGlossaryType) -> None:
 		self._glos = glos
 		self.linesPerDirectoryFile = 500  # 200

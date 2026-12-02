@@ -40,6 +40,8 @@ BASE_BANK_PATTERN = re.compile(r".+_(meta_)?bank_(\d+).json\Z")
 class Reader:
 	"""Read Yomichan glossary files."""
 
+	defiFormats = ["h", "m", "b"]
+
 	useByteProgress = False
 	compressions = ["zip"]
 

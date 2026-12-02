@@ -28,6 +28,13 @@ __all__ = ["Writer"]
 class Writer(StdWriter):
 	"""Write glossary files in Stardict Merge Syns format."""
 
+	defiFormats = {
+		"m": "m",
+		"h": "h",
+		"x": "x",
+		"b": "b",
+	}
+
 	dictzipSynFile = False
 
 	def fixDefi(self, defi: str, defiFormat: str) -> bytes:  # noqa: ARG002, PLR6301

@@ -24,6 +24,13 @@ __all__ = ["Writer"]
 class Writer:
 	"""Write glossary files in Gettext Po format."""
 
+	defiFormats = {
+		"m": "m",
+		"h": "h",
+		"x": "x",
+		"b": "b",
+	}
+
 	depends = {
 		"polib": "polib",
 	}

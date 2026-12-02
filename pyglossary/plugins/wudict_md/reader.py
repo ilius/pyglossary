@@ -33,6 +33,7 @@ def _container_base(filename: str) -> str:
 
 
 class Reader:
+	defiFormats = ["h"]
 	depends = {"markdown_it": "markdown-it-py"}
 	compressions = ("gz", "dz")  # read here, with decompression bounded (R2.4)
 

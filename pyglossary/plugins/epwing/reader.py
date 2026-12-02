@@ -29,6 +29,8 @@ __all__ = ["Reader"]
 class Reader:
 	"""Read EPWING glossary files."""
 
+	defiFormats = ["h", "m"]
+
 	def __init__(self, glos: ReaderGlossaryType) -> None:
 		self._glos = glos
 		self._yomichan_reader = YomichanReader(glos)

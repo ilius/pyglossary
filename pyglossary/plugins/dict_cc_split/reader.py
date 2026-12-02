@@ -26,6 +26,8 @@ __all__ = ["Reader"]
 class Reader:
 	"""Read dict.cc split glossary files."""
 
+	defiFormats = ["m"]
+
 	useByteProgress = False
 
 	def __init__(self, glos: ReaderGlossaryType) -> None:

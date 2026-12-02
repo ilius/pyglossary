@@ -36,6 +36,8 @@ __all__ = ["Reader"]
 class Reader:
 	"""Read EDICT2 glossary files."""
 
+	defiFormats = ["h"]
+
 	useByteProgress = True
 	depends = {
 		"lxml": "lxml",

@@ -34,6 +34,8 @@ __all__ = ["Reader"]
 class Reader:
 	"""Read StarDict textual glossary files."""
 
+	defiFormats = ["m", "h", "x"]
+
 	useByteProgress = True
 	_encoding: str = "utf-8"
 	_xdxf_to_html: bool = True

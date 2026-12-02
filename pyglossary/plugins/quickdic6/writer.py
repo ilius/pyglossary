@@ -44,6 +44,13 @@ _defaultNormalizerRules = (
 class Writer:
 	"""Write glossary files in QuickDic 6 format."""
 
+	defiFormats = {
+		"m": "m",
+		"h": "h",
+		"x": "h",
+		"b": "",  # dropped
+	}
+
 	_normalizer_rules = ""
 
 	def __init__(self, glos: WriterGlossaryType) -> None:

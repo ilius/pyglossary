@@ -37,6 +37,8 @@ __all__ = ["Reader"]
 class Reader:
 	"""Read Wiktextract glossary files."""
 
+	defiFormats = ["h"]
+
 	useByteProgress = True
 	compressions = stdCompressions
 	depends = {

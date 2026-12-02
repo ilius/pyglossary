@@ -28,6 +28,8 @@ __all__ = ["Reader"]
 class Reader:
 	"""Read Gettext Po glossary files."""
 
+	defiFormats = ["m", "h", "b"]
+
 	useByteProgress = False
 	depends = {
 		"polib": "polib",

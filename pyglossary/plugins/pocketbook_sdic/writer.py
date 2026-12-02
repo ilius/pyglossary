@@ -466,6 +466,13 @@ def _write_sdic_file(
 class Writer:
 	"""Write glossary files in Pocketbook Sdic format."""
 
+	defiFormats = {
+		"m": "m",
+		"h": "h",
+		"x": "x",
+		"b": "",  # dropped
+	}
+
 	_metadata_dir: str = ""
 	_collates_path: str = ""
 	_keyboard_path: str = ""

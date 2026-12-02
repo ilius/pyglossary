@@ -52,6 +52,13 @@ def escapeDefi(defi: str) -> str:
 class Writer:
 	"""Write glossary files in Ebook Kobo Dictfile format."""
 
+	defiFormats = {
+		"m": "m",
+		"h": "h",
+		"x": "x",
+		"b": "b",
+	}
+
 	_encoding: str = "utf-8"
 
 	@staticmethod

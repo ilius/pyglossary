@@ -41,6 +41,8 @@ __all__ = ["Reader"]
 class Reader:
 	"""Read QuickDic 6 glossary files."""
 
+	defiFormats = ["h", "m"]
+
 	useByteProgress = False
 	depends = {
 		"icu": "pyicu",

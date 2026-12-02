@@ -69,6 +69,8 @@ def _sniffImageMime(data: bytes) -> str:
 class Reader:
 	"""Read StarDict glossary files."""
 
+	defiFormats = ["h", "m", "x", "b"]
+
 	useByteProgress = False
 	_xdxf_to_html: bool = True
 	_xsl: bool = False

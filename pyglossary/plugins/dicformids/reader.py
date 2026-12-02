@@ -28,6 +28,8 @@ __all__ = ["Reader"]
 class Reader:
 	"""Read Dicformids glossary files."""
 
+	defiFormats = ["m", "h"]
+
 	useByteProgress = False
 	re_number = re.compile(r"\d+")
 

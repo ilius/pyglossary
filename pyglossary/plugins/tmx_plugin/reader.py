@@ -32,6 +32,8 @@ _XMLLANG = "{http://www.w3.org/XML/1998/namespace}lang"
 class Reader:
 	"""Read Tmx glossary files."""
 
+	defiFormats = ["h"]
+
 	useByteProgress = True
 	compressions = stdCompressions
 	depends = {

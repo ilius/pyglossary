@@ -31,6 +31,13 @@ __all__ = ["Writer"]
 class Writer:
 	"""Write glossary files in StarDict textual format."""
 
+	defiFormats = {
+		"m": "m",
+		"h": "h",
+		"x": "x",
+		"b": "b",
+	}
+
 	_encoding: str = "utf-8"
 
 	compressions = stdCompressions

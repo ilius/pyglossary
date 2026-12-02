@@ -39,6 +39,13 @@ __all__ = ["Writer"]
 class Writer:
 	"""Write glossary files in Aard2 SLOB format."""
 
+	defiFormats = {
+		"m": "mh",
+		"h": "h",
+		"x": "m",
+		"b": "b",
+	}
+
 	depends = {
 		"icu": "pyicu",
 	}

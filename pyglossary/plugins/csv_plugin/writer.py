@@ -55,6 +55,13 @@ def _escapeAlt(alt: str) -> str:
 class Writer:
 	"""Write glossary files in Csv format."""
 
+	defiFormats = {
+		"m": "m",
+		"h": "h",
+		"x": "x",
+		"b": "b",
+	}
+
 	compressions = stdCompressions
 
 	_encoding: str = "utf-8"

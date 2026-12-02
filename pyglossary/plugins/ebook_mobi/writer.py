@@ -69,6 +69,13 @@ class GroupStateBySize:
 class Writer(EbookWriter):
 	"""Write glossary files in MOBI ebook format."""
 
+	defiFormats = {
+		"m": "m",
+		"h": "h",
+		"x": "x",
+		"b": "b",
+	}
+
 	_compress: bool = False
 	_keep: bool = False
 	_kindlegen_path: str = ""

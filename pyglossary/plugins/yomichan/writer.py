@@ -66,6 +66,13 @@ def _compilePat(pattern: str) -> re.Pattern[str] | None:
 class Writer:
 	"""Write glossary files in Yomichan format."""
 
+	defiFormats = {
+		"m": "m",
+		"h": "m",
+		"x": "m",
+		"b": "",  # dropped
+	}
+
 	depends = {
 		"bs4": "beautifulsoup4",
 	}

@@ -95,6 +95,8 @@ def _resolveWithin(root: str, baseDir: str, relPath: str) -> str | None:
 class Reader:
 	"""Read Dsl glossary files."""
 
+	defiFormats = ["h", "m"]
+
 	useByteProgress = True
 	compressions = stdCompressions + ("dz",)
 

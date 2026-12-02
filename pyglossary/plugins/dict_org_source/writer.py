@@ -21,6 +21,13 @@ __all__ = ["Writer"]
 class Writer:
 	"""Write glossary files in DICT.org source format."""
 
+	defiFormats = {
+		"m": "m",
+		"h": "mh",
+		"x": "mx",
+		"b": "",  # dropped
+	}
+
 	_remove_html_all: bool = True
 
 	def __init__(self, glos: WriterGlossaryType) -> None:

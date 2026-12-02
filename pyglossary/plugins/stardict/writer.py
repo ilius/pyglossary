@@ -94,6 +94,13 @@ class _MultipartState:
 class Writer:
 	"""Write glossary files in StarDict format."""
 
+	defiFormats = {
+		"m": "m",
+		"h": "h",
+		"x": "x",
+		"b": "b",
+	}
+
 	_large_file: bool = False
 	_dictzip: bool = False
 	_dictzip_syn: bool = False

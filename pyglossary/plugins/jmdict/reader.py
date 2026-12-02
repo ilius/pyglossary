@@ -38,6 +38,8 @@ __all__ = ["Reader"]
 class Reader:
 	"""Read JMdict glossary files."""
 
+	defiFormats = ["h"]
+
 	useByteProgress = True
 	compressions = stdCompressions
 	depends = {

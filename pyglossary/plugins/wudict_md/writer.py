@@ -34,6 +34,12 @@ def _text_html(s: str) -> str:
 
 
 class Writer:
+	defiFormats = {
+		"m": "m",
+		"h": "m",
+		"x": "m",
+		"b": "b",
+	}
 	depends = {"markdown_it": "markdown-it-py"}
 
 	_mode: str = "html"

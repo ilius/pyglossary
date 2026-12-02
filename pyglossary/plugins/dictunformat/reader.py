@@ -22,6 +22,8 @@ __all__ = ["Reader"]
 class Reader(TextGlossaryReader):
 	"""Read Dictunformat glossary files."""
 
+	defiFormats = ["m", "h"]
+
 	useByteProgress = True
 	_headword_separator = ";   "
 	# https://github.com/cheusov/dictd/blob/master/dictfmt/dictunformat.in#L14

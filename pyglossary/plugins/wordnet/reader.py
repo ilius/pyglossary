@@ -379,6 +379,8 @@ class WordNet:
 class Reader:
 	"""Read Wordnet glossary files."""
 
+	defiFormats = ["m"]
+
 	useByteProgress = False
 	_gram_color: str = "green"
 	_word_title: bool = False

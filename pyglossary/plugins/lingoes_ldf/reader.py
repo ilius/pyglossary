@@ -25,6 +25,8 @@ __all__ = ["Reader"]
 class Reader(TextGlossaryReader):
 	"""Read Lingoes LDF glossary files."""
 
+	defiFormats = ["h", "m", "b"]
+
 	useByteProgress = True
 	compressions = stdCompressions
 

@@ -82,6 +82,13 @@ def _fixFilename(fname: str) -> str:
 class Writer:
 	"""Write glossary files in Kobo ebook format."""
 
+	defiFormats = {
+		"m": "m",
+		"h": "h",
+		"x": "x",
+		"b": "",  # dropped
+	}
+
 	WORDS_FILE_NAME = "words"
 
 	depends = {

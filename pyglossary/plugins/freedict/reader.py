@@ -46,6 +46,8 @@ __all__ = ["Reader"]
 class Reader:
 	"""Read Freedict glossary files."""
 
+	defiFormats = ["h", "x", "m"]
+
 	useByteProgress = True
 	compressions = stdCompressions
 	depends = {

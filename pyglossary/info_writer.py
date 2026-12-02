@@ -57,6 +57,13 @@ class _Counters:
 class InfoWriter:
 	"""Write glossary info metadata files."""
 
+	defiFormats = {
+		"m": "",  # dropped
+		"h": "",  # dropped
+		"x": "",  # dropped
+		"b": "",  # dropped
+	}
+
 	def __init__(self, glos: WriterGlossaryType) -> None:
 		self._glos = glos
 		self._filename = ""

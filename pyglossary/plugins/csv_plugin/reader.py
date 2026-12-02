@@ -75,6 +75,8 @@ def _splitAlts(text: str) -> list[str]:
 class Reader:
 	"""Read Csv glossary files."""
 
+	defiFormats = ["m", "h", "b"]
+
 	useByteProgress = True
 	compressions = stdCompressions
 

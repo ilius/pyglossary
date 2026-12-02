@@ -76,6 +76,8 @@ class Reader(
 ):
 	"""Read Babylon BGL glossary files."""
 
+	defiFormats = ["h", "m", "b"]
+
 	useByteProgress = False
 
 	_default_encoding_overwrite: str = ""

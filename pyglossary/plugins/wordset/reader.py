@@ -27,6 +27,8 @@ __all__ = ["Reader"]
 class Reader:
 	"""Read Wordset glossary files."""
 
+	defiFormats = ["h"]
+
 	useByteProgress = False
 	_encoding: str = "utf-8"
 

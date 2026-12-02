@@ -50,6 +50,13 @@ class Writer(EbookWriter):
 
 	"""Write glossary files in EPUB-2 ebook format."""
 
+	defiFormats = {
+		"m": "m",
+		"h": "h",
+		"x": "x",
+		"b": "b",
+	}
+
 	MIMETYPE_CONTENTS = "application/epub+zip"
 	CONTAINER_XML_CONTENTS = """<?xml version="1.0" encoding="UTF-8" ?>
 <container version="1.0"

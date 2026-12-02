@@ -22,6 +22,13 @@ __all__ = ["Writer"]
 class Writer:
 	"""Write glossary files in Sql format."""
 
+	defiFormats = {
+		"m": "m",
+		"h": "h",
+		"x": "x",
+		"b": "",  # dropped
+	}
+
 	_encoding: str = "utf-8"
 	_info_keys: list[str] | None = None
 	_add_extra_info: bool = True

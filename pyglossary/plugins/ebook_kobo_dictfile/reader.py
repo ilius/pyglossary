@@ -40,6 +40,8 @@ __all__ = ["Reader"]
 class Reader(TextGlossaryReader):
 	"""Read Ebook Kobo Dictfile glossary files."""
 
+	defiFormats = ["h", "m", "b"]
+
 	useByteProgress = True
 	depends = {
 		"mistune": "mistune",

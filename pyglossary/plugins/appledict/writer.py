@@ -290,6 +290,13 @@ def _write_plist(  # noqa: PLR0913
 class Writer:
 	"""Write glossary files in AppleDict format."""
 
+	defiFormats = {
+		"m": "m",
+		"h": "h",
+		"x": "h",
+		"b": "b",
+	}
+
 	depends = {
 		"lxml": "lxml",
 		"bs4": "beautifulsoup4",

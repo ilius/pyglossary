@@ -47,6 +47,8 @@ __all__ = ["Reader"]
 class Reader:
 	"""Read Octopus MDict (new) glossary files."""
 
+	defiFormats = ["h", "m", "b"]
+
 	useByteProgress = False
 	_encoding: str = ""
 	_substyle: bool = True

@@ -43,6 +43,8 @@ NS_D = "http://www.apple.com/DTDs/DictionaryService-1.0.rng"
 class Reader:
 	"""Read AppleDict glossary files."""
 
+	defiFormats = ["h"]
+
 	useByteProgress = False
 	depends = {
 		"lxml": "lxml",

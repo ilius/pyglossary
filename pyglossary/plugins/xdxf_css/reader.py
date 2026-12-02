@@ -65,6 +65,8 @@ __all__ = ["Reader"]
 class Reader:
 	"""Read XDXF CSS glossary files."""
 
+	defiFormats = ["h", "b"]
+
 	useByteProgress = True
 	compressions = stdCompressions
 	depends = {

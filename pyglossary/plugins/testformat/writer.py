@@ -22,6 +22,13 @@ __all__ = ["Writer"]
 class Writer:
 	"""Write glossary files in Testformat format."""
 
+	defiFormats = {
+		"m": "",  # dropped
+		"h": "",  # dropped
+		"x": "",  # dropped
+		"b": "",  # dropped
+	}
+
 	def __init__(self, glos: WriterGlossaryType) -> None:
 		self._glos = glos
 		self._filename = ""

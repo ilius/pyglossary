@@ -63,6 +63,13 @@ h6 {{ font-size: 1.0em;}}
 class Writer:
 	"""Write glossary files in Html Dir format."""
 
+	defiFormats = {
+		"m": "m",
+		"h": "h",
+		"x": "x",
+		"b": "b",
+	}
+
 	_encoding: str = "utf-8"
 	_resources: bool = True
 	_max_file_size: int = 102400

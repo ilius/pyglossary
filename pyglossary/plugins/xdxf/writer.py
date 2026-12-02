@@ -25,6 +25,13 @@ __all__ = ["Writer"]
 class Writer:
 	"""Write glossary files in XDXF format."""
 
+	defiFormats = {
+		"m": "",  # dropped
+		"h": "",  # dropped
+		"x": "x",
+		"b": "",  # dropped
+	}
+
 	_encoding: str = "utf-8"
 
 	def __init__(self, glos: WriterGlossaryType) -> None:

@@ -138,6 +138,13 @@ GZIP_OFFSET = 64
 class Writer:
 	"""Write glossary files in Babylon BGL format."""
 
+	defiFormats = {
+		"m": "m",
+		"h": "h",
+		"x": "x",
+		"b": "b",
+	}
+
 	compressions = stdCompressions
 
 	def __init__(self, glos: WriterGlossaryType) -> None:

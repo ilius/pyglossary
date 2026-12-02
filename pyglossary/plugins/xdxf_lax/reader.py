@@ -65,6 +65,8 @@ if TYPE_CHECKING:
 class Reader:
 	"""Read XDXF lax glossary files."""
 
+	defiFormats = ["h", "x"]
+
 	useByteProgress = True
 	compressions = stdCompressions
 	depends = {

@@ -118,6 +118,8 @@ def _pos_name(pos: str) -> str:
 class Reader(TextGlossaryReader):
 	"""Read word frequency info glossary files."""
 
+	defiFormats = ["h", "b"]
+
 	useByteProgress = True
 	_gram_color: str = "green"
 

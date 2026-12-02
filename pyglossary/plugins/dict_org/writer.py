@@ -63,6 +63,13 @@ def _installToDictd(filename: str, dictzip: bool) -> None:
 class Writer:
 	"""Write glossary files in DICT.org format."""
 
+	defiFormats = {
+		"m": "m",
+		"h": "h",
+		"x": "x",
+		"b": "",  # dropped
+	}
+
 	_dictzip: bool = False
 	_install: bool = True
 

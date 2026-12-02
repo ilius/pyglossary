@@ -21,6 +21,8 @@ __all__ = ["Reader"]
 class Reader(TextGlossaryReader):
 	"""Read Tabfile glossary files."""
 
+	defiFormats = ["m", "h", "b"]
+
 	useByteProgress = True
 
 	@classmethod

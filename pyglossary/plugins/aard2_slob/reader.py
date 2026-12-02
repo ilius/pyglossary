@@ -38,6 +38,8 @@ __all__ = ["Reader"]
 class Reader:
 	"""Read Aard2 SLOB glossary files."""
 
+	defiFormats = ["h", "m", "b"]
+
 	useByteProgress = False
 	depends = {
 		"icu": "pyicu",  # >=1.5

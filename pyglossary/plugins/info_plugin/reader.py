@@ -24,6 +24,8 @@ __all__ = ["Reader"]
 class Reader:
 	"""Read glossary info glossary files."""
 
+	defiFormats = []
+
 	useByteProgress = False
 
 	def __init__(self, glos: ReaderGlossaryType) -> None:

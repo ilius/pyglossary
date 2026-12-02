@@ -33,6 +33,7 @@ class _DictEntry:
 
 
 class Reader:
+	defiFormats = ["h"]
 	useByteProgress = False
 	depends = {
 		"pyparsing": "pyparsing",

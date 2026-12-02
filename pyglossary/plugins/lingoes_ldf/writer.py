@@ -26,6 +26,13 @@ __all__ = ["Writer"]
 class Writer:
 	"""Write glossary files in Lingoes LDF format."""
 
+	defiFormats = {
+		"m": "m",
+		"h": "h",
+		"x": "x",
+		"b": "b",
+	}
+
 	compressions = stdCompressions
 
 	_newline: str = "\n"

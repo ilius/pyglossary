@@ -97,6 +97,13 @@ class _ZimItem:
 class Writer:
 	"""Write glossary files in Zim format."""
 
+	defiFormats = {
+		"m": "h",
+		"h": "h",
+		"x": "h",
+		"b": "b",
+	}
+
 	depends = {
 		"libzim": "libzim>=4.0",
 	}
