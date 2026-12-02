@@ -207,7 +207,7 @@
 			".dictionary",
 			".data"
 		],
-		"singleFile": true,
+		"singleFile": false,
 		"optionsProp": {
 			"html": {
 				"class": "BoolOption",
@@ -218,17 +218,51 @@
 				"class": "BoolOption",
 				"type": "bool",
 				"comment": "Turn every entry's definition into an HTML document"
+			},
+			"clean_html": {
+				"class": "BoolOption",
+				"type": "bool",
+				"comment": "use BeautifulSoup parser"
+			},
+			"css": {
+				"class": "StrOption",
+				"type": "str",
+				"customValue": true,
+				"comment": "custom .css file path"
+			},
+			"indexes": {
+				"class": "StrOption",
+				"type": "str",
+				"customValue": false,
+				"values": [
+					"",
+					"ru",
+					"zh"
+				],
+				"comment": "Additional indexes to dictionary entries"
 			}
 		},
 		"canRead": true,
-		"canWrite": false,
+		"canWrite": true,
 		"readOptions": {
 			"html": true,
 			"html_full": true
 		},
+		"writeOptions": {
+			"clean_html": true,
+			"css": "",
+			"indexes": ""
+		},
 		"readDepends": {
 			"lxml": "lxml",
 			"biplist": "biplist"
+		},
+		"writeDepends": {
+			"lxml": "lxml",
+			"bs4": "beautifulsoup4",
+			"html5lib": "html5lib",
+			"colorize_pinyin": "colorize-pinyin",
+			"pymorphy3": "pymorphy3"
 		}
 	},
 	{
