@@ -94,7 +94,7 @@ Configuration Parameters
      - ``--unescape-word-links``
      - bool
      - ``false``
-     - Unescape Term/Entry Links
+     - Unescape term/entry links
    * - ``color.enable.cmd.unix``
      - ``--no-color``
      - bool

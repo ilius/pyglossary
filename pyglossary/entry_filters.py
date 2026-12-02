@@ -1,10 +1,11 @@
 """
 Entry filter classes for glossary conversion.
 
-Each filter subclasses ``EntryFilter`` and implements ``prepare()`` and
-``run(entry)`` — returning a modified entry or ``None`` to skip it. Filters are
-registered in ``entryFiltersRules`` and toggled from glossary config (e.g.
-``lower``, ``remove_html``, ``prevent_duplicate_terms``).
+Each filter subclasses ``EntryFilter``, implements ``run(entry)`` — returning a
+modified entry or ``None`` to skip it — and may override ``prepare()`` to set up
+state once glossary info is available. Filters are registered in
+``entryFiltersRules`` and toggled from glossary config (e.g. ``lower``,
+``remove_html``, ``prevent_duplicate_terms``).
 
 Built-in filters cover whitespace trimming, HTML cleanup, Markdown→HTML, RTL
 definitions, Arabic diacritics, duplicate-term prevention, regex skips, and
@@ -113,7 +114,7 @@ class TrimWhitespaces(EntryFilter):
 
 
 class NonEmptyTermFilter(EntryFilter):
-	"""Filter to skip entries with empty terms."""
+	"""Skip entries with empty terms."""
 
 	name = "non_empty_term"
 	desc = "Skip entries with empty terms"
@@ -125,7 +126,7 @@ class NonEmptyTermFilter(EntryFilter):
 
 
 class NonEmptyDefiFilter(EntryFilter):
-	"""Filter to skip entries with empty definition."""
+	"""Skip entries with empty definition."""
 
 	name = "non_empty_defi"
 	desc = "Skip entries with empty definition"
@@ -186,7 +187,7 @@ class LowerTerm(EntryFilter):
 
 
 class RTLDefi(EntryFilter):
-	"""Filter to make definitions right-to-left."""
+	"""Make definitions right-to-left."""
 
 	name = "rtl"
 	desc = "Make definition right-to-left"
@@ -281,10 +282,10 @@ class RemoveHtmlTags(EntryFilter):
 
 
 class StripFullHtml(EntryFilter):
-	"""Replace a full HTML document with it's body."""
+	"""Replace a full HTML document with its body."""
 
 	name = "strip_full_html"
-	desc = "Replace a full HTML document with it's body"
+	desc = "Replace a full HTML document with its body"
 
 	def __init__(
 		self,
@@ -354,10 +355,10 @@ class NormalizeHtml(EntryFilter):
 
 
 class SkipDataEntry(EntryFilter):
-	"""Skip resources / data entries."""
+	"""Skip resources/data files."""
 
 	name = "skip_resources"
-	desc = "Skip resources / data files"
+	desc = "Skip resources/data files"
 
 	def run(self, entry: EntryType) -> EntryType | None:  # noqa: PLR6301
 		if entry.isData():
@@ -366,10 +367,10 @@ class SkipDataEntry(EntryFilter):
 
 
 class LanguageCleanup(EntryFilter):
-	"""Language-specific cleanup/fixes."""
+	"""Apply language-specific cleanup/fixes."""
 
 	name = "lang"
-	desc = "Language-specific cleanup/fixes"
+	desc = "Apply language-specific cleanup/fixes"
 
 	def __init__(self, glos: _GlossaryType) -> None:
 		EntryFilter.__init__(self, glos)
@@ -400,7 +401,7 @@ class LanguageCleanup(EntryFilter):
 
 class PreventDuplicateTerms(EntryFilter):
 	"""
-	Filter to prevent duplicate terms in many entries.
+	Prevent duplicate terms in many entries.
 	Multiple terms in a single entry are treated as one combined term.
 	"""
 
@@ -498,10 +499,10 @@ class TrimArabicDiacritics(EntryFilter):
 
 
 class UnescapeTermLinks(EntryFilter):
-	"""Unescape Term/Entry Links."""
+	"""Unescape term/entry links."""
 
 	name = "unescape_word_links"  # used in config, do not change
-	desc = "Unescape Term/Entry Links"
+	desc = "Unescape term/entry links"
 
 	def __init__(self, glos: _GlossaryType) -> None:
 		from .utils.html_utils import unescape_unicode
@@ -524,10 +525,10 @@ class UnescapeTermLinks(EntryFilter):
 
 
 class ShowMaxMemoryUsage(EntryFilter):
-	"""Show Max Memory Usage."""
+	"""Show max memory usage."""
 
 	name = "max_memory_usage"
-	desc = "Show Max Memory Usage"
+	desc = "Show max memory usage"
 	MAX_TERM_LEN = 30
 
 	def __init__(self, glos: _GlossaryType) -> None:

@@ -361,7 +361,7 @@ class GlossaryCommon(GlossaryInfo, GlossaryProgress):  # noqa: PLR0904
 	) -> None:
 		"""
 		Add entry filter "strip_full_html"
-		to replace a full HTML document with it's body in entry definition.
+		to replace a full HTML document with its body in entry definition.
 		"""
 		name = StripFullHtml.name
 		if name in self._entryFiltersName:
