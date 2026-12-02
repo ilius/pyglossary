@@ -54,8 +54,8 @@ component UpComboBox inherits Rectangle {
     }
 
     HorizontalLayout {
-        padding-left: 8px;
-        padding-right: 8px;
+        padding-left: 6px;
+        padding-right: 6px;
         spacing: 4px;
         Text {
             text: root.current-value;
@@ -145,7 +145,7 @@ component UpComboBox inherits Rectangle {
                     }
 
                     HorizontalLayout {
-                        padding-left: 8px;
+                        padding-left: 6px;
                         Text {
                             text: item;
                             vertical-alignment: center;
@@ -167,10 +167,10 @@ component UpComboBox inherits Rectangle {
 export component MainWindow inherits Window {
     title: "PyGlossary (Slint)";
     icon: @image-url("pyglossary.png");
-    preferred-width: 960px;
-    preferred-height: 520px;
-    min-width: 760px;
-    min-height: 440px;
+    preferred-width: 600px;
+    preferred-height: 450px;
+    min-width: 400px;
+    min-height: 400px;
     // state, read/written from Python (ui.py)
     in-out property <string> input-file-path: "";
     in-out property <string> output-file-path: "";
@@ -198,19 +198,19 @@ export component MainWindow inherits Window {
     callback output-file-edited(string);
 
     VerticalLayout {
-        padding: 8px;
-        spacing: 8px;
+        padding: 4px;
+        spacing: 4px;
 
         TabWidget {
             Tab {
                 title: "Convert";
 
                 VerticalLayout {
-                    spacing: 10px;
-                    padding: 6px;
+                    spacing: 4px;
+                    padding: 4px;
 
                     HorizontalLayout {
-                        spacing: 6px;
+                        spacing: 3px;
                         Text {
                             text: "Input File:";
                             vertical-alignment: center;
@@ -241,7 +241,7 @@ export component MainWindow inherits Window {
                     }
 
                     HorizontalLayout {
-                        spacing: 6px;
+                        spacing: 3px;
                         Text {
                             text: "Input Format:";
                             vertical-alignment: center;
@@ -256,11 +256,11 @@ export component MainWindow inherits Window {
                     }
 
                     Rectangle {
-                        height: 6px;
+                        height: 4px;
                     }
 
                     HorizontalLayout {
-                        spacing: 6px;
+                        spacing: 3px;
                         Text {
                             text: "Output File:";
                             vertical-alignment: center;
@@ -283,7 +283,7 @@ export component MainWindow inherits Window {
                     }
 
                     HorizontalLayout {
-                        spacing: 6px;
+                        spacing: 3px;
                         Text {
                             text: "Output Format:";
                             vertical-alignment: center;
@@ -298,11 +298,11 @@ export component MainWindow inherits Window {
                     }
 
                     Rectangle {
-                        height: 4px;
+                        height: 2px;
                     }
 
                     HorizontalLayout {
-                        spacing: 6px;
+                        spacing: 3px;
                         UpComboBox {
                             // "Options" is only the closed-state caption, not
                             // a model entry, so the popup lists actions only
@@ -334,7 +334,7 @@ export component MainWindow inherits Window {
 
                         ScrollView {
                             VerticalLayout {
-                                padding: 6px;
+                                padding: 4px;
                                 spacing: 2px;
                                 alignment: start;
 
@@ -356,8 +356,8 @@ export component MainWindow inherits Window {
 
                 ScrollView {
                     VerticalLayout {
-                        padding: 16px;
-                        spacing: 8px;
+                        padding: 12px;
+                        spacing: 6px;
                         alignment: start;
 
                         Text {
@@ -401,7 +401,7 @@ export component MainWindow inherits Window {
             }
 
             HorizontalLayout {
-                spacing: 8px;
+                spacing: 6px;
                 height: 28px;
 
                 Button {

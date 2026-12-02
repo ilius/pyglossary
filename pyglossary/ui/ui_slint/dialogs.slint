@@ -48,7 +48,7 @@ component OkCancelRow {
     forward-focus: ok-btn;
 
     HorizontalLayout {
-        spacing: 8px;
+        spacing: 6px;
         alignment: end;
         Button {
             text: root.cancel-text;
@@ -127,8 +127,8 @@ export component FormatPickerDialog inherits Window {
         }
 
         VerticalLayout {
-            spacing: 8px;
-            padding: 8px;
+            spacing: 6px;
+            padding: 6px;
 
             search-input := LineEdit {
                 placeholder-text: "Search formats…";
@@ -245,8 +245,8 @@ export component ThemeDialog inherits Window {
         }
 
         VerticalLayout {
-            spacing: 12px;
-            padding: 12px;
+            spacing: 6px;
+            padding: 8px;
 
             Text {
                 text: "Widget style. Takes effect after restarting the app.";
@@ -325,7 +325,7 @@ export component AlertDialog inherits Dialog {
         dismiss => { root.ok-clicked(); }
 
         VerticalLayout {
-            padding: 16px;
+            padding: 12px;
             Text {
                 text: root.message;
                 wrap: word-wrap;
@@ -359,8 +359,8 @@ export component ConfirmDialog inherits Window {
         dismiss => { root.cancel-clicked(); }
 
         VerticalLayout {
-            spacing: 8px;
-            padding: 12px;
+            spacing: 6px;
+            padding: 8px;
 
             Text {
                 text: root.message;
@@ -417,8 +417,8 @@ export component OptionsDialog inherits Window {
         dismiss => { root.cancel(); }
 
         VerticalLayout {
-            spacing: 8px;
-            padding: 12px;
+            spacing: 6px;
+            padding: 8px;
 
             Text {
                 text: root.title-text;
@@ -428,7 +428,7 @@ export component OptionsDialog inherits Window {
 
             ScrollView {
                 VerticalLayout {
-                    spacing: 10px;
+                    spacing: 6px;
                     padding: 4px;
                     alignment: start;
 
@@ -449,8 +449,8 @@ export component OptionsDialog inherits Window {
 
                         // fixed height: ComboBox would otherwise stretch vertically
                         if opt.kind != "bool": HorizontalLayout {
-                            spacing: 8px;
-                            height: 32px;
+                            spacing: 6px;
+                            height: 28px;
                             Text {
                                 text: opt.name;
                                 vertical-alignment: center;
@@ -522,11 +522,11 @@ export component GeneralOptionsDialog inherits Window {
         dismiss => { root.cancel(); }
 
         VerticalLayout {
-            spacing: 10px;
-            padding: 12px;
+            spacing: 6px;
+            padding: 8px;
 
             HorizontalLayout {
-                spacing: 8px;
+                spacing: 6px;
                 Switch {
                     text: "Sort entries by";
                     checked <=> root.sort-enabled;
@@ -541,7 +541,7 @@ export component GeneralOptionsDialog inherits Window {
             }
 
             HorizontalLayout {
-                spacing: 8px;
+                spacing: 6px;
                 Switch {
                     text: "Sort Encoding";
                     checked <=> root.sort-encoding-enabled;
@@ -577,8 +577,8 @@ export component GeneralOptionsDialog inherits Window {
                 border-color: Palette.border;
                 ScrollView {
                     VerticalLayout {
-                        padding: 8px;
-                        spacing: 6px;
+                        padding: 6px;
+                        spacing: 4px;
                         for c[i] in root.config-checks: Switch {
                             text: c.comment;
                             checked: c.value;
@@ -619,11 +619,11 @@ export component InfoDialog inherits Window {
         dismiss => { root.cancel(); }
 
         VerticalLayout {
-            spacing: 10px;
-            padding: 12px;
+            spacing: 6px;
+            padding: 8px;
 
             HorizontalLayout {
-                spacing: 8px;
+                spacing: 6px;
                 Text {
                     text: "Glossary Name";
                     vertical-alignment: center;
@@ -637,7 +637,7 @@ export component InfoDialog inherits Window {
             }
 
             HorizontalLayout {
-                spacing: 8px;
+                spacing: 6px;
                 Text {
                     text: "Source Language";
                     vertical-alignment: center;
@@ -651,7 +651,7 @@ export component InfoDialog inherits Window {
             }
 
             HorizontalLayout {
-                spacing: 8px;
+                spacing: 6px;
                 Text {
                     text: "Target Language";
                     vertical-alignment: center;
