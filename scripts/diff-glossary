@@ -1,12 +1,51 @@
-#!/usr/bin/env bash
-set -e
+#!/usr/bin/env python3
+import os
+import subprocess
+import sys
 
-myPath=$(realpath "$0")
-myDir1=$(dirname "$myPath")
-rootDir=$(dirname "$myDir1")
+# Some pyenv Python shims (notably pyenv-win's Git Bash shims) split a quoted
+# argument that contains spaces before this script even starts, so a filename
+# with spaces may already be broken when it reaches sys.argv. This script
+# cannot recover the original arguments; the subprocess below is safe because
+# it uses sys.executable.
+# https://github.com/pyenv-win/pyenv-win/issues/189
 
-# There is a bug in pyenv 'python' script that splits up a (quoted) argument that has spaces
-# So there is no way of passing a filename with spaces
-# That's why I changed `python` to `python3` to avoid pyenv
 
-PYTHONPATH=$rootDir python3 -m "pyglossary.ui.tools.diff_glossary" "$@"
+def isPyenvPython() -> bool:
+	if not sys.executable:
+		return False
+	executables = {
+		os.path.abspath(sys.executable),
+		os.path.realpath(sys.executable),
+	}
+	pyenvRoot = os.environ.get("PYENV_ROOT")
+	if pyenvRoot:
+		pyenvRoot = os.path.realpath(pyenvRoot)
+		for executable in executables:
+			if executable == pyenvRoot or executable.startswith(pyenvRoot + os.sep):
+				return True
+	sep = os.sep
+	return any(
+		"pyenv" in executable.lower() and f"{sep}versions{sep}" in executable.lower()
+		for executable in executables
+	)
+
+
+if os.name == "nt" and isPyenvPython():
+	sys.stderr.write(
+		"WARNING: this script is running under a pyenv Python. pyenv may split"
+		" arguments containing spaces before the script sees them, so use a"
+		" non-pyenv Python if you need to pass paths with spaces.\n",
+	)
+
+rootDir = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+
+env = os.environ.copy()
+env["PYTHONPATH"] = rootDir
+
+sys.exit(
+	subprocess.call(
+		[sys.executable, "-m", "pyglossary.ui.tools.diff_glossary", *sys.argv[1:]],
+		env=env,
+	),
+)
