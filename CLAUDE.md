@@ -5,6 +5,7 @@
 - Do not add files to `.gitignore` without explicit user approval. If a file is commonly ignored but is not already tracked, ask before committing it.
 - Never publish a security advisory unless the user explicitly asks to publish it.
 - Use commit subjects in the form `type(scope): summary`, for example `test(babylon_bgl): add coverage fixtures, plugin coverage: %60 -> %97`. For test commits that change plugin coverage, include the before/after percentages.
+- When the user says "commit", write the commit message based only on `git diff`. Ignore what the agent has done and what commit it was based on: the user may have amended changes to the last commit or modified the code before asking to commit.
 
 ## Quality checks
 
