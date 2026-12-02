@@ -167,10 +167,16 @@ def centerWindow(win: tk.Tk) -> None:
 	:param win: the root or Toplevel window to center.
 	"""
 	win.update_idletasks()
+	# A withdrawn (not yet mapped) window reports 1x1 for winfo_width/height,
+	# so fall back to the requested size before centering and showing it.
 	width = win.winfo_width()
+	if width <= 1:
+		width = win.winfo_reqwidth()
 	frm_width = win.winfo_rootx() - win.winfo_x()
 	win_width = width + 2 * frm_width
 	height = win.winfo_height()
+	if height <= 1:
+		height = win.winfo_reqheight()
 	titlebar_height = win.winfo_rooty() - win.winfo_y()
 	win_height = height + titlebar_height + frm_width
 	x = win.winfo_screenwidth() // 2 - win_width // 2
