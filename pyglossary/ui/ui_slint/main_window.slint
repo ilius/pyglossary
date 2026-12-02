@@ -7,7 +7,6 @@ import {
     LineEdit,
     TabWidget,
     ScrollView,
-    ProgressIndicator,
     Palette,
 } from "std-widgets.slint";
 
@@ -380,38 +379,56 @@ export component MainWindow inherits Window {
             }
         }
 
-        HorizontalLayout {
-            spacing: 8px;
-            height: 28px;
+        VerticalLayout {
+            spacing: 2px;
 
-            Button {
-                text: "Clear";
-                clicked => { root.clear-console(); }
-            }
+            Rectangle {
+                width: 100%;
+                height: 6px;
+                border-radius: 3px;
+                background: Palette.alternate-background;
+                clip: true;
 
-            Text {
-                text: "Verbosity";
-                vertical-alignment: center;
-            }
-
-            UpComboBox {
-                model: root.verbosity-levels;
-                current-value <=> root.verbosity;
-                selected(value) => {
-                    root.verbosity-changed(value);
+                Rectangle {
+                    x: 0px;
+                    y: 0px;
+                    width: parent.width * min(1, max(0, root.progress));
+                    height: parent.height;
+                    border-radius: parent.border-radius;
+                    background: Palette.accent-background;
                 }
-                width: 140px;
             }
 
-            ProgressIndicator {
-                progress: root.progress;
-                horizontal-stretch: 1;
-            }
+            HorizontalLayout {
+                spacing: 8px;
+                height: 28px;
 
-            Text {
-                text: root.status-text;
-                color: #c9b400;
-                vertical-alignment: center;
+                Button {
+                    text: "Clear";
+                    clicked => { root.clear-console(); }
+                }
+
+                Text {
+                    text: "Verbosity";
+                    vertical-alignment: center;
+                }
+
+                UpComboBox {
+                    model: root.verbosity-levels;
+                    current-value <=> root.verbosity;
+                    selected(value) => {
+                        root.verbosity-changed(value);
+                    }
+                    width: 140px;
+                }
+
+                Text {
+                    text: root.status-text;
+                    color: Palette.foreground;
+                    horizontal-alignment: left;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                }
             }
         }
     }
