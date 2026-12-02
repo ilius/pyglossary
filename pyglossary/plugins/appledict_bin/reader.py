@@ -45,7 +45,7 @@ from .appledict_properties import from_metadata
 from .article_address import ArticleAddress
 from .key_data import KeyData
 
-if TYPE_CHECKING:
+if TYPE_CHECKING:  # pragma: no cover
 	import io
 	from collections.abc import Iterator
 
