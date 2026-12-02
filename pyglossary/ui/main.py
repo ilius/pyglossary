@@ -87,9 +87,6 @@ def validateLangStr(st: str) -> str | None:
 	lang = langDict[st]
 	if lang:
 		return lang.name
-	lang = langDict[st.lower()]
-	if lang:
-		return lang.name
 	assert log
 	log.error(f"unknown language {st!r}")
 	return None
