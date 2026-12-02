@@ -53,6 +53,7 @@ from .console import ConvertConsole
 from .file_widgets import InputFileBox, OutputFileBox
 from .format_widgets import FormatOptionsDialog, InputFormatBox, OutputFormatBox
 from .utils import (
+	Dialog,
 	HBox,
 	VBox,
 	getWorkAreaSize,
@@ -233,7 +234,7 @@ progressbar progress, trough {min-height: 0.6em;}
 		self.readOptions = {}
 		self.writeOptions = {}
 		self.infoOverride: dict[str, str] = {}
-		self.generalOptionsdialog: gtk.Dialog | None = None
+		self.generalOptionsdialog: Dialog | None = None
 		self.outputFolder = ""
 		self._settingOutputEntry = False
 		####

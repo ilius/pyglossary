@@ -26,19 +26,18 @@ from __future__ import annotations
 
 from typing import Any
 
-from gi.repository import Gdk as gdk
 from gi.repository import Gtk as gtk
 
-from .utils import HBox, pack
+from .utils import Dialog, HBox, pack
 
 __all__ = ["PreConvertInfoDialog"]
 
 
-class PreConvertInfoDialog(gtk.Dialog):
+class PreConvertInfoDialog(Dialog):
 	"""Set glossary name and language metadata before conversion (see ui_tk.info)."""
 
 	def __init__(self, main_win: gtk.Window, info: dict[str, str], **kwargs: Any) -> None:
-		gtk.Dialog.__init__(self, transient_for=main_win, **kwargs)
+		Dialog.__init__(self, transient_for=main_win, **kwargs)
 		self.set_title("Set Info / Metadata")
 		self._info = info
 		##
@@ -51,10 +50,6 @@ class PreConvertInfoDialog(gtk.Dialog):
 			gtk.ResponseType.OK,
 		)
 		self.connect("response", self._on_response)
-		##
-		ckey = gtk.EventControllerKey()
-		ckey.connect("key-pressed", self._on_key_pressed)
-		self.add_controller(ckey)
 		##
 		vbox = self.get_content_area()
 		vbox.set_spacing(8)
@@ -86,18 +81,6 @@ class PreConvertInfoDialog(gtk.Dialog):
 		##
 		self.set_default_size(480, -1)
 		vbox.show()
-
-	def _on_key_pressed(
-		self,
-		_ckey: gtk.EventControllerKey,
-		keyval: int,
-		_keycode: int,
-		_state: gdk.ModifierType,
-	) -> bool:
-		if keyval == gdk.KEY_Escape:
-			self.response(gtk.ResponseType.CANCEL)
-			return True
-		return False
 
 	def _apply(self) -> None:
 		name = self._name_entry.get_text()

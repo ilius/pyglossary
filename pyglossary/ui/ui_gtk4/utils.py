@@ -29,6 +29,7 @@ from typing import TYPE_CHECKING, Any
 
 from gi.repository import Gdk as gdk  # noqa: I001
 from gi.repository import GLib as glib
+from gi.repository import GObject
 from gi.repository import Gtk as gtk
 
 from pyglossary.core import appResDir
@@ -37,6 +38,7 @@ if TYPE_CHECKING:
 	from collections.abc import Callable
 
 __all__ = [
+	"Dialog",
 	"FixedSizePicture",
 	"HBox",
 	"VBox",
@@ -147,6 +149,77 @@ def pack(
 		box.pack_start(child, expand)
 	else:
 		raise TypeError(f"pack: unknown type {type(box)}")
+
+
+class Dialog(gtk.Window):
+	"""
+	Minimal replacement for the deprecated ``gtk.Dialog`` based on ``gtk.Window``.
+
+	It provides a content area, an action area and the ``response`` signal so the
+	existing GTK 4 dialogs can keep their original behavior.
+	"""
+
+	__gsignals__ = {
+		"response": (GObject.SignalFlags.RUN_FIRST, None, (int,)),
+	}
+
+	def __init__(
+		self,
+		transient_for: gtk.Window | None = None,
+		**kwargs: Any,
+	) -> None:
+		gtk.Window.__init__(self, transient_for=transient_for, **kwargs)
+		self.set_modal(True)
+
+		self._content_area = VBox()
+		self._content_area.set_vexpand(True)
+
+		self._action_area = HBox(spacing=6)
+		self._action_area.set_halign(gtk.Align.END)
+		self._action_area.set_margin_top(6)
+		self._action_area.set_margin_bottom(6)
+		self._action_area.set_margin_start(6)
+		self._action_area.set_margin_end(6)
+
+		outer = VBox()
+		outer.append(self._content_area)
+		outer.append(self._action_area)
+		self.set_child(outer)
+
+		self._content_area.show()
+		self._action_area.show()
+
+		ckey = gtk.EventControllerKey()
+		ckey.connect("key-pressed", self._on_key_pressed)
+		self.add_controller(ckey)
+
+	def _on_key_pressed(
+		self,
+		_ckey: gtk.EventControllerKey,
+		keyval: int,
+		_keycode: int,
+		_state: gdk.ModifierType,
+	) -> bool:
+		if keyval == gdk.KEY_Escape:
+			self.response(gtk.ResponseType.CANCEL)
+			return True
+		return False
+
+	def get_content_area(self) -> gtk.Box:
+		return self._content_area
+
+	def add_action_widget(self, widget: gtk.Widget, response_id: int) -> None:
+		self._action_area.append(widget)
+		widget.connect("clicked", lambda _widget: self.response(response_id))
+		widget.show()
+
+	def add_button(self, label: str, response_id: int) -> gtk.Button:
+		button = gtk.Button(label=label, use_underline=True)
+		self.add_action_widget(button, response_id)
+		return button
+
+	def response(self, response_id: int) -> None:
+		self.emit("response", response_id)
 
 
 def newButtonImageBox(label: str, image: gtk.Image, spacing: int = 0) -> gtk.Box:

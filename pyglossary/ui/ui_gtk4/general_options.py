@@ -24,7 +24,7 @@ plugin options.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 from gi.repository import Gtk as gtk
 
@@ -32,30 +32,29 @@ from pyglossary.ui.config import configDefDict
 
 from .sort_options import SortOptionsBox
 from .utils import (
+	Dialog,
 	HBox,
 	pack,
 )
 
-if TYPE_CHECKING:
-	from gi.repository import Gdk as gdk
-
 __all__ = ["GeneralOptionsDialog"]
 
 
-class GeneralOptionsDialog(gtk.Dialog):
+class GeneralOptionsDialog(Dialog):
 	"""General Options Dialog."""
 
 	def onCloseRequest(self, _widget: gtk.Widget) -> bool:
 		self.hide()
 		return True
 
-	def onResponse(self, _widget: gtk.Widget, _event: gdk.Event) -> bool:
-		self.applyChanges()
+	def onResponse(self, _widget: gtk.Widget, response_id: int) -> bool:
+		if response_id == gtk.ResponseType.OK:
+			self.applyChanges()
 		self.hide()
 		return True
 
 	def __init__(self, mainWin: gtk.Window, **kwargs: Any) -> None:
-		gtk.Dialog.__init__(
+		Dialog.__init__(
 			self,
 			transient_for=mainWin,
 			**kwargs,

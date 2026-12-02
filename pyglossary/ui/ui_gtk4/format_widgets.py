@@ -36,6 +36,7 @@ from pyglossary.ui.dependency import checkDepends
 from pyglossary.utils.text_utils import escapeNRB, unescapeNRB
 
 from .utils import (
+	Dialog,
 	HBox,
 	pack,
 	showInfo,
@@ -61,8 +62,7 @@ writeDesc = [
 log = logging.getLogger("pyglossary")
 
 
-# TODO: Dialog is deprecated since version 4.10, Use Window instead
-class FormatDialog(gtk.Dialog):
+class FormatDialog(Dialog):
 	"""Format Dialog."""
 
 	def __init__(
@@ -71,7 +71,7 @@ class FormatDialog(gtk.Dialog):
 		parent: gtk.Widget | None = None,
 		**kwargs: Any,
 	) -> None:
-		gtk.Dialog.__init__(self, transient_for=parent, **kwargs)
+		Dialog.__init__(self, transient_for=parent, **kwargs)
 		self.set_default_size(400, 400)
 		self.vbox = self.get_content_area()
 		##
@@ -242,7 +242,7 @@ class FormatButton(gtk.Button):
 		###
 		self.connect("clicked", self.onClick)
 
-	def onDialogResponse(self, dialog: gtk.Dialog, response_id: int) -> None:
+	def onDialogResponse(self, dialog: FormatDialog, response_id: int) -> None:
 		print(f"onDialogResponse: {dialog}, {response_id}")
 		if response_id != gtk.ResponseType.OK:
 			return
@@ -527,7 +527,7 @@ optionClassByName: dict[str, OptionTkType] = {
 }
 
 
-class FormatOptionsDialog(gtk.Dialog):
+class FormatOptionsDialog(Dialog):
 	"""Format Options Dialog."""
 
 	commentLen = 60
@@ -545,7 +545,7 @@ class FormatOptionsDialog(gtk.Dialog):
 		**kwargs: Any,
 	) -> None:
 		self.app = app
-		gtk.Dialog.__init__(self, **kwargs)
+		Dialog.__init__(self, **kwargs)
 		self.vbox = self.get_content_area()
 		##
 		optionsProp = Glossary.plugins[formatName].optionsProp
