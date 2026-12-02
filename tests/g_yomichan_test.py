@@ -1,8 +1,10 @@
 import datetime
 import hashlib
+import json
 import sys
 import unittest
-from os.path import abspath, dirname
+import zipfile
+from os.path import abspath, basename, dirname, isfile, join
 
 from freezegun import freeze_time
 
@@ -16,6 +18,18 @@ from pyglossary.plugins.yomichan.reader import _readSubStructuredContent
 
 testTimeEpoch = 1730579400
 testTime = datetime.datetime.fromtimestamp(testTimeEpoch, tz=datetime.UTC)
+
+writeOptionsFixture = (
+	"##name\tSample: Yomichan write options test\n"
+	"##sourceLang\tja\n"
+	"##targetLang\ten\n"
+	"大学|だいがく\tuniversity\n"
+	"あま·い|あまい\tsweet\n"
+	"だいがく【大学】|大学\tuniversity campus\n"
+	"見る\tto see\\n関連語: 観る\n"
+	"食べる\tto eat\\n(動上一)\\n(動五)\\nスル\\n(動カ変)\\n(形)\n"
+	"東京|とうきょう\tTokyo\n"
+)
 
 
 class TestGlossaryYomichan(TestGlossaryBase):
@@ -39,9 +53,11 @@ class TestGlossaryYomichan(TestGlossaryBase):
 		sha1sum="",
 		**convertArgs,
 	):
-		inputFilename = self.downloadFile(inputFname)
+		inputFilename = (
+			inputFname if isfile(inputFname) else self.downloadFile(inputFname)
+		)
 		outputFilename = self.newTempFilePath(
-			f"{inputFname.replace('.', '_')}-{testId}.zip",
+			f"{basename(inputFname).replace('.', '_')}-{testId}.zip",
 		)
 
 		glos = self.glos = Glossary()
@@ -59,6 +75,129 @@ class TestGlossaryYomichan(TestGlossaryBase):
 			with open(outputFilename, mode="rb") as file:
 				actualSha1 = hashlib.sha1(file.read()).hexdigest()
 			self.assertEqual(sha1sum, actualSha1, f"{outputFilename=}")
+
+		return self.readTermBanks(outputFilename)
+
+	def writeOptionsFixturePath(self) -> str:
+		path = join(self.tempDir, "6-ja-en.txt")
+		with open(path, mode="w", encoding="utf-8") as file:
+			file.write(writeOptionsFixture)
+		return path
+
+	def readTermBanks(self, filename: str) -> list[list[list]]:
+		with zipfile.ZipFile(filename) as zf:
+			names = sorted(
+				name
+				for name in zf.namelist()
+				if name.startswith("term_bank_") and name.endswith(".json")
+			)
+			return [json.loads(zf.read(name)) for name in names]
+
+	def getTermsWithDefinition(
+		self,
+		termBanks: list[list[list]],
+		definition: str,
+	) -> list[list]:
+		return [
+			term for termBank in termBanks for term in termBank if term[5] == [definition]
+		]
+
+	def test_write_options_term_from_headword_only(self):
+		termBanks = self.convert_to_yomichan(
+			self.writeOptionsFixturePath(),
+			testId="term_from_headword_only",
+			writeOptions={"term_from_headword_only": False},
+		)
+		terms = self.getTermsWithDefinition(termBanks, "university campus")
+		self.assertEqual({term[0] for term in terms}, {"だいがく【大学】", "大学"})
+
+	def test_write_options_no_term_from_reading(self):
+		termBanks = self.convert_to_yomichan(
+			self.writeOptionsFixturePath(),
+			testId="no_term_from_reading",
+			writeOptions={
+				"term_from_headword_only": False,
+				"no_term_from_reading": False,
+			},
+		)
+		terms = self.getTermsWithDefinition(termBanks, "university")
+		self.assertEqual({term[0] for term in terms}, {"大学", "だいがく"})
+
+	def test_write_options_delete_word_pattern(self):
+		termBanks = self.convert_to_yomichan(
+			self.writeOptionsFixturePath(),
+			testId="delete_word_pattern",
+			writeOptions={"delete_word_pattern": "·"},
+		)
+		terms = self.getTermsWithDefinition(termBanks, "sweet")
+		self.assertEqual({term[0] for term in terms}, {"あまい"})
+
+	def test_write_options_ignore_word_with_pattern(self):
+		termBanks = self.convert_to_yomichan(
+			self.writeOptionsFixturePath(),
+			testId="ignore_word_with_pattern",
+			writeOptions={
+				"term_from_headword_only": False,
+				"no_term_from_reading": False,
+				"ignore_word_with_pattern": r"【.+】",
+			},
+		)
+		terms = self.getTermsWithDefinition(termBanks, "university campus")
+		self.assertEqual({term[0] for term in terms}, {"大学"})
+
+	def test_write_options_alternates_from_word_pattern(self):
+		termBanks = self.convert_to_yomichan(
+			self.writeOptionsFixturePath(),
+			testId="alternates_from_word_pattern",
+			writeOptions={
+				"term_from_headword_only": False,
+				"no_term_from_reading": False,
+				"alternates_from_word_pattern": r"(\w+)【(\w+)】",
+			},
+		)
+		terms = self.getTermsWithDefinition(termBanks, "university campus")
+		self.assertEqual(
+			{term[0] for term in terms},
+			{"だいがく【大学】", "大学", "だいがく"},
+		)
+
+	def test_write_options_alternates_from_defi_pattern(self):
+		termBanks = self.convert_to_yomichan(
+			self.writeOptionsFixturePath(),
+			testId="alternates_from_defi_pattern",
+			writeOptions={
+				"term_from_headword_only": False,
+				"no_term_from_reading": False,
+				"alternates_from_defi_pattern": r"関連語: (\S+)",
+			},
+		)
+		terms = self.getTermsWithDefinition(termBanks, "to see\n関連語: 観る")
+		self.assertEqual({term[0] for term in terms}, {"見る", "観る"})
+
+	def test_write_options_rules(self):
+		termBanks = self.convert_to_yomichan(
+			self.writeOptionsFixturePath(),
+			testId="rules",
+			writeOptions={
+				"rule_v1_defi_pattern": r"^\(動上一\)$",
+				"rule_v5_defi_pattern": r"^\(動五\)$",
+				"rule_vs_defi_pattern": r"^スル$",
+				"rule_vk_defi_pattern": r"^\(動カ変\)$",
+				"rule_adji_defi_pattern": r"^\(形\)$",
+			},
+		)
+		terms = [term for termBank in termBanks for term in termBank]
+		term = next(term for term in terms if term[0] == "食べる")
+		self.assertEqual(term[3], "v1 v5 vs vk adj-i")
+
+	def test_write_options_term_bank_size(self):
+		termBanks = self.convert_to_yomichan(
+			self.writeOptionsFixturePath(),
+			testId="term_bank_size",
+			writeOptions={"term_bank_size": 1},
+		)
+		self.assertEqual(len(termBanks), 6)
+		self.assertTrue(all(len(termBank) == 1 for termBank in termBanks))
 
 	def test_convert_txt_yomichan_1(self):
 		self.convert_to_yomichan(
