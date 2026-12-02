@@ -57,10 +57,20 @@ def _uniqueList(lst: Sequence[str]) -> list[str]:
 	return result
 
 
-def _compilePat(pattern: str) -> re.Pattern[str] | None:
+def _compilePat(pattern: str, flags: int = 0) -> re.Pattern[str] | None:
 	if not pattern:
 		return None
-	return re.compile(pattern)
+	return re.compile(pattern, flags)
+
+
+def _findAll(pattern: re.Pattern[str], text: str) -> list[str]:
+	result: list[str] = []
+	for match in pattern.findall(text):
+		if isinstance(match, tuple):
+			result.extend(match)
+		else:
+			result.append(match)
+	return result
 
 
 class Writer:
@@ -97,20 +107,30 @@ class Writer:
 		# HTML, but it doesn't seem widely used. So here we also strip HTML
 		# formatting for simplicity.
 		glos.removeHtmlTagsAll()
+		self.delete_word_pattern = None
+		self.ignore_word_with_pattern = None
+		self.alternates_from_word_pattern = None
+		self.alternates_from_defi_pattern = None
+		self.rules = []
+
+	def _initPatterns(self) -> None:
+		# Write options are applied after the writer is constructed, so the
+		# patterns must be compiled here (in ``open``) rather than in ``__init__``.
 		self.delete_word_pattern = _compilePat(self._delete_word_pattern)
 		self.ignore_word_with_pattern = _compilePat(self._ignore_word_with_pattern)
 		self.alternates_from_word_pattern = _compilePat(
 			self._alternates_from_word_pattern
 		)
 		self.alternates_from_defi_pattern = _compilePat(
-			self._alternates_from_defi_pattern
+			self._alternates_from_defi_pattern,
+			re.MULTILINE,
 		)
 		self.rules = [
-			(_compilePat(self._rule_v1_defi_pattern), "v1"),
-			(_compilePat(self._rule_v5_defi_pattern), "v5"),
-			(_compilePat(self._rule_vs_defi_pattern), "vs"),
-			(_compilePat(self._rule_vk_defi_pattern), "vk"),
-			(_compilePat(self._rule_adji_defi_pattern), "adj-i"),
+			(_compilePat(self._rule_v1_defi_pattern, re.MULTILINE), "v1"),
+			(_compilePat(self._rule_v5_defi_pattern, re.MULTILINE), "v5"),
+			(_compilePat(self._rule_vs_defi_pattern, re.MULTILINE), "vs"),
+			(_compilePat(self._rule_vk_defi_pattern, re.MULTILINE), "vk"),
+			(_compilePat(self._rule_adji_defi_pattern, re.MULTILINE), "adj-i"),
 		]
 
 	def _getInfo(self, key: str) -> str:
@@ -138,12 +158,12 @@ class Writer:
 
 		if self.alternates_from_word_pattern:
 			for term in entry.l_term:
-				term_expressions += self.alternates_from_word_pattern.findall(term)
+				term_expressions += _findAll(self.alternates_from_word_pattern, term)
 
 		if self.alternates_from_defi_pattern:
-			term_expressions += self.alternates_from_defi_pattern.findall(
+			term_expressions += _findAll(
+				self.alternates_from_defi_pattern,
 				entry.defi,
-				re.MULTILINE,
 			)
 
 		return term_expressions
@@ -197,9 +217,7 @@ class Writer:
 
 	def _getRuleIdentifiersFromEntry(self, entry: EntryType) -> list[str]:
 		return [
-			rule
-			for pattern, rule in self.rules
-			if pattern and pattern.search(entry.defi, re.MULTILINE)
+			rule for pattern, rule in self.rules if pattern and pattern.search(entry.defi)
 		]
 
 	def _getTermsFromEntry(
@@ -229,6 +247,7 @@ class Writer:
 
 	def open(self, filename: str) -> None:
 		self._filename = filename
+		self._initPatterns()
 		self._glos.mergeEntriesWithSameHeadwordPlaintext()
 
 	def finish(self) -> None:
