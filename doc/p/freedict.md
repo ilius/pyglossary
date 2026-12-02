@@ -44,3 +44,8 @@ To install, run:
 ```sh
 pip3 install lxml
 ```
+
+### Supported TEI structure and rendering
+
+See [doc/freedict/tei-support.md](../freedict/tei-support.md) for the TEI elements the
+reader understands and how they are rendered as HTML, Markdown or XDXF.

@@ -38,3 +38,8 @@ website = (
 	"https://freedict.org/",
 	"FreeDict.org",
 )
+
+docTail = """### Supported TEI structure and rendering
+
+See [doc/freedict/tei-support.md](./doc/freedict/tei-support.md) for the TEI elements the
+reader understands and how they are rendered as HTML, Markdown or XDXF."""
