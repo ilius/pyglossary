@@ -2,7 +2,7 @@ name: pip-macOS
 
 on:
   push:
-    branches: ["master", "dev", "dev2", "ci"]
+    branches: ["master", "ci"]
 
 jobs:
   pip-git-url:
