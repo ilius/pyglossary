@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING, Any
 
 import slint
 
-from pyglossary.core import confDir, homeDir, sysName
+from pyglossary.core import appResDir, confDir, homeDir, sysName
 
 if TYPE_CHECKING:
 	from collections.abc import Callable
@@ -81,7 +81,12 @@ def load_slint(name: str) -> Any:
 	key = (name, _currentStyle)
 	module = _SLINT_CACHE.get(key)
 	if module is None:
-		module = slint.load_file(str(_PKG_DIR / name), style=_currentStyle or None)
+		module = slint.load_file(
+			str(_PKG_DIR / name),
+			style=_currentStyle or None,
+			# lets the .slint files reference @image-url("pyglossary.png")
+			include_paths=[appResDir],
+		)
 		_SLINT_CACHE[key] = module
 	return module
 
