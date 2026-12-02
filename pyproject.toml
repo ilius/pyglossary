@@ -367,6 +367,16 @@ exclude = [
 ]
 ignore_missing_imports = true
 
+[tool.coverage.run]
+branch = true
+
+[tool.coverage.report]
+exclude_lines = [
+	"pragma: no cover",
+	"if TYPE_CHECKING:",
+	"raise NotImplementedError",
+]
+
 [tool.refurb]
 ignore = [
 	117, # Replace `open(filename, "rb")` with `filename.open("rb")`

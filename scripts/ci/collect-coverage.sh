@@ -22,10 +22,12 @@ reportOpts=(
 rm -f "$dataMain" "$dataUi" "$dataCombined"
 
 cd "$rootDir/tests"
-coverage run --data-file="$dataMain" -m unittest ./*_test.py
+coverage run --rcfile="$rootDir/pyproject.toml" --data-file="$dataMain" \
+	-m unittest ./*_test.py
 
 cd "$rootDir"
-coverage run --data-file="$dataUi" --source=pyglossary.ui \
+coverage run --rcfile="$rootDir/pyproject.toml" --data-file="$dataUi" \
+	--source=pyglossary.ui \
 	--omit="$uiTestsOmit" \
 	--omit="$wcwidthOmit" \
 	-m unittest discover -s pyglossary/ui/tests -p '*_test.py'
