@@ -124,6 +124,11 @@ class TestEntryDetectDefiFormat(unittest.TestCase):
 		entry.detectDefiFormat()
 		self.assertEqual(entry.defiFormat, "x")
 
+	def test_6(self):
+		entry = Entry("test1", '<svg width="10"><circle cx="5" cy="5" r="4"/></svg>')
+		entry.detectDefiFormat()
+		self.assertEqual(entry.defiFormat, "h")
+
 
 class TestEntryStripFullHtml(unittest.TestCase):
 	def __init__(self, *args, **kwargs):

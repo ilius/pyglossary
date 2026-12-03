@@ -196,6 +196,7 @@ class Entry(BaseEntry):  # noqa: PLR0904
 				r"<div[ >]",
 				r"<span[ >]",
 				r"<img[ >]",
+				r"<svg[ >]",
 				r"<table[ >]",
 				r"<sup[ >]",
 				r"<u[ >]",
