@@ -113,10 +113,10 @@ class TrimWhitespaces(EntryFilter):
 		return entry
 
 
-class NonEmptyTermFilter(EntryFilter):
+class SkipEmptyTermFilter(EntryFilter):
 	"""Skip entries with empty terms."""
 
-	name = "non_empty_term"
+	name = "skip_empty_term"
 	desc = "Skip entries with empty terms"
 
 	def run(self, entry: EntryType) -> EntryType | None:  # noqa: PLR6301
@@ -125,10 +125,10 @@ class NonEmptyTermFilter(EntryFilter):
 		return entry
 
 
-class NonEmptyDefiFilter(EntryFilter):
+class SkipEmptyDefiFilter(EntryFilter):
 	"""Skip entries with empty definition."""
 
-	name = "non_empty_defi"
+	name = "skip_empty_defi"
 	desc = "Skip entries with empty definition"
 
 	def run(self, entry: EntryType) -> EntryType | None:  # noqa: PLR6301
@@ -553,7 +553,7 @@ class ShowMaxMemoryUsage(EntryFilter):
 
 entryFiltersRules = [
 	(None, True, TrimWhitespaces),
-	(None, True, NonEmptyTermFilter),
+	(None, True, SkipEmptyTermFilter),
 	("skip_resources", False, SkipDataEntry),
 	("utf8_check", False, FixUnicode),
 	("lower", False, LowerTerm),
@@ -567,8 +567,8 @@ entryFiltersRules = [
 	("unescape_word_links", False, UnescapeTermLinks),
 	(None, True, LanguageCleanup),
 	# -------------------------------------
-	(None, True, NonEmptyTermFilter),
-	(None, True, NonEmptyDefiFilter),
+	(None, True, SkipEmptyTermFilter),
+	(None, True, SkipEmptyDefiFilter),
 	(None, True, RemoveEmptyAndDuplicateAltTerms),
 	# -------------------------------------
 	# filters that are enabled by plugins using glossary methods:

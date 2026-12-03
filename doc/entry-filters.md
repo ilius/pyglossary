@@ -8,7 +8,7 @@ To update, modify pyglossary/entry_filters.py, then run ./scripts/gen
 | Name | Default Enabled | Command Flags | Description |
 | ---------------------------- | --------------- | ------------------------------------ | --------------------------------------------------------------------------- |
 | `trim_whitespaces` | Yes |  | Remove leading/trailing whitespaces from term(s) and definition |
-| `non_empty_term` | Yes |  | Skip entries with empty terms |
+| `skip_empty_term` | Yes |  | Skip entries with empty terms |
 | `skip_resources` | No | `--skip-resources` | Skip resources/data files |
 | `utf8_check` | No | `--utf8-check`<br/>`--no-utf8-check` | Fix Unicode in term(s) and definition |
 | `lower` | No | `--lower`<br/>`--no-lower` | Lowercase term(s) |
@@ -21,7 +21,7 @@ To update, modify pyglossary/entry_filters.py, then run ./scripts/gen
 | `normalize_html` | No | `--normalize-html` | Normalize HTML tags in definition (WIP) |
 | `unescape_word_links` | No | `--unescape-word-links` | Unescape term/entry links |
 | `lang` | Yes |  | Apply language-specific cleanup/fixes |
-| `non_empty_defi` | Yes |  | Skip entries with empty definition |
+| `skip_empty_defi` | Yes |  | Skip entries with empty definition |
 | `remove_empty_dup_alt_terms` | Yes |  | Remove empty and duplicate alternate terms |
 | `prevent_duplicate_terms` | No |  | Prevent duplicate terms |
 | `strip_full_html` | No |  | Replace a full HTML document with its body |
