@@ -1,3 +1,8 @@
+<!--
+This document is generated from source code. Do NOT edit.
+To update, modify pyglossary/entry_filters.py, then run ./scripts/gen
+-->
+
 ## Entry Filters
 
 | Name | Default Enabled | Command Flags | Description |
@@ -16,7 +21,6 @@
 | `normalize_html` | No | `--normalize-html` | Normalize HTML tags in definition (WIP) |
 | `unescape_word_links` | No | `--unescape-word-links` | Unescape term/entry links |
 | `lang` | Yes |  | Apply language-specific cleanup/fixes |
-| `non_empty_term` | Yes |  | Skip entries with empty terms |
 | `non_empty_defi` | Yes |  | Skip entries with empty definition |
 | `remove_empty_dup_alt_terms` | Yes |  | Remove empty and duplicate alternate terms |
 | `prevent_duplicate_terms` | No |  | Prevent duplicate terms |

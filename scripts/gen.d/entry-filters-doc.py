@@ -16,7 +16,12 @@ ui = UIBase()
 ui.loadConfig(user=False)
 
 template = Template(
-	"""${entryFiltersTable}
+	"""<!--
+This document is generated from source code. Do NOT edit.
+To update, modify pyglossary/entry_filters.py, then run ./scripts/gen
+-->
+
+${entryFiltersTable}
 """,
 )
 
@@ -67,6 +72,21 @@ for configParam, default, filterClass in entryFiltersRules:
 	assert filterClass.name == configParam
 
 
+filterRows = []
+seenNames = set()
+for configParam, default, filterClass in entryFiltersRules:
+	if filterClass.name in seenNames:
+		continue
+	seenNames.add(filterClass.name)
+	filterRows.append(
+		(
+			codeValue(filterClass.name),
+			yesNo(bool(default)),
+			getCommandFlagsMD(configParam),
+			filterClass.desc,
+		),
+	)
+
 entryFiltersTable = "## Entry Filters\n\n" + renderTable(
 	[
 		(
@@ -76,15 +96,7 @@ entryFiltersTable = "## Entry Filters\n\n" + renderTable(
 			"Description",
 		),
 	]
-	+ [
-		(
-			codeValue(filterClass.name),
-			yesNo(bool(default)),
-			getCommandFlagsMD(configParam),
-			filterClass.desc,
-		)
-		for configParam, default, filterClass in entryFiltersRules
-	],
+	+ filterRows,
 )
 
 text = template.render(
