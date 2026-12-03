@@ -26,6 +26,7 @@
 - Plugins under `~/.pyglossary/plugins/` are user plugins and are discovered by PyGlossary automatically. Use them as installed when testing: do not copy them into `pyglossary/plugins/` and do not modify their source code.
 - Keep each test fixture under 16 KB and the overall fixture size under 100 KB.
 - Use `en-en` (English to English) fixtures unless asked otherwise.
+- The HtmlDir writer is for manual testing; do not automatically use it to add a test for a functionality.
 
 ## Test data
 
