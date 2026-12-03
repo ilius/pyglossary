@@ -43,6 +43,7 @@ BOOL_STORE_TRUE_FLAGS: list[tuple[str, str]] = [
 	("save_info_json", "--info"),
 	("rtl", "--rtl"),
 	("remove_html_all", "--remove-html-all"),
+	("extract_inline_html_images", "--extract-inline-html-images"),
 	("normalize_html", "--normalize-html"),
 	("skip_duplicate_headword", "--skip-duplicate-headword"),
 	("trim_arabic_diacritics", "--trim-arabic-diacritics"),

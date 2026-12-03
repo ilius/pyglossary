@@ -1,0 +1,5 @@
+##name	Inline Images Sample
+##sourceLang	en
+##targetLang	en
+zebra-base64	<p>Synthetic sample: <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="/></p>
+apple-svg	<p>Synthetic sample: <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><circle cx="8" cy="8" r="6" fill="green"/></svg></p>

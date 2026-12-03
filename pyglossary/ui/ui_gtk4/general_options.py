@@ -96,6 +96,7 @@ class GeneralOptionsDialog(Dialog):
 			"enable_alts": True,
 			"cleanup": True,
 			"remove_html_all": True,
+			"extract_inline_html_images": False,
 		}
 		self.configCheckButtons = {}
 		for param in self.configParams:

@@ -12,6 +12,7 @@
 	"rtl": false,
 	"remove_html": "",
 	"remove_html_all": false,
+	"extract_inline_html_images": false,
 	"normalize_html": false,
 	"save_info_json": false,
 	"skip_duplicate_headword": false,

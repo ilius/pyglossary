@@ -436,8 +436,12 @@ class GlossaryCommon(GlossaryInfo, GlossaryProgress):  # noqa: PLR0904
 			entry = entry_
 			for f in filters:
 				entry = f.run(entry)  # type: ignore
-				# assert entry  # TODO: measure running time in non-optimized mode
-			yield entry
+				if entry is None:
+					break
+			extraEntries = list(self._popFilterExtraEntries(filters))
+			if entry is not None:
+				yield from extraEntries
+				yield entry
 		self.progressEnd()
 
 	def _readersEntryGen(self) -> Iterator[EntryType]:
@@ -476,8 +480,19 @@ class GlossaryCommon(GlossaryInfo, GlossaryProgress):  # noqa: PLR0904
 				entry = entryFilter.run(entry)  # noqa: PLW2901
 				if entry is None:
 					break
-			else:
+			extraEntries = list(self._popFilterExtraEntries(self._entryFilters))
+			if entry is not None:
+				yield from extraEntries
 				yield entry
+
+	def _popFilterExtraEntries(
+		self,
+		filters: Iterable[EntryFilterType],
+	) -> Iterator[EntryType]:
+		for entryFilter in filters:
+			pop = getattr(entryFilter, "popExtraEntries", None)
+			if pop is not None:
+				yield from pop()
 
 	def __iter__(self) -> Iterator[EntryType]:
 		if self._iter is not None:

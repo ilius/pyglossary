@@ -26,6 +26,7 @@ class ConfigType(TypedDict):
 	rtl: NotRequired[bool]
 	remove_html: NotRequired[str]
 	remove_html_all: NotRequired[bool]
+	extract_inline_html_images: NotRequired[bool]
 	normalize_html: NotRequired[bool]
 	save_info_json: NotRequired[bool]
 	skip_duplicate_headword: NotRequired[bool]

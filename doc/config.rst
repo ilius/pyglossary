@@ -70,6 +70,12 @@ Configuration Parameters
      - bool
      - ``false``
      - Remove all HTML tags (not their contents) from definition
+   * - ``extract_inline_html_images``
+     - | ``--extract-inline-html-images``
+       | ``--no-extract-inline-html-images``
+     - bool
+     - ``false``
+     - Extract inline images (base64 and SVG) from HTML definitions
    * - ``normalize_html``
      - ``--normalize-html``
      - bool

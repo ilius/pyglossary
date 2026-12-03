@@ -86,6 +86,7 @@ class GeneralOptionsQtDialog(QDialog):
 			"enable_alts": True,
 			"cleanup": True,
 			"remove_html_all": True,
+			"extract_inline_html_images": False,
 		}
 		for param in self.config_params_defaults:
 			txt = configDefDict[param].comment.split("\n")[0]

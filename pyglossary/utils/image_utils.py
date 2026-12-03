@@ -1,11 +1,14 @@
 """
-Extract inline HTML images to external files.
+Extract inline HTML images to external files or data entries.
 
-``extractInlineHtmlImages`` scans definition HTML for ``data:image/...;base64,``
-``src`` attributes, writes decoded image bytes under a target directory, and
-replaces each inline URI with a relative file reference.
+``extractInlineHtmlImageData`` scans definition HTML for ``data:image/...;base64,``
+``src`` attributes and inline ``<svg>`` elements, returning the modified HTML
+together with the decoded image bytes.
 
-This module is used in plugins.
+``extractInlineHtmlImages`` writes the extracted image bytes under a target
+directory and returns their paths.
+
+These functions are used in plugins and entry filters.
 """
 
 from __future__ import annotations
@@ -17,19 +20,37 @@ from os.path import join
 
 from .text_utils import crc32hex
 
-__all__ = ["extractInlineHtmlImages"]
+__all__ = ["extractInlineHtmlImageData", "extractInlineHtmlImages"]
 
 log = logging.getLogger("pyglossary")
 
 re_inline_image = re.compile('src="(data:image/[^<>"]*)"')
+re_inline_svg = re.compile(
+	r"<svg\b[^>]*(?:/>|>.*?</svg\s*>)",
+	re.DOTALL | re.IGNORECASE,
+)
+re_svg_open = re.compile(r"<svg\b", re.IGNORECASE)
+re_svg_xmlns = re.compile(r"\bxmlns\s*=", re.IGNORECASE)
 
 
-def extractInlineHtmlImages(
+def _imageFormatExt(imgFormat: str) -> str:
+	imgFormat = imgFormat.lower()
+	if imgFormat == "svg+xml":
+		return "svg"
+	return imgFormat.split("+", 1)[0]
+
+
+def extractInlineHtmlImageData(
 	defi: str,
-	outDir: str,
 	fnamePrefix: str = "",
-) -> tuple[str, list[tuple[str, str]]]:
+) -> tuple[str, list[tuple[str, bytes]]]:
+	"""Extract inline images (base64 and SVG) without writing any files."""
 	imageDataDict: dict[str, bytes] = {}
+
+	def addImage(imgData: bytes, imgFormat: str) -> str:
+		imgFname = f"{fnamePrefix}{crc32hex(imgData)}.{_imageFormatExt(imgFormat)}"
+		imageDataDict[imgFname] = imgData
+		return imgFname
 
 	def subFunc(m: re.Match[str]) -> str:
 		src = m.group(1)[len("data:image/") :]
@@ -42,19 +63,43 @@ def extractInlineHtmlImages(
 			log.error(f"no 'base64,', bad inline img src: {src[:60]}...")
 			return ""
 		imgDataB64 = src[len("base64,") :]
-		imgData = base64.b64decode(imgDataB64)
-		imgFname = f"{fnamePrefix}{crc32hex(imgData)}.{imgFormat}"
-		imageDataDict[imgFname] = imgData
-		return f'src="./{imgFname}"'
+		try:
+			imgData = base64.b64decode(imgDataB64)
+		except ValueError:
+			log.exception("error decoding inline image")
+			return ""
+		return f'src="./{addImage(imgData, imgFormat)}"'
+
+	def svgSubFunc(m: re.Match[str]) -> str:
+		svg = m.group(0)
+		if not re_svg_xmlns.search(svg):
+			svg = re_svg_open.sub(
+				'<svg xmlns="http://www.w3.org/2000/svg"',
+				svg,
+				count=1,
+			)
+		imgData = svg.encode("utf-8")
+		imgFname = addImage(imgData, "svg")
+		return f'<img src="./{imgFname}" />'
 
 	defi = re_inline_image.sub(subFunc, defi)
+	defi = re_inline_svg.sub(svgSubFunc, defi)
+
+	return defi, list(imageDataDict.items())
+
+
+def extractInlineHtmlImages(
+	defi: str,
+	outDir: str,
+	fnamePrefix: str = "",
+) -> tuple[str, list[tuple[str, str]]]:
+	defi, imageDataList = extractInlineHtmlImageData(defi, fnamePrefix=fnamePrefix)
 
 	images: list[tuple[str, str]] = []
-	for imgFname, imgData in imageDataDict.items():
+	for imgFname, imgData in imageDataList:
 		imgPath = join(outDir, imgFname)
 		with open(imgPath, mode="wb") as file:
 			file.write(imgData)
-		del imgData
 		images.append((imgFname, imgPath))
 
 	return defi, images

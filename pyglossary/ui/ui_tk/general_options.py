@@ -84,6 +84,7 @@ class GeneralOptionsDialog(tk.Toplevel):
 			"enable_alts": True,
 			"cleanup": True,
 			"remove_html_all": True,
+			"extract_inline_html_images": False,
 		}
 		self.configCheckVars: dict[str, tk.IntVar] = {}
 		for param in self.configParams:

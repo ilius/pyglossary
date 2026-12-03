@@ -6,7 +6,7 @@ To update, modify pyglossary/entry_filters.py, then run ./scripts/gen
 ## Entry Filters
 
 | Name | Default Enabled | Command Flags | Description |
-| ---------------------------- | --------------- | ------------------------------------ | --------------------------------------------------------------------------- |
+| ---------------------------- | --------------- | -------------------------------------------------------------------- | --------------------------------------------------------------------------- |
 | `trim_whitespaces` | Yes |  | Remove leading/trailing whitespaces from term(s) and definition |
 | `skip_empty_term` | Yes |  | Skip entries with empty terms |
 | `skip_resources` | No | `--skip-resources` | Skip resources/data files |
@@ -18,6 +18,7 @@ To update, modify pyglossary/entry_filters.py, then run ./scripts/gen
 | `rtl` | No | `--rtl` | Make definition right-to-left |
 | `remove_html_all` | No | `--remove-html-all` | Remove all HTML tags (not their contents) from definition |
 | `remove_html` | No | `--remove-html` | Remove given comma-separated HTML tags (not their contents) from definition |
+| `extract_inline_html_images` | No | `--extract-inline-html-images`<br/>`--no-extract-inline-html-images` | Extract inline images (base64 and SVG) from HTML definitions |
 | `normalize_html` | No | `--normalize-html` | Normalize HTML tags in definition (WIP) |
 | `unescape_word_links` | No | `--unescape-word-links` | Unescape term/entry links |
 | `lang` | Yes |  | Apply language-specific cleanup/fixes |

@@ -7,6 +7,10 @@ state once glossary info is available. Filters are registered in
 ``entryFiltersRules`` and toggled from glossary config (e.g. ``lower``,
 ``remove_html``, ``prevent_duplicate_terms``).
 
+A filter that needs to emit additional entries (such as ``DataEntry`` resources)
+can queue them and implement ``popExtraEntries()``; the glossary yields them
+alongside the filtered entry without changing the ``run`` signature.
+
 Built-in filters cover whitespace trimming, HTML cleanup, Markdown→HTML, RTL
 definitions, Arabic diacritics, duplicate-term prevention, regex skips, and
 debug helpers such as ``ShowMaxMemoryUsage``.
@@ -30,6 +34,7 @@ if TYPE_CHECKING:
 __all__ = [
 	"EntryFilter",
 	"EntryFilterType",
+	"ExtractInlineHtmlImages",
 	"MarkdownToHtml",
 	"PreventDuplicateTerms",
 	"RemoveHtmlTagsAll",
@@ -56,6 +61,8 @@ class _GlossaryType(typing.Protocol):
 
 	def __len__(self) -> int: ...
 
+	def newDataEntry(self, fname: str, data: bytes) -> EntryType: ...
+
 
 class EntryFilterType(typing.Protocol):
 	"""Entry Filter Type."""
@@ -73,6 +80,9 @@ class EntryFilterType(typing.Protocol):
 	def run(self, entry: EntryType) -> EntryType | None:
 		raise NotImplementedError
 
+	def popExtraEntries(self) -> list[EntryType]:
+		raise NotImplementedError
+
 
 class EntryFilter:
 	"""Entry Filter base class."""
@@ -83,6 +93,7 @@ class EntryFilter:
 
 	def __init__(self, glos: _GlossaryType) -> None:
 		self.glos = glos
+		self._extraEntries: list[EntryType] = []
 
 	def prepare(self) -> None:
 		"""Run this after glossary info is set and ready."""
@@ -96,6 +107,12 @@ class EntryFilter:
 		or return a new Entry object.
 		"""
 		return entry
+
+	def popExtraEntries(self) -> list[EntryType]:
+		"""Return and clear extra entries queued by ``run``."""
+		extraEntries = getattr(self, "_extraEntries", [])
+		self._extraEntries = []
+		return extraEntries
 
 
 class TrimWhitespaces(EntryFilter):
@@ -257,6 +274,38 @@ class RemoveHtmlTagsAll(EntryFilter):
 			return st  # noqa: RET504
 
 		entry.editFuncDefi(fixStr)
+		return entry
+
+
+class ExtractInlineHtmlImages(EntryFilter):
+	"""Extract inline images (base64 and SVG) from HTML definitions."""
+
+	name = "extract_inline_html_images"
+	desc = "Extract inline images (base64 and SVG) from HTML definitions"
+	falseComment = "Do not extract inline images from HTML definitions"
+
+	def __init__(self, glos: _GlossaryType) -> None:
+		EntryFilter.__init__(self, glos)
+		self._fnameSet: set[str] = set()
+
+	def _extract(self, defi: str) -> str:
+		from .utils.image_utils import extractInlineHtmlImageData
+
+		defi, images = extractInlineHtmlImageData(defi)
+		for imgFname, imgData in images:
+			if imgFname in self._fnameSet:
+				continue
+			self._fnameSet.add(imgFname)
+			self._extraEntries.append(self.glos.newDataEntry(imgFname, imgData))
+		return defi
+
+	def run(self, entry: EntryType) -> EntryType | None:
+		if entry.isData():
+			return entry
+		entry.detectDefiFormat()
+		if entry.defiFormat != "h":
+			return entry
+		entry.editFuncDefi(self._extract)
 		return entry
 
 
@@ -563,6 +612,7 @@ entryFiltersRules = [
 	("rtl", False, RTLDefi),
 	("remove_html_all", False, RemoveHtmlTagsAll),
 	("remove_html", "", RemoveHtmlTags),
+	("extract_inline_html_images", False, ExtractInlineHtmlImages),
 	("normalize_html", False, NormalizeHtml),
 	("unescape_word_links", False, UnescapeTermLinks),
 	(None, True, LanguageCleanup),
