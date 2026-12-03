@@ -304,7 +304,7 @@ class Writer:
 	@staticmethod
 	def _subResSrc(m: re.Match) -> str:
 		url = m.group(1)
-		if "://" in url:
+		if "://" in url or url.startswith("data:"):
 			return m.group(0)
 		url = "res/" + url
 		return f' src="{url}"'
