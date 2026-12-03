@@ -12,6 +12,10 @@
 - At the end of every task, run `ruff format` and `ruff check --fix`. Resolve any remaining Ruff errors before completing the task.
 - To run tests for a plugin, for example FreeDict, `cd tests` then run `python -m unittest g_freedict_test.py`.
 
+## Plugin imports
+
+- Do not import one plugin from another plugin, or from any other part of the code base, except from that plugin's own tests. If shared code is needed, move it to a shared module instead. Only break this rule when the user explicitly asks for it.
+
 ## Supported formats table
 
 - When adding a new reader or writer, update the "Supported formats" table in `README.md` in the same change: add a row for a new format, and set its Read or Write cell to ✅.
