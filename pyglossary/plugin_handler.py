@@ -45,7 +45,7 @@ from .glossary_utils import (
 )
 from .plugin_prop import PluginProp
 
-__all__ = ["DetectedFormat", "PluginHandler"]
+__all__ = ["DetectedFormat", "PluginHandler", "PluginLoader"]
 
 log = logging.getLogger("pyglossary")
 

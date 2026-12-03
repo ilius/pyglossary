@@ -41,7 +41,7 @@ from .base import UIBase
 if TYPE_CHECKING:
 	from pyglossary.stubs.config_types import ConfigType
 
-__all__ = ["main"]
+__all__ = ["main", "mainNoExit"]
 
 # TODO: move to docs:
 # examples for read and write options:
