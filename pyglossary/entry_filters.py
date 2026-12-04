@@ -516,13 +516,14 @@ class SkipEntriesWithDuplicateHeadword(EntryFilter):
 
 	def __init__(self, glos: _GlossaryType) -> None:
 		EntryFilter.__init__(self, glos)
-		self._wset: set[str] = set()
+		self._wset: set[bytes] = set()
 
 	def run(self, entry: EntryType) -> EntryType | None:
 		term = entry.l_term[0]
-		if term in self._wset:
+		b_term = term.encode("utf-8")
+		if b_term in self._wset:
 			return None
-		self._wset.add(term)
+		self._wset.add(b_term)
 		return entry
 
 
