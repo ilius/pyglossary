@@ -117,6 +117,45 @@ class TestGlossaryOctopusMdict(TestGlossaryBase):
 			},
 		)
 
+	def test_read_percent_encoded_entry_links(self):
+		defi = (
+			'<a href="entry://ABO%20system#sec-1">x</a> '
+			"<a href='x:%E4%B8%AD'>y</a> "
+			'<a href="entry://bad%ZZ">z</a>'
+		)
+
+		class FakeMdx:
+			header: dict[bytes, bytes] = {}
+
+			def __init__(self, *_args, **_kwargs):
+				pass
+
+			def items(self):
+				return [(b"main", defi.encode("utf-8"))]
+
+		filename = self.newTempFilePath("percent-links.mdx")
+		with open(filename, "wb") as file:
+			file.write(b"")
+
+		glos = self.glos = Glossary()
+		with mock.patch.object(readmdict, "MDX", FakeMdx):
+			glos.directRead(filename, formatName="OctopusMdict")
+		rows, _data = _entries(glos)
+
+		self.assertEqual(
+			rows,
+			[
+				(
+					("main",),
+					(
+						'<a href="bword://ABO system#sec-1">x</a> '
+						"<a href='bword://中'>y</a> "
+						'<a href="bword://bad%ZZ">z</a>'
+					),
+				),
+			],
+		)
+
 	def test_read_audio(self):
 		glos = self._read(LINKS_FIXTURE, audio=True)
 		rows, _data = _entries(glos)

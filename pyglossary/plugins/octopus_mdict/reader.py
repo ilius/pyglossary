@@ -30,6 +30,7 @@ import re
 import sys
 from os.path import dirname, extsep, isfile, join, splitext
 from typing import TYPE_CHECKING
+from urllib.parse import unquote_to_bytes
 
 from pyglossary.core import log
 from pyglossary.utils.text_utils import toStr
@@ -62,7 +63,9 @@ class Reader:
 	def __init__(self, glos: ReaderGlossaryType) -> None:
 		self._glos = glos
 		self.clear()
-		self._re_internal_link = re.compile("href=([\"'])(entry://|[dx]:)")
+		self._re_internal_link = re.compile(
+			r'href=(?P<q>["\'])(?:entry://|[dx]:)(?P<target>.*?)(?P=q)',
+		)
 		self._re_audio_link = re.compile(
 			'<a (type="sound" )?([^<>]*? )?href="sound://([^<>"]+)"( .*?)?>(.*?)</a>',
 		)
@@ -163,8 +166,22 @@ class Reader:
 		self._entryCount = entryCount
 		self._mdx = MDX(self._filename, self._encoding, self._substyle)
 
+	@staticmethod
+	def _decodeLinkTarget(target: str) -> str:
+		if "%" not in target:
+			return target
+		try:
+			return unquote_to_bytes(target).decode()
+		except UnicodeDecodeError:
+			return target
+
+	def _fixInternalLink(self, match: re.Match[str]) -> str:
+		quote = match.group("q")
+		target = self._decodeLinkTarget(match.group("target"))
+		return f"href={quote}bword://{target}{quote}"
+
 	def fixDefi(self, defi: str) -> str:
-		defi = self._re_internal_link.sub(r"href=\1bword://", defi)
+		defi = self._re_internal_link.sub(self._fixInternalLink, defi)
 		defi = defi.replace(' src="file://', ' src=".')
 
 		if self._audio:
