@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import os
+import re
 from typing import TYPE_CHECKING
+from urllib.parse import quote, unquote_to_bytes
 
 from pyglossary.core import log
 
@@ -31,9 +33,9 @@ class Writer:
 		] = []  # Text entries for MDX (list to preserve duplicates)
 		self._data_entries: dict[str, bytes] = {}  # Binary data entries for MDD
 		# Regex patterns for link processing (similar to reader)
-		import re
-
-		self._re_internal_link = re.compile(r'href=["\']bword://([^"\']+)["\']')
+		self._re_internal_link = re.compile(
+			r'href=(?P<q>["\'])(?:bword://|entry://)(?P<target>.*?)(?P=q)',
+		)
 		self._re_audio_link = re.compile(
 			r'<audio[^>]*controls[^>]*src=["\']([^"\']+)["\'][^>]*></audio>'
 		)
@@ -45,10 +47,28 @@ class Writer:
 		self._entries = []
 		self._data_entries = {}
 
+	@staticmethod
+	def _encodeLinkTarget(target: str) -> str:
+		if "%" in target:
+			try:
+				target = unquote_to_bytes(target).decode()
+			except UnicodeDecodeError:
+				pass
+		term, sep, fragment = target.partition("#")
+		encoded = quote(term, safe="")
+		if sep:
+			encoded += "#" + quote(fragment, safe="")
+		return encoded
+
+	def _fixInternalLink(self, match: re.Match[str]) -> str:
+		q = match.group("q")
+		target = self._encodeLinkTarget(match.group("target"))
+		return f"href={q}entry://{target}{q}"
+
 	def fixDefi(self, defi: str) -> str:
-		"""Process definition for MDX compatibility (reverse of reader transformations)."""
+		"""Process definition for MDX compatibility."""
 		# Convert bword:// links back to entry:// format
-		defi = self._re_internal_link.sub(r'href="\1"', defi)
+		defi = self._re_internal_link.sub(self._fixInternalLink, defi)
 
 		# Convert relative paths back to file:// format
 		defi = defi.replace(' src="./', ' src="file://')
@@ -100,7 +120,7 @@ class Writer:
 		self._writeMdxFile()
 
 	def _writeMdxFile(self) -> None:
-		"""Write collected entries to proper MDX/MDD files using mdict-utils MDictWriter."""
+		"""Write collected entries to MDX/MDD files via MDictWriter."""
 		if not self._entries and not self._data_entries:
 			log.warning("No entries to write")
 			return
@@ -135,7 +155,8 @@ class Writer:
 					mdx_writer.write(outfile)
 
 				log.info(
-					f"Successfully wrote {len(self._entries)} text entries to {self._filename}"
+					f"Successfully wrote {len(self._entries)} text entries "
+					f"to {self._filename}",
 				)
 
 			# Create MDD file for binary data entries
@@ -143,7 +164,7 @@ class Writer:
 				# Create MDD filename (same as MDX but with .mdd extension)
 				mdd_filename = os.path.splitext(self._filename)[0] + ".mdd"
 
-				# Convert data entries to MDD format (list of dicts with key/path/size/pos)
+				# Convert data entries to MDD format (list of dicts)
 				mdd_data = []
 				for filename, data_bytes in self._data_entries.items():
 					# MDX format expects MDD keys to have leading backslash
@@ -174,7 +195,8 @@ class Writer:
 					mdd_writer.write(outfile)
 
 				log.info(
-					f"Successfully wrote {len(self._data_entries)} data entries to {mdd_filename}"
+					f"Successfully wrote {len(self._data_entries)} data entries "
+					f"to {mdd_filename}",
 				)
 
 		except Exception as e:
