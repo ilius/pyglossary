@@ -450,12 +450,19 @@ class LanguageCleanup(EntryFilter):
 
 class PreventDuplicateTerms(EntryFilter):
 	"""
-	Prevent duplicate terms in many entries.
-	Multiple terms in a single entry are treated as one combined term.
+	Rename entries whose whole term list repeats an earlier entry's term list.
+
+	Each entry's full list of terms (not individual terms within an entry) is
+	compared against the term lists already seen. When the list matches an
+	earlier entry, a number is appended to the entry's first term, for
+	example ``word`` becomes ``word (2)``, then ``word (3)``.
 	"""
 
 	name = "prevent_duplicate_terms"
-	desc = "Prevent duplicate terms"
+	desc = (
+		"Rename first term of entries whose term list repeats an earlier one, "
+		"e.g. word (2)"
+	)
 
 	def __init__(self, glos: _GlossaryType) -> None:
 		EntryFilter.__init__(self, glos)
