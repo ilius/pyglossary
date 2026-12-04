@@ -56,6 +56,17 @@ entry://<percent-encoded-utf8-headword>[#<percent-encoded-fragment>]
   - Leave malformed `%` sequences untouched instead of replacing them with
     replacement characters.
   - Do not decode the scheme itself, only the target.
+- **Idempotent normalization & double-encoding prevention:** Normalization
+  functions must decode inputs fully (`unquote`) before re-encoding (`quote`)
+  to prevent accidental double-encoding (e.g., `entry://foo%20bar` ->
+  `entry://foo%20bar`, not `entry://foo%2520bar`).
+- **Robust fragment parsing & literal hash handling:** Distinguish between
+  fragment delimiters (`#`) and literal hash characters in headwords (which must
+  be percent-encoded as `%23`). Fragment splitting should correctly isolate
+  the target path from anchor fragments.
+- **Graceful handling of non-URI percent signs:** Text containing literal `%`
+  characters (e.g., `100% match`) must be preserved safely without raising
+  exceptions or corrupting text.
 - `entry://` is opaque to generic URI parsers; it is resolved by the dictionary
   application, not by a browser URL handler.
 
@@ -71,7 +82,9 @@ do not import each other:
 - `is_entry_link(href)` — true for either scheme.
 - `entry_link_target(href)` — strip either scheme and decode tolerantly.
 - `normalize_entry_links(defi)` — rewrite `bword://` to `entry://` and normalize
-  the target encoding.
+  the target encoding idempotently (`quote(unquote(...))`). When case filters
+  like `--lower` are applied, case normalization should run on the decoded
+  Unicode target before re-encoding.
 - `map_entry_links(defi, scheme, encode=...)` — used by writers that need a
   native representation (Babylon raw `bword://`, MDict encoded `entry://`, or
   scheme-stripped output).
