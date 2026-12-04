@@ -111,7 +111,7 @@ Writers that have a native internal-link form map the canonical link to it:
 | --- | --- |
 | Octopus MDict | `entry://` + percent-encoded UTF-8 (identical to canonical) |
 | Babylon BGL | `bword://` + raw, unencoded target (see Babylon note below) |
-| StarDict | `bword://` + raw target (StarDict 3, SilverDict and GoldenDict-ng's StarDict parser need it; AyanDict should gain `entry://` support) |
+| StarDict | `bword://` + raw target (StarDict 3, SilverDict and GoldenDict-ng's StarDict parser need it; AyanDict supports `entry://`) |
 | AppleDict / AppleDictBin | strip the scheme and use the bare target |
 | Aard2 (slob) | strip the scheme and rely on relative links |
 | ZIM | convert to ZIM paths |
@@ -161,8 +161,8 @@ after:  <a href="entry://ABO%20system">ABO system</a>
   StarDict 3, SilverDict's StarDict reader, and GoldenDict-ng's StarDict parser
   need `bword://` and do not follow `entry://`; some custom scripts only know
   `bword://`. Native-scheme writers therefore map back to `bword://` where
-  needed (see the StarDict-family note below). AyanDict currently handles only
-  `bword://` but should be updated to accept `entry://` as well.
+  needed (see the StarDict-family note below). AyanDict handles both `bword://`
+  and `entry://`.
 - **`info` schema.** `bword_count` becomes `entry_count` in the generated
   `info` output. Consumers of the info JSON break.
 - **Tests and fixtures.** Expected outputs across the suite change, including
@@ -241,13 +241,12 @@ defines no internal link scheme. Behavior therefore depends on the application:
   `AppCore::on_link_click` (`dict/src/stardict.cpp:187-197`): it strips the
   scheme and sets the search text. Any other scheme is passed to `show_url`, so
   `entry://` is not followed as a word link.
-- **AyanDict** handles `bword://` explicitly:
-  - `pkg/articleview/article_view.go:616` routes `qUrl.Scheme() == "bword"` to
-    `view.owner.Query(host)`.
-  - `pkg/dictmgr/article.go:41,356-372` optionally strips the `bword://` prefix
-    and HTML-unescapes the target (the `FixWordLink` flag), working around Qt
-    problems with spaces and escaped Unicode.
-  - `entry://` is not handled and falls through to the external-URL opener.
+- **AyanDict** handles `bword://` and `entry://` explicitly:
+  - `pkg/articleview/article_view.go` routes `bword` and `entry` schemes to
+    `view.owner.Query(term)`.
+  - `pkg/dictmgr/article.go` and `word_link.go` strip the `bword://` or `entry://`
+    prefix, percent-decode the target, and HTML-unescape (the `FixWordLink`
+    flag), working around Qt problems with spaces and escaped Unicode.
 - **SilverDict** handles `bword://` for StarDict dictionaries and `entry://`
   for MDict dictionaries:
   - Its StarDict HTML cleaner rewrites `href="bword://..."` to its lookup URL
@@ -284,17 +283,16 @@ Consequences for this proposal:
   StarDict parser all expect `bword://` in StarDict dictionaries, so the
   StarDict writer (and merge-syns writer) must map canonical `entry://` back to
   raw `bword://`. Output remains `bword://`; these readers still work.
-- AyanDict should be updated to accept `entry://` as well: route scheme `entry`
-  through the same `Query(host)` path as `bword` in
-  `setupAnchorClicked`, and include `entry://` in the `FixWordLink` handling.
-  Once that is done, AyanDict is no longer a reason to keep the mapping; the
-  StarDict-format readers still are.
+- AyanDict has been updated to accept `entry://` as well (routing scheme `entry`
+  through the same `Query` path as `bword` and supporting `entry://` in
+  `FixWordLink` handling). Once that is done, AyanDict is no longer a reason to
+  keep the mapping; the StarDict-format readers still are.
 - If the project decides the original StarDict 3 app is no longer a target, the
   mapping can still only be dropped once SilverDict and GoldenDict-ng's StarDict
   parsers accept `entry://` (or those formats are re-tested and found not to
   matter).
 - Only the StarDict textual XML writer stays a pass-through.
-- Before 6.0.0, verify StarDict output in StarDict 3, AyanDict (after the fix),
+- Before 6.0.0, verify StarDict output in StarDict 3, AyanDict,
   and GoldenDict/GoldenDict-NG.
 
 ### Tests and fixtures
@@ -351,5 +349,5 @@ Docs to update: `doc/freedict/tei-support.md`,
    "Compatibility changes": canonical scheme is now `entry://`, `bword://` is
    still accepted, the `info` key is now `entry_count`, and old BGL/MDX content
    round-trips through a per-format mapping.
-7. Separately, update AyanDict (external repo) to accept `entry://` alongside
-   `bword://`, so it no longer depends on the StarDict writer's mapping.
+7. AyanDict (external repo) updated to accept `entry://` alongside
+   `bword://`.
