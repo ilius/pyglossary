@@ -62,7 +62,11 @@ class UI(UIBase, gtk.Application):
 		gtk.Application.__init__(
 			self,
 			application_id="com.github.ilius.pyglossary",
-			flags=gio.ApplicationFlags.DEFAULT_FLAGS,
+			# Do not register as a unique application: otherwise a second
+			# invocation only activates the already-running window, and the
+			# command line arguments (input/output paths, formats, etc.) of the
+			# new invocation are never applied.
+			flags=gio.ApplicationFlags.NON_UNIQUE,
 		)
 		if progressbar:
 			self.progressBar = gtk.ProgressBar()
