@@ -1,22 +1,25 @@
 """
 PyGlossary DICT.org source format plugin.
 
-Plain-text source consumed by ``dictfmt`` to build DICT.org databases. Write-only
-``Writer`` emits ``.dtxt`` files suitable for the dictfmt toolchain.
+Plain-text source consumed by ``dictfmt`` to build DICT.org databases.
+``Reader`` parses ``.dtxt`` source entries, and ``Writer`` emits files suitable
+for the dictfmt toolchain.
 """
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from pyglossary.option import BoolOption
+from pyglossary.option import BoolOption, EncodingOption
 
+from .reader import Reader
 from .writer import Writer
 
 if TYPE_CHECKING:
 	from pyglossary.option import Option
 
 __all__ = [
+	"Reader",
 	"Writer",
 	"description",
 	"enable",
@@ -46,5 +49,6 @@ website = (
 )
 relatedFormats: list[str] = ["DictOrg", "Dictunformat"]
 optionsProp: dict[str, Option] = {
+	"encoding": EncodingOption(),
 	"remove_html_all": BoolOption(comment="Remove all HTML tags"),
 }

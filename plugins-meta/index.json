@@ -489,17 +489,32 @@
 		],
 		"singleFile": true,
 		"optionsProp": {
+			"encoding": {
+				"class": "EncodingOption",
+				"type": "str",
+				"customValue": true,
+				"comment": "Encoding/charset"
+			},
 			"remove_html_all": {
 				"class": "BoolOption",
 				"type": "bool",
 				"comment": "Remove all HTML tags"
 			}
 		},
-		"canRead": false,
+		"canRead": true,
 		"canWrite": true,
+		"readOptions": {
+			"encoding": "utf-8"
+		},
 		"writeOptions": {
+			"encoding": "utf-8",
 			"remove_html_all": true
-		}
+		},
+		"readCompressions": [
+			"gz",
+			"bz2",
+			"lzma"
+		]
 	},
 	{
 		"module": "dictunformat",

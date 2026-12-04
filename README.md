@@ -57,7 +57,7 @@ Web interface
 | [Babylon BGL](./doc/p/babylon_bgl.md) | 🔢 | .bgl | ✅ | ✅ |
 | [CSV](./doc/p/csv.md) | 📝 | .csv | ✅ | ✅ |
 | [DICT.org / Dictd server](./doc/p/dict_org.md) | 📁 | (📝.index) | ✅ | ✅ |
-| [DICT.org / dictfmt source](./doc/p/dict_org_source.md) | 📝 | (.dtxt) | | ✅ |
+| [DICT.org / dictfmt source](./doc/p/dict_org_source.md) | 📝 | (.dtxt) | ✅ | ✅ |
 | [dictunformat output file](./doc/p/dictunformat.md) | 📝 | (.dictunformat) | ✅ | |
 | [DictionaryForMIDs](./doc/p/dicformids.md) | 📁 | (📁.mids) | ✅ | ✅ |
 | [DIKT JSON](./doc/p/dikt_json.md) | 📝 | (.json) | | ✅ |

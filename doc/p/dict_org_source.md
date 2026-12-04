@@ -13,7 +13,7 @@ To update, modify plugins/dict_org_source/__init__.py file, then run ./scripts/g
 | snake_case_name | dict_org_source |
 | Description | DICT.org dictfmt source file |
 | Extensions | `.dtxt` |
-| Read support | No |
+| Read support | Yes |
 | Write support | Yes |
 | Single-file | Yes |
 | Kind | 📝 text |
@@ -22,10 +22,17 @@ To update, modify plugins/dict_org_source/__init__.py file, then run ./scripts/g
 | Wiki | [DICT](https://en.wikipedia.org/wiki/DICT) |
 | Website | [@cheusov/dictd](https://github.com/cheusov/dictd) |
 
+### Read options
+
+| Name | Default | Type | Comment |
+| ---- | ------- | ---- | ------- |
+| encoding | `utf-8` | str | Encoding/charset |
+
 ### Write options
 
 | Name | Default | Type | Comment |
 | ---- | ------- | ---- | ------- |
+| encoding | `utf-8` | str | Encoding/charset |
 | remove_html_all | `True` | bool | Remove all HTML tags |
 
 ### Dictionary Applications/Tools
