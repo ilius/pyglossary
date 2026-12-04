@@ -24,6 +24,7 @@ Shows version, authors, and license information in the GTK 4 main window.
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from gi.repository import Gtk as gtk
@@ -60,6 +61,10 @@ class AboutTabTitleBox(gtk.Box):
 	# 	return (for_size, for_size, for_size, for_size)
 
 
+def removeExtraNewlines(text: str) -> str:
+	return re.sub(r"(?<!\n)\n(?!\n)(?![ \t])", " ", text)
+
+
 class AboutWidget(gtk.Box):
 	"""About Widget."""
 
@@ -94,7 +99,7 @@ class AboutWidget(gtk.Box):
 		tab1_about = self.newTabLabelWidget(about, wrap=True)
 		# ^ it keeps selecting all text in this label when I switch back to this tab
 		# with textview, it does not automatically render hyperlink (<a>)
-		tab2_authors = self.newTabWidgetTextView(authors, wrap=True)
+		tab2_authors = self.newTabWidgetTextView(authors, wrap=False)
 		tab3_license = self.newTabWidgetTextView(license_text, wrap=True)
 		##
 		tabs = [
@@ -116,12 +121,18 @@ class AboutWidget(gtk.Box):
 		justification: gtk.Justification | None = None,
 	) -> gtk.ScrolledWindow:
 		tv = gtk.TextView()
+		tv.set_editable(False)
+		tv.set_can_focus(False)
 		if wrap:
+			text = removeExtraNewlines(text)
 			tv.set_wrap_mode(gtk.WrapMode.WORD)
 		if justification is not None:
 			tv.set_justification(justification)
 		tv.set_cursor_visible(False)
-		# tv.set_border_width(10)
+		tv.set_margin_top(10)
+		tv.set_margin_bottom(10)
+		tv.set_margin_start(10)
+		tv.set_margin_end(10)
 		buf = tv.get_buffer()
 		# buf.insert_markup(buf.get_end_iter(), markup=text,
 		# len=len(text.encode("utf-8")))
@@ -139,10 +150,16 @@ class AboutWidget(gtk.Box):
 		wrap: bool = False,
 		# justification: "gtk.Justification | None" = None,
 	) -> gtk.ScrolledWindow:
+		if wrap:
+			text = removeExtraNewlines(text)
 		box = VBox()
-		# box.set_border_width(10)
+		box.set_margin_top(10)
+		box.set_margin_bottom(10)
+		box.set_margin_start(10)
+		box.set_margin_end(10)
 		label = gtk.Label()
 		label.set_selectable(True)
+		label.set_can_focus(False)
 		label.set_xalign(0)
 		label.set_yalign(0)
 		label.set_wrap(wrap)

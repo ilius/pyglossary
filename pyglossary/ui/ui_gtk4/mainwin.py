@@ -52,6 +52,7 @@ from .about import AboutWidget
 from .console import ConvertConsole
 from .file_widgets import InputFileBox, OutputFileBox
 from .format_widgets import FormatOptionsDialog, InputFormatBox, OutputFormatBox
+from .resize_button import ResizeButton
 from .utils import (
 	Dialog,
 	HBox,
@@ -92,12 +93,16 @@ class ConvertStatusBox(gtk.Box):
 		clearClicked: Callable,
 	) -> None:
 		gtk.Box.__init__(self, orientation=gtk.Orientation.HORIZONTAL, spacing=5)
+		self.set_margin_top(0)
+		self.set_margin_bottom(0)
 		self.statusNewId = 0
 		# https://gitlab.gnome.org/GNOME/gtk/-/issues/4205
+		fontSize = getFontSizePixels(self)
 		clearButton = gtk.Button(
 			label=_("Clear"),
 			# icon_name="gtk-clear",
 		)
+		clearButton.set_size_request(0, int(fontSize * 1.5))
 		clearButton.show()
 		clearButton.connect("clicked", clearClicked)
 		clearButton.set_tooltip_text("Clear Console")
@@ -119,8 +124,6 @@ class ConvertStatusBox(gtk.Box):
 		####
 		self.statusBar = gtk.Statusbar()
 		pack(self, self.statusBar, 1, 1)
-		####
-		# ResizeButton does not work in Gtk 4.0
 
 	def status(self, msg: str) -> None:
 		self.statusBar.push(self.statusNewId % 4294967295, msg)
@@ -168,7 +171,8 @@ check {
 	min-height: 1.25em;
 }
 
-progressbar progress, trough {min-height: 0.6em;}
+progressbar, progressbar progress, progressbar trough
+{min-height: 0.4em; padding: 0; margin: 0;}
 
 .margin_03 {
 	margin-top: 0.5em;
@@ -221,8 +225,8 @@ progressbar progress, trough {min-height: 0.6em;}
 		self.vbox = VBox()
 		self.set_child(self.vbox)
 		#####
-		screenW, screenH = getWorkAreaSize(self)
-		winSize = min(800, screenW - 50, screenH - 50)
+		screenWidth, screenHeight = getWorkAreaSize(self)
+		winSize = min(800, screenWidth - 50, screenHeight - 50)
 		self.set_default_size(winSize, winSize)
 		#####
 		ckey = gtk.EventControllerKey()
@@ -340,21 +344,25 @@ progressbar progress, trough {min-height: 0.6em;}
 		self.inOutBoxes.append(hbox)
 		pack(page, hbox)
 		#####
+		bottomBox = VBox(spacing=0)
 		self.convertConsole = ConvertConsole(
 			self,
 			lightTheme=self.lightTheme,
 		)
 		log.addHandler(self.convertConsole.handler)
-		pack(page, self.convertConsole, expand=True)
+		pack(bottomBox, self.convertConsole, expand=True)
 		######
 		self.progressTitle = ""
 		if progressBar:
-			pack(page, progressBar)
+			pack(bottomBox, progressBar)
 		######
 		self.statusBox = ConvertStatusBox(
 			clearClicked=self.consoleClearButtonClicked,
 		)
-		pack(page, self.statusBox)
+		pack(bottomBox, self.statusBox)
+		self.resizeButton = ResizeButton(self)
+		pack(self.statusBox, self.resizeButton)
+		pack(page, bottomBox, expand=True)
 		# ____________________________________ ____________________ #
 		self.pages.append(self.makeAboutWidget())
 		pack(self.vbox, self.setupNotebook(self.pages), 1, 1)

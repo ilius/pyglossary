@@ -29,6 +29,8 @@ from typing import TYPE_CHECKING
 from gi.repository import GLib as glib
 from gi.repository import Gtk as gtk
 
+from .utils import imageFromIconName, newButtonImageBox
+
 if TYPE_CHECKING:
 	from collections.abc import Callable
 
@@ -51,12 +53,15 @@ class BrowseButton(gtk.Button):
 	) -> None:
 		gtk.Button.__init__(self)
 
-		self.set_label(label)
-		# TODO: self.set_icon_name
-		# self.set_image(gtk.Image.new_from_icon_name(
-		# 	"document-save" if actionSave else "document-open",
-		# 	gtk.IconSize.BUTTON,
-		# ))
+		self.set_child(
+			newButtonImageBox(
+				label,
+				imageFromIconName(
+					"document-save" if actionSave else "document-open",
+					gtk.IconSize.NORMAL,
+				),
+			),
+		)
 
 		self.actionSave = actionSave
 		self.setFilePathFunc = setFilePathFunc
