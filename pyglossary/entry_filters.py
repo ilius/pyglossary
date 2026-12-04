@@ -474,13 +474,13 @@ class PreventDuplicateTerms(EntryFilter):
 			return entry
 
 		termSet = self._termSet
-		l_term = entry.l_term
-		b_term = self._key(l_term)
+		b_term = entry.b_term_nul
 
 		if b_term not in termSet:
 			termSet.add(b_term)
 			return entry
 
+		l_term = entry.l_term
 		head = l_term[0] if l_term else ""
 		n = 2
 		while True:

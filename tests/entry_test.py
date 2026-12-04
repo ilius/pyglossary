@@ -64,6 +64,12 @@ class TestEntryBasic(unittest.TestCase):
 		self.assertEqual(entry.l_term, ["test1"])
 		self.assertEqual(entry.defi, "something")
 
+	def test_b_term_nul(self):
+		entry = Entry("test1", "something")
+		self.assertEqual(entry.b_term_nul, b"test1")
+		entry = Entry(["test1", "test 1"], "something")
+		self.assertEqual(entry.b_term_nul, b"test1\x00test 1")
+
 	def test_repr_1(self):
 		entry = Entry("test1", "something")
 		self.assertEqual(

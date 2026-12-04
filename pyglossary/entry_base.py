@@ -137,6 +137,14 @@ class BaseEntry(ABC):  # noqa: PLR0904
 		return self.s_term.encode("utf-8")
 
 	@property
+	def b_term_nul(self) -> bytes:
+		"""Returns UTF-8 terms joined by NUL bytes, for use as a byte key."""
+		l_term = self.l_term
+		if len(l_term) == 1:
+			return l_term[0].encode("utf-8")
+		return b"\x00".join(term.encode("utf-8") for term in l_term)
+
+	@property
 	def b_defi(self) -> bytes:
 		"""Returns definition in bytes."""
 		return self.defi.encode("utf-8")

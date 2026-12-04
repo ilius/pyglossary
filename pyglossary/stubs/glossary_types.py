@@ -71,6 +71,9 @@ class EntryType(Protocol):  # noqa: PLR0904
 	def b_term(self) -> bytes: ...
 
 	@property
+	def b_term_nul(self) -> bytes: ...
+
+	@property
 	def b_defi(self) -> bytes: ...
 
 	@property

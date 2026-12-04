@@ -132,6 +132,10 @@ class DataEntry(BaseEntry):  # noqa: PLR0904
 		return [self._fname.encode("utf-8")]
 
 	@property
+	def b_term_nul(self) -> bytes:
+		return self._fname.encode("utf-8")
+
+	@property
 	def defi(self) -> str:
 		return f"File: {self._fname}"
 
@@ -307,6 +311,13 @@ class Entry(BaseEntry):  # noqa: PLR0904
 		if isinstance(self._term, str):
 			return [self._term.encode("utf-8")]
 		return [term.encode("utf-8") for term in self._term]
+
+	@property
+	def b_term_nul(self) -> bytes:
+		"""Returns UTF-8 terms joined by NUL bytes, for use as a byte key."""
+		if isinstance(self._term, str):
+			return self._term.encode("utf-8")
+		return b"\x00".join(term.encode("utf-8") for term in self._term)
 
 	@property
 	def defi(self) -> str:
