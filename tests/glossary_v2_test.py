@@ -1057,6 +1057,19 @@ Japonica"""
 			),
 		)
 
+	def test_skip_entries_with_duplicate_headword(self):
+		from pyglossary.entry_filters import SkipEntriesWithDuplicateHeadword
+
+		glos = self.glos = Glossary()
+		filt = SkipEntriesWithDuplicateHeadword(glos)
+		self.assertIsNotNone(filt.run(glos.newEntry(["a"], "def1")))
+		self.assertIsNone(filt.run(glos.newEntry(["a"], "def2")))
+		self.assertIsNotNone(filt.run(glos.newEntry(["b"], "def3")))
+		self.assertIsNone(filt.run(glos.newEntry(["a", "alt"], "def4")))
+		self.assertIsNone(filt.run(glos.newEntry(["b", "alt"], "def5")))
+		self.assertIsNotNone(filt.run(glos.newEntry(["A"], "def6")))
+		self.assertIsNotNone(filt.run(glos.newEntry(["a2"], "def7")))
+
 	def test_skip_term_regex_not_enabled(self):
 		glos = self.glos = Glossary()
 		glos.config = {}
