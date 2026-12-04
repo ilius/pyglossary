@@ -1222,14 +1222,23 @@
 				"comment": "add headwords title to beginning of definition"
 			}
 		},
-		"canRead": false,
+		"canRead": true,
 		"canWrite": true,
+		"readOptions": {
+			"encoding": "utf-8",
+			"resources": true
+		},
 		"writeOptions": {
 			"encoding": "utf-8",
 			"enable_info": true,
 			"resources": true,
 			"word_title": false
-		}
+		},
+		"readCompressions": [
+			"gz",
+			"bz2",
+			"lzma"
+		]
 	},
 	{
 		"module": "lingoes_ldf",

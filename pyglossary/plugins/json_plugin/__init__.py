@@ -1,8 +1,9 @@
 """
 PyGlossary JSON format plugin.
 
-Plain JSON glossary serialization (``.json``). Write-only ``Writer`` dumps
-entries as a JSON array or object graph for tooling and debugging interchange.
+Plain JSON glossary serialization (``.json``). ``Reader`` parses the flat
+headword-to-definition object, and ``Writer`` dumps entries in the same shape
+for tooling and debugging interchange.
 """
 
 from __future__ import annotations
@@ -14,12 +15,14 @@ from pyglossary.option import (
 	EncodingOption,
 )
 
+from .reader import Reader
 from .writer import Writer
 
 if TYPE_CHECKING:
 	from pyglossary.option import Option
 
 __all__ = [
+	"Reader",
 	"Writer",
 	"description",
 	"enable",

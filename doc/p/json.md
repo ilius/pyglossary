@@ -13,7 +13,7 @@ To update, modify plugins/json/__init__.py file, then run ./scripts/gen
 | snake_case_name | json |
 | Description | JSON (.json) |
 | Extensions | `.json` |
-| Read support | No |
+| Read support | Yes |
 | Write support | Yes |
 | Single-file | Yes |
 | Kind | 📝 text |
@@ -21,6 +21,13 @@ To update, modify plugins/json/__init__.py file, then run ./scripts/gen
 | Sort key | (`headword_lower`) |
 | Wiki | [JSON](https://en.wikipedia.org/wiki/JSON) |
 | Website | [www.json.org](https://www.json.org/json-en.html) |
+
+### Read options
+
+| Name | Default | Type | Comment |
+| ---- | ------- | ---- | ------- |
+| encoding | `utf-8` | str | Encoding/charset |
+| resources | `True` | bool | Enable resources / data files |
 
 ### Write options
 

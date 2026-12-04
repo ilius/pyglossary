@@ -65,7 +65,7 @@ Web interface
 | [FreeDict](./doc/p/freedict.md) | 📝 | .tei | ✅ | ❌ |
 | [Gettext Source](./doc/p/gettext_po.md) | 📝 | .po | ✅ | ✅ |
 | [HTML Directory (by file size)](./doc/p/html_dir.md) | 📁 | | ❌ | ✅ |
-| [JSON](./doc/p/json.md) | 📝 | .json | | ✅ |
+| [JSON](./doc/p/json.md) | 📝 | .json | ✅ | ✅ |
 | [Kobo E-Reader Dictionary](./doc/p/kobo.md) | 📦 | .kobo.zip | ❌ | ✅ |
 | [Kobo E-Reader Dictfile](./doc/p/kobo_dictfile.md) | 📝 | .df | ✅ | ✅ |
 | [Lingoes Source](./doc/p/lingoes_ldf.md) | 📝 | .ldf | ✅ | ✅ |
