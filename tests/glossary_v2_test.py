@@ -1070,6 +1070,39 @@ Japonica"""
 		self.assertIsNotNone(filt.run(glos.newEntry(["A"], "def6")))
 		self.assertIsNotNone(filt.run(glos.newEntry(["a2"], "def7")))
 
+	def test_prevent_duplicate_terms(self):
+		from pyglossary.entry_filters import PreventDuplicateTerms
+
+		glos = self.glos = Glossary()
+		filt = PreventDuplicateTerms(glos)
+		entries = [
+			glos.newEntry(["a"], "def1"),
+			glos.newEntry(["a"], "def2"),
+			glos.newEntry(["a"], "def3"),
+			glos.newEntry(["a"], "def4"),
+			glos.newEntry(["a", "b"], "def5"),
+			glos.newEntry(["a", "b"], "def6"),
+			glos.newEntry(["a", "b"], "def7"),
+			glos.newEntry(["a", "b"], "def8"),
+			glos.newEntry(["a (2)", "b"], "def9"),
+		]
+		for entry in entries:
+			self.assertIsNotNone(filt.run(entry))
+		self.assertEqual(
+			[entry.l_term for entry in entries],
+			[
+				["a"],
+				["a (2)"],
+				["a (3)"],
+				["a (4)"],
+				["a", "b"],
+				["a (2)", "b"],
+				["a (3)", "b"],
+				["a (4)", "b"],
+				["a (2) (2)", "b"],
+			],
+		)
+
 	def test_skip_term_regex_not_enabled(self):
 		glos = self.glos = Glossary()
 		glos.config = {}

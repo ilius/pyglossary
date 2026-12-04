@@ -459,26 +459,39 @@ class PreventDuplicateTerms(EntryFilter):
 
 	def __init__(self, glos: _GlossaryType) -> None:
 		EntryFilter.__init__(self, glos)
-		self._termSet: set[str] = set()
+		self._termSet: set[bytes] = set()
+
+	@staticmethod
+	def _key(terms: list[str]) -> bytes:
+		# Join with NUL to avoid the escaping done by joinByBar;
+		# terms themselves never contain NUL bytes.
+		if len(terms) == 1:
+			return terms[0].encode("utf-8")
+		return b"\x00".join(term.encode("utf-8") for term in terms)
 
 	def run(self, entry: EntryType) -> EntryType | None:
 		if entry.isData():
 			return entry
 
 		termSet = self._termSet
-		term = entry.s_term
+		l_term = entry.l_term
+		b_term = self._key(l_term)
 
-		if term not in termSet:
-			termSet.add(term)
+		if b_term not in termSet:
+			termSet.add(b_term)
 			return entry
 
+		head = l_term[0] if l_term else ""
 		n = 2
-		while f"{term} ({n})" in termSet:
+		while True:
+			new_l_term = [f"{head} ({n})", *l_term[1:]]
+			new_b_term = self._key(new_l_term)
+			if new_b_term not in termSet:
+				break
 			n += 1
-		term = f"{term} ({n})"
 
-		termSet.add(term)
-		entry._term = term  # type: ignore
+		termSet.add(new_b_term)
+		entry._term = new_l_term[0] if len(new_l_term) == 1 else new_l_term  # type: ignore
 		# use entry.editFuncTerm?
 
 		return entry
