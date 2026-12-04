@@ -1917,7 +1917,7 @@
 		"module": "wordnet",
 		"lname": "wordnet",
 		"name": "Wordnet",
-		"description": "WordNet",
+		"description": "WordNet (Princeton)",
 		"extensions": [],
 		"singleFile": false,
 		"optionsProp": {

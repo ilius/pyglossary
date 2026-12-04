@@ -1,4 +1,4 @@
-## WordNet
+## WordNet (Princeton)
 
 <!--
 This document is generated from source code. Do NOT edit.
@@ -11,7 +11,7 @@ To update, modify plugins/wordnet/__init__.py file, then run ./scripts/gen
 | --------- | ----- |
 | Name | Wordnet |
 | snake_case_name | wordnet |
-| Description | WordNet |
+| Description | WordNet (Princeton) |
 | Extensions |  |
 | Read support | Yes |
 | Write support | No |

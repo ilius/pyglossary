@@ -90,7 +90,7 @@ Web interface
 | [EPWING](./doc/p/epwing.md) 🇯🇵 | 📁 | | ✅ | ❌ |
 | [JMDict](./doc/p/jmdict.md) 🇯🇵 | 📝 | | ✅ | ❌ |
 | [JMnedict](./doc/p/jmnedict.md) 🇯🇵 | 📝 | | ✅ | ❌ |
-| [WordNet](./doc/p/wordnet.md) 🇬🇧 | 📁 | | ✅ | ❌ |
+| [WordNet (Princeton)](./doc/p/wordnet.md) 🇬🇧 | 📁 | | ✅ | ❌ |
 | [WordFrequency.info](./doc/p/wordfrequency.md) 🇬🇧 | 📝 | .wordfrequency | ✅ | ❌ |
 | [@wordset dictionary](./doc/p/wordset.md) 🇬🇧 | 📁 | | ✅ | |
 | [Yomichan / Yomitan](./doc/p/yomichan.md) 🇯🇵 | 📦 | (.zip) | ✅ | ✅ |
