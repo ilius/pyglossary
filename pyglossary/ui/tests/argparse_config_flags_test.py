@@ -46,6 +46,7 @@ BOOL_STORE_TRUE_FLAGS: list[tuple[str, str]] = [
 	("extract_inline_html_images", "--extract-inline-html-images"),
 	("normalize_html", "--normalize-html"),
 	("skip_duplicate_headword", "--skip-duplicate-headword"),
+	("prevent_duplicate_terms", "--prevent-duplicate-terms"),
 	("trim_arabic_diacritics", "--trim-arabic-diacritics"),
 	("unescape_word_links", "--unescape-word-links"),
 ]

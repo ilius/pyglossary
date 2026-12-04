@@ -643,7 +643,7 @@ entryFiltersRules = [
 	(None, True, RemoveEmptyAndDuplicateAltTerms),
 	# -------------------------------------
 	# filters that are enabled by plugins using glossary methods:
-	(None, False, PreventDuplicateTerms),
+	("prevent_duplicate_terms", False, PreventDuplicateTerms),
 	(None, False, StripFullHtml),
 	(None, False, MarkdownToHtml),
 	# -------------------------------------

@@ -104,6 +104,7 @@ configDefDict: dict[str, Option] = {
 	),
 	"normalize_html": getEntryFilterOption("normalize_html"),
 	"skip_duplicate_headword": getEntryFilterOption("skip_duplicate_headword"),
+	"prevent_duplicate_terms": getEntryFilterOption("prevent_duplicate_terms"),
 	"skip_term_regex": getEntryFilterOption("skip_term_regex"),
 	"trim_arabic_diacritics": getEntryFilterOption("trim_arabic_diacritics"),
 	"unescape_word_links": getEntryFilterOption("unescape_word_links"),

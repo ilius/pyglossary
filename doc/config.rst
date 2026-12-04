@@ -86,6 +86,11 @@ Configuration Parameters
      - bool
      - ``false``
      - Skip entries with a duplicate headword (first term)
+   * - ``prevent_duplicate_terms``
+     - ``--prevent-duplicate-terms``
+     - bool
+     - ``false``
+     - Rename first term of entries whose term list repeats an earlier one, e.g. word (2)
    * - ``skip_term_regex``
      - ``--skip-term-regex``
      - str

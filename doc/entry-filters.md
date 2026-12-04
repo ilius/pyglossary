@@ -24,7 +24,7 @@ To update, modify pyglossary/entry_filters.py, then run ./scripts/gen
 | `lang` | Yes |  | Apply language-specific cleanup/fixes |
 | `skip_empty_defi` | Yes |  | Skip entries with empty definition |
 | `remove_empty_dup_alt_terms` | Yes |  | Remove empty and duplicate alternate terms |
-| `prevent_duplicate_terms` | No |  | Rename first term of entries whose term list repeats an earlier one, e.g. word (2) |
+| `prevent_duplicate_terms` | No | `--prevent-duplicate-terms` | Rename first term of entries whose term list repeats an earlier one, e.g. word (2) |
 | `strip_full_html` | No |  | Replace a full HTML document with its body |
 | `md_to_html` | No |  | Treat plaintext definitions as markdown and convert them to HTML |
 | `max_memory_usage` | No |  | Show max memory usage |

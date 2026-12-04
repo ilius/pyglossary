@@ -144,6 +144,7 @@ PyGlossary is a tool for working with dictionary databases (glossaries)
         --utf8-check / --no-utf8-check   fix Unicode in terms and definitions
         --lower / --no-lower             lowercase terms
         --skip-resources                 skip resource/data entries (images, audio, css, etc)
+        --prevent-duplicate-terms        rename first term when an entry's term list repeats an earlier one
         --skip-duplicate-headword        skip entries with a duplicate headword
         --skip-term-regex=REGEX          skip entries whose term fully matches REGEX
         --trim-arabic-diacritics         trim Arabic diacritics from headword

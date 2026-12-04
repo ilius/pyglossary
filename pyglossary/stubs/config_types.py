@@ -30,6 +30,7 @@ class ConfigType(TypedDict):
 	normalize_html: NotRequired[bool]
 	save_info_json: NotRequired[bool]
 	skip_duplicate_headword: NotRequired[bool]
+	prevent_duplicate_terms: NotRequired[bool]
 	skip_term_regex: NotRequired[str]
 	trim_arabic_diacritics: NotRequired[bool]
 	unescape_word_links: NotRequired[bool]
