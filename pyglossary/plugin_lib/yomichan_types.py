@@ -1,8 +1,9 @@
 """
-Yomichan term bank type definitions and constants.
+Yomichan-compatible term bank type definitions.
 
 Defines typed structures for Yomichan JSON term bank fields, index metadata,
-and serialization helpers. Shared by the Yomichan reader and writer plugins.
+and structured definitions. Shared by the Yomichan and EPWING plugins through
+``pyglossary.plugin_lib``.
 """
 
 from __future__ import annotations

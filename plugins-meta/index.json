@@ -895,7 +895,10 @@
 		"canWrite": false,
 		"sortOnWrite": "always",
 		"sortKeyName": "headword",
-		"readOptions": {}
+		"readOptions": {},
+		"readCompressions": [
+			"zip"
+		]
 	},
 	{
 		"module": "freedict",
