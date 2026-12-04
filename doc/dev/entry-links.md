@@ -19,8 +19,8 @@ Locked decisions from the design discussion:
 
 - Canonical scheme: `entry://`.
 - Encoding: percent-encoded UTF-8 target; `#` is the fragment separator.
-- Legacy `bword://`: accepted on input/output forever, no deprecation warning.
-- `info` plugin: rename `bword_count` to `entry_count`.
+- Legacy `bword://`: accepted on input, mapped on output for native formats forever, no deprecation warning.
+- `info` plugin: rename `bword_count` to `entry_link_count`.
 
 ## Motivation
 
@@ -163,7 +163,7 @@ after:  <a href="entry://ABO%20system">ABO system</a>
   `bword://`. Native-scheme writers therefore map back to `bword://` where
   needed (see the StarDict-family note below). AyanDict handles both `bword://`
   and `entry://`.
-- **`info` schema.** `bword_count` becomes `entry_count` in the generated
+- **`info` schema.** `bword_count` becomes `entry_link_count` in the generated
   `info` output. Consumers of the info JSON break.
 - **Tests and fixtures.** Expected outputs across the suite change, including
   the fixture `.info` file, so many checksums and golden files are regenerated.
@@ -202,7 +202,7 @@ These need a code change and/or its output changes directly.
 | HtmlDir | `plugins/html_dir/writer.py` | maps `bword://` to `#anchor` | map `entry://` to `#anchor` |
 | Babylon BGL | `plugins/babylon_bgl/reader.py`, `writer.py` | pass-through only | reader normalizes; writer maps to raw `bword://` |
 | StarDict | `plugins/stardict/writer.py`, `stardict_merge_syns/writer.py` | pass-through | writer maps to raw `bword://` (StarDict 3, SilverDict, GoldenDict-ng) |
-| Info | `pyglossary/info_writer.py` | `bword_count` | `entry_count` |
+| Info | `pyglossary/info_writer.py` | `bword_count` | `entry_link_count` |
 | Core filters | `pyglossary/entry_filters.py` (`lower`, `unescape_word_links`) | matches `bword://` | match either scheme |
 
 ### Pass-through formats whose output bytes change
@@ -347,7 +347,7 @@ Docs to update: `doc/freedict/tei-support.md`,
 5. Regenerate fixtures and checksums; run the affected plugin tests.
 6. Update plugin docs and the 6.0.0 release notes under
    "Compatibility changes": canonical scheme is now `entry://`, `bword://` is
-   still accepted, the `info` key is now `entry_count`, and old BGL/MDX content
+   still accepted, the `info` key is now `entry_link_count`, and old BGL/MDX content
    round-trips through a per-format mapping.
 7. AyanDict (external repo) updated to accept `entry://` alongside
    `bword://`.
