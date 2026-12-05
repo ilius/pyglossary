@@ -56,5 +56,6 @@ optionsProp: dict[str, Option] = {
 		comment="Padding for examples (in px)",
 		minim=0,
 		maxim=10000,
+		step=10,
 	),
 }

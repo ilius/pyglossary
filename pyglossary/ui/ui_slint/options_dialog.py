@@ -63,6 +63,7 @@ class FormatOptionsDialog:
 					"bool-value": widget == "bool" and bool(current),
 					"str-value": str(current) if widget in {"str", "choice"} else "",
 					"int-value": int(current) if widget == "int" else 0,
+					"int-step": getattr(prop, "step", 1) if widget == "int" else 1,
 					"choices": slint.ListModel(
 						[str(v) for v in prop.values or []] if widget == "choice" else []
 					),

@@ -58,6 +58,7 @@ optionsProp: dict[str, Option] = {
 		comment="Padding for examples (in px)",
 		minim=0,
 		maxim=10_000,
+		step=10,
 	),
 	"translitation": BoolOption(
 		comment="Add translitation (romaji) of keywords",

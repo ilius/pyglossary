@@ -377,7 +377,7 @@ class IntOptionTk:
 			master=frame,
 			from_=minim,
 			to=maxim,
-			increment=1,
+			increment=opt.step,
 			width=max(len(str(minim)), len(str(maxim))) + 1,
 		)
 		spin.pack(side="left", expand=False)

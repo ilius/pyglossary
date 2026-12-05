@@ -391,6 +391,7 @@ export struct OptionItem {
     bool-value: bool,
     str-value: string,  // also the current value of "choice"
     int-value: int,
+    int-step: int,
     choices: [string],
 }
 
@@ -461,6 +462,7 @@ export component OptionsDialog inherits Window {
                                 value: opt.int-value;
                                 minimum: 0;
                                 maximum: 1000000000;
+                                step-size: opt.int-step;
                                 edited(v) => { root.set-int(i, v); }
                                 horizontal-stretch: 1;
                             }

@@ -61,6 +61,7 @@ optionsProp: dict[str, Option] = {
 		comment="The number of terms in each term bank json file.",
 		minim=0,
 		maxim=1_000_000,
+		step=1000,
 	),
 	"term_from_headword_only": BoolOption(
 		comment=(

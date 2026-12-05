@@ -74,6 +74,7 @@ optionsProp: dict[str, Option] = {
 		comment="for file_size_approx, check every `[?]` entries",
 		minim=0,
 		maxim=1_000_0000,
+		step=100,
 	),
 	"separate_alternates": BoolOption(
 		comment="add alternate headwords as separate entries to slob",

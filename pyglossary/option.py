@@ -236,6 +236,7 @@ class IntOption(Option):
 		self,
 		minim: int | None = None,
 		maxim: int | None = None,
+		step: int = 1,
 		**kwargs: Any,
 	) -> None:
 		Option.__init__(
@@ -245,6 +246,17 @@ class IntOption(Option):
 		)
 		self.minim = minim
 		self.maxim = maxim
+		self.step = step
+
+	def toDict(self) -> dict[str, Any]:
+		data = Option.toDict(self)
+		if self.minim is not None:
+			data["minim"] = self.minim
+		if self.maxim is not None:
+			data["maxim"] = self.maxim
+		if self.step != 1:
+			data["step"] = self.step
+		return data
 
 	@classmethod
 	def evaluate(cls, raw: str | int) -> tuple[int | None, bool]:

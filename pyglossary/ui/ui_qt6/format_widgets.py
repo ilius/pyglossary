@@ -103,6 +103,7 @@ class IntOptionQt:
 		lay.addWidget(QLabel(f"{opt.displayName}: "))
 		self._spin = QSpinBox()
 		self._spin.setRange(int(minim), int(maxim))
+		self._spin.setSingleStep(opt.step)
 		lay.addWidget(self._spin)
 		lay.addWidget(QLabel(opt.comment))
 		self._widget = w

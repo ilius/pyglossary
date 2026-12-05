@@ -332,7 +332,7 @@ class IntOptionGtk:
 		spin = gtk.SpinButton()
 		spin.set_digits(0)
 		spin.set_range(minim, maxim)
-		spin.set_increments(1, 10)
+		spin.set_increments(opt.step, opt.step * 10)
 		spin.set_width_chars(max(len(str(minim)), len(str(maxim))))
 		pack(hbox, spin)
 		self._hbox = hbox

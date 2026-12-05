@@ -41,7 +41,10 @@
 				"class": "IntOption",
 				"type": "int",
 				"customValue": true,
-				"comment": "for file_size_approx, check every `[?]` entries"
+				"comment": "for file_size_approx, check every `[?]` entries",
+				"minim": 0,
+				"maxim": 10000000,
+				"step": 100
 			},
 			"separate_alternates": {
 				"class": "BoolOption",
@@ -657,7 +660,9 @@
 				"class": "IntOption",
 				"type": "int",
 				"customValue": true,
-				"comment": "Prefix length for grouping"
+				"comment": "Prefix length for grouping",
+				"minim": 1,
+				"maxim": 100
 			},
 			"compress": {
 				"class": "BoolOption",
@@ -773,7 +778,9 @@
 				"class": "IntOption",
 				"type": "int",
 				"customValue": true,
-				"comment": "Prefix length for grouping"
+				"comment": "Prefix length for grouping",
+				"minim": 1,
+				"maxim": 100
 			},
 			"kindlegen_path": {
 				"class": "StrOption",
@@ -989,7 +996,10 @@
 				"class": "IntOption",
 				"type": "int",
 				"customValue": true,
-				"comment": "Padding for examples (in px)"
+				"comment": "Padding for examples (in px)",
+				"minim": 0,
+				"maxim": 10000,
+				"step": 10
 			}
 		},
 		"canRead": true,
@@ -1069,7 +1079,10 @@
 				"class": "IntOption",
 				"type": "int",
 				"customValue": true,
-				"comment": "Maximum file size in bytes"
+				"comment": "Maximum file size in bytes",
+				"minim": 0,
+				"maxim": 10000000000,
+				"step": 1000000
 			},
 			"filename_format": {
 				"class": "StrOption",
@@ -1145,7 +1158,10 @@
 				"class": "IntOption",
 				"type": "int",
 				"customValue": true,
-				"comment": "Padding for examples (in px)"
+				"comment": "Padding for examples (in px)",
+				"minim": 0,
+				"maxim": 10000,
+				"step": 10
 			},
 			"translitation": {
 				"class": "BoolOption",
@@ -2060,7 +2076,10 @@
 				"class": "IntOption",
 				"type": "int",
 				"customValue": true,
-				"comment": "Padding for examples (in px)"
+				"comment": "Padding for examples (in px)",
+				"minim": 0,
+				"maxim": 10000,
+				"step": 10
 			},
 			"word_title": {
 				"class": "BoolOption",
@@ -2156,7 +2175,10 @@
 				"class": "IntOption",
 				"type": "int",
 				"customValue": true,
-				"comment": "Padding for examples (in px)"
+				"comment": "Padding for examples (in px)",
+				"minim": 0,
+				"maxim": 10000,
+				"step": 10
 			},
 			"word_title": {
 				"class": "BoolOption",
@@ -2233,7 +2255,10 @@
 				"class": "IntOption",
 				"type": "int",
 				"customValue": true,
-				"comment": "The number of terms in each term bank json file."
+				"comment": "The number of terms in each term bank json file.",
+				"minim": 0,
+				"maxim": 1000000,
+				"step": 1000
 			},
 			"term_from_headword_only": {
 				"class": "BoolOption",

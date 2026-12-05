@@ -95,6 +95,7 @@ class IntOptionWx:
 			max=int(maxim),
 			initial=int(minim),
 		)
+		self._spin.SetIncrement(opt.step)
 		lay.Add(self._spin, 0, wx.ALIGN_CENTER_VERTICAL)
 		lay.Add(
 			wx.StaticText(w, label=opt.comment), 0, wx.ALIGN_CENTER_VERTICAL | wx.LEFT, 6
