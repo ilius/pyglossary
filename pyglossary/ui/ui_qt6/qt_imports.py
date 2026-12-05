@@ -52,6 +52,7 @@ __all__ = [
 	"QPushButton",
 	"QScrollArea",
 	"QShortcut",
+	"QSize",
 	"QSizePolicy",
 	"QSpinBox",
 	"QStackedWidget",
@@ -64,7 +65,7 @@ __all__ = [
 ]
 
 try:
-	from PySide6.QtCore import QEvent, QObject, Qt, qVersion
+	from PySide6.QtCore import QEvent, QObject, QSize, Qt, qVersion
 	from PySide6.QtGui import (
 		QDragEnterEvent,
 		QDragMoveEvent,
@@ -104,7 +105,7 @@ try:
 
 except ImportError:
 	try:
-		from PyQt6.QtCore import QEvent, QObject, Qt, qVersion
+		from PyQt6.QtCore import QEvent, QObject, QSize, Qt, qVersion
 		from PyQt6.QtGui import (
 			QDragEnterEvent,
 			QDragMoveEvent,

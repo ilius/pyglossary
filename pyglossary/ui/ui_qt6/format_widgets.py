@@ -22,6 +22,7 @@ from pyglossary.utils.text_utils import escapeNTB, unescapeNTB
 from .constants import PLUGIN_BY_DESC
 from .qt_imports import (
 	QAbstractItemView,
+	QApplication,
 	QCheckBox,
 	QComboBox,
 	QDialog,
@@ -31,6 +32,7 @@ from .qt_imports import (
 	QLineEdit,
 	QListWidget,
 	QScrollArea,
+	QSize,
 	QSpinBox,
 	QVBoxLayout,
 	QWidget,
@@ -47,6 +49,18 @@ __all__ = [
 
 
 log: Logger = logging.getLogger("pyglossary")
+
+
+def _comment_label(text: str) -> QLabel:
+	label = QLabel(text)
+	label.setWordWrap(True)
+	label.setIndent(24)
+	font = label.font()
+	size = font.pointSizeF()
+	if size > 2:
+		font.setPointSizeF(size - 2)
+	label.setFont(font)
+	return label
 
 
 class OptionQtType(Protocol):
@@ -70,9 +84,15 @@ class BoolOptionQt:
 	def __init__(
 		self,
 		opt: Option,
-		parent: QWidget,  # noqa: ARG002
+		parent: QWidget,
 	) -> None:
-		self._box = QCheckBox(f"{opt.displayName} ({opt.comment})")
+		self._widget = QWidget(parent)
+		lay = QVBoxLayout(self._widget)
+		lay.setContentsMargins(0, 0, 0, 0)
+		lay.setSpacing(2)
+		self._box = QCheckBox(opt.displayName)
+		lay.addWidget(self._box)
+		lay.addWidget(_comment_label(opt.comment))
 
 	@property
 	def value(self) -> Any:
@@ -84,7 +104,7 @@ class BoolOptionQt:
 
 	@property
 	def widget(self) -> QWidget:
-		return self._box
+		return self._widget
 
 
 class IntOptionQt:
@@ -93,19 +113,24 @@ class IntOptionQt:
 	def __init__(
 		self,
 		opt: Option,
-		parent: QWidget,  # noqa: ARG002
+		parent: QWidget,
 	) -> None:
 		assert isinstance(opt, IntOption)
-		w = QWidget()
-		lay = QHBoxLayout(w)
+		w = QWidget(parent)
+		lay = QVBoxLayout(w)
+		lay.setContentsMargins(0, 0, 0, 0)
+		lay.setSpacing(2)
+		row = QHBoxLayout()
 		minim = opt.minim if opt.minim is not None else 0
 		maxim = opt.maxim if opt.maxim is not None else 1_000_000_000
-		lay.addWidget(QLabel(f"{opt.displayName}: "))
+		row.addWidget(QLabel(f"{opt.displayName}: "))
 		self._spin = QSpinBox()
 		self._spin.setRange(int(minim), int(maxim))
 		self._spin.setSingleStep(opt.step)
-		lay.addWidget(self._spin)
-		lay.addWidget(QLabel(opt.comment))
+		row.addWidget(self._spin)
+		row.addStretch(1)
+		lay.addLayout(row)
+		lay.addWidget(_comment_label(opt.comment))
 		self._widget = w
 
 	@property
@@ -127,34 +152,42 @@ class StrOptionQt:
 	def __init__(
 		self,
 		opt: Option,
-		parent: QWidget,  # noqa: ARG002
+		parent: QWidget,
 	) -> None:
 		self._opt = opt
-		self._combo: QComboBox | None = None
-		self._widget = QWidget()
-		lay = QHBoxLayout(self._widget)
-		lay.addWidget(QLabel(f"{opt.displayName} ({opt.comment}): "))
-		self._edit = QLineEdit()
-		lay.addWidget(self._edit, stretch=1)
+		self._widget = QWidget(parent)
+		lay = QVBoxLayout(self._widget)
+		lay.setContentsMargins(0, 0, 0, 0)
+		lay.setSpacing(2)
+		row = QHBoxLayout()
+		row.addWidget(QLabel(f"{opt.displayName}: "))
 		if opt.values:
 			combo = QComboBox()
+			combo.setEditable(True)
 			combo.addItems(list(opt.values))
-			combo.currentTextChanged.connect(self._edit.setText)
-			self._combo = combo
-			lay.addWidget(combo)
+			self._edit = combo
+		else:
+			self._edit = QLineEdit()
+		row.addWidget(self._edit, stretch=1)
+		lay.addLayout(row)
+		lay.addWidget(_comment_label(opt.comment))
+
+	def _text(self) -> str:
+		if isinstance(self._edit, QComboBox):
+			return self._edit.currentText()
+		return self._edit.text()
 
 	@property
 	def value(self) -> Any:
-		return self._opt.evaluate(self._edit.text())[0]
+		return self._opt.evaluate(self._text())[0]
 
 	@value.setter
 	def value(self, x: Any) -> None:
 		s = str(x)
-		self._edit.setText(s)
-		if self._combo:
-			idx = self._combo.findText(s)
-			if idx >= 0:
-				self._combo.setCurrentIndex(idx)
+		if isinstance(self._edit, QComboBox):
+			self._edit.setCurrentText(s)
+		else:
+			self._edit.setText(s)
 
 	@property
 	def widget(self) -> QWidget:
@@ -175,13 +208,18 @@ class MultiLineStrOptionQt:
 	def __init__(
 		self,
 		opt: Option,
-		parent: QWidget,  # noqa: ARG002
+		parent: QWidget,
 	) -> None:
-		self._widget = QWidget()
-		lay = QHBoxLayout(self._widget)
-		lay.addWidget(QLabel(f"{opt.displayName}: {opt.comment} (escaped \\n\\t): "))
+		self._widget = QWidget(parent)
+		lay = QVBoxLayout(self._widget)
+		lay.setContentsMargins(0, 0, 0, 0)
+		lay.setSpacing(2)
+		row = QHBoxLayout()
+		row.addWidget(QLabel(f"{opt.displayName}: "))
 		self._edit = QLineEdit()
-		lay.addWidget(self._edit, stretch=1)
+		row.addWidget(self._edit, stretch=1)
+		lay.addLayout(row)
+		lay.addWidget(_comment_label(f"{opt.comment} (escaped \\n\\t)"))
 
 	@property
 	def value(self) -> Any:
@@ -208,15 +246,21 @@ class LiteralEvalOptionQt:
 	def __init__(
 		self,
 		opt: Option,
-		parent: QWidget,  # noqa: ARG002
+		parent: QWidget,
 	) -> None:
-		self._widget = QWidget()
-		lay = QHBoxLayout(self._widget)
-		lay.addWidget(
-			QLabel(f"{opt.displayName} ({opt.comment}, {self.typeHint}): "),
-		)
+		self._widget = QWidget(parent)
+		lay = QVBoxLayout(self._widget)
+		lay.setContentsMargins(0, 0, 0, 0)
+		lay.setSpacing(2)
+		row = QHBoxLayout()
+		row.addWidget(QLabel(f"{opt.displayName}: "))
 		self._edit = QLineEdit()
-		lay.addWidget(self._edit, stretch=1)
+		row.addWidget(self._edit, stretch=1)
+		lay.addLayout(row)
+		comment = opt.comment
+		if self.typeHint:
+			comment = f"{comment} ({self.typeHint})"
+		lay.addWidget(_comment_label(comment))
 
 	@property
 	def value(self) -> Any:
@@ -361,6 +405,52 @@ class FormatOptionsQtDialog(QDialog):
 		w_layout.addWidget(buttons)
 		outer = QVBoxLayout(self)
 		outer.addWidget(widget)
+
+		self._fit_to_options(holder.sizeHint(), holder, scroll)
+
+	def _fit_to_options(
+		self,
+		content_size: QSize,
+		holder: QWidget,
+		scroll: QScrollArea,
+	) -> None:
+		screen = self.screen() or QApplication.primaryScreen()
+		area = screen.availableGeometry()
+		max_width = max(area.width() - 100, 320)
+		max_height = max(area.height() - 100, 240)
+		width = min(max(560, content_size.width() + 40), max_width)
+
+		outer_lay = self.layout()
+		inner_lay = scroll.parentWidget().layout()
+		outer_m = outer_lay.contentsMargins()
+		inner_m = inner_lay.contentsMargins()
+		frame = scroll.frameWidth()
+		viewport_w = max(
+			width
+			- outer_m.left()
+			- outer_m.right()
+			- inner_m.left()
+			- inner_m.right()
+			- 2 * frame,
+			1,
+		)
+		if holder.hasHeightForWidth():
+			content_h = holder.heightForWidth(viewport_w)
+		else:
+			content_h = holder.sizeHint().height()
+		buttons = self.findChild(QDialogButtonBox)
+		buttons_h = buttons.sizeHint().height() if buttons else 0
+		chrome_h = (
+			outer_m.top()
+			+ outer_m.bottom()
+			+ inner_m.top()
+			+ inner_m.bottom()
+			+ 2 * frame
+			+ inner_lay.spacing()
+			+ buttons_h
+		)
+		height = min(max(360, content_h + chrome_h + 2), max_height)
+		self.resize(width, height)
 
 	def _ok(self) -> None:
 		for opt_name, widget in self._widgets.items():
