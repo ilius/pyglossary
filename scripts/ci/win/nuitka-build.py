@@ -32,6 +32,20 @@ def main() -> None:
 			"--nofollow-import-to=tkinterdnd2",
 			"--nofollow-import-to=wx",
 		]
+	elif default_ui in {"qt", "qt6"}:
+		ui_opts = [
+			"--enable-plugin=pyside6",
+			"--include-package=PySide6",
+			"--include-package-data=PySide6",
+			"--nofollow-import-to=pyglossary.ui.ui_tk",
+			"--nofollow-import-to=pyglossary.ui.ui_tk_wizard",
+			"--nofollow-import-to=pyglossary.ui.ui_wx",
+			"--nofollow-import-to=pyglossary.ui.ui_slint",
+			"--nofollow-import-to=tkinter",
+			"--nofollow-import-to=tkinterdnd2",
+			"--nofollow-import-to=wx",
+			"--nofollow-import-to=slint",
+		]
 	else:
 		ui_opts = [
 			"--enable-plugin=tk-inter",
@@ -41,6 +55,12 @@ def main() -> None:
 			"--nofollow-import-to=wx",
 			"--nofollow-import-to=slint",
 		]
+
+	qt_exclude_opts = (
+		[]
+		if default_ui in {"qt", "qt6"}
+		else ["--nofollow-import-to=pyglossary.ui.ui_qt6"]
+	)
 
 	cmd = [
 		sys.executable,
@@ -79,7 +99,7 @@ def main() -> None:
 		"--noinclude-setuptools-mode=nofollow",
 		"--nofollow-import-to=pyglossary.ui.ui_gtk",
 		"--nofollow-import-to=pyglossary.ui.ui_gtk4",
-		"--nofollow-import-to=pyglossary.ui.ui_qt6",
+		*qt_exclude_opts,
 		"--nofollow-import-to=gi",
 		"--nofollow-import-to=gtk",
 		"--nofollow-import-to=pyqt4",

@@ -1,0 +1,176 @@
+name: Build MacOS [Qt6]
+# ALSO SEE: pyicu: https://github.com/googlefonts/pyfontaine/issues/109
+
+on:
+  push:
+    branches:
+      - 'build-release'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_SYSTEM_PYTHON: 0
+  PYTHONWARNINGS: ignore::EncodingWarning
+  PYTHONWARNDEFAULTENCODING: 0
+  APPNAME: PyGlossaryQt6
+  DIST_DIR: dist.nuitka.qt6
+  DEFAULT_UI: qt6
+  HOMEBREW_NO_INSTALL_CLEANUP: true
+  HOMEBREW_NO_ENV_HINTS: true
+  HOMEBREW_CLEANUP_MAX_AGE_DAYS: 999
+  HOMEBREW_NO_ANALYTICS: true
+  HOMEBREW_NO_AUTO_UPDATE: true
+  MAIN_SCRIPT: main.py
+  RESOURCE_DIR: "resources"
+
+jobs:
+  build:
+    name: Build
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      matrix:
+        python-version: ['3.13']
+        os:
+          - macos-15
+      fail-fast: true
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Update brew
+        run: brew update
+
+      - name: Install brew dependencies
+        run: |
+          brew install libffi icu4c lzo pkg-config
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          version: "latest"
+
+      - name: Cache uv
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/uv
+          key: ${{ runner.os }}-uv-qt6-${{ matrix.python-version }}
+
+      - name: Create venv
+        run: |
+          uv venv .venv --python ${{ matrix.python-version }}
+          echo "VIRTUAL_ENV=$PWD/.venv" >> $GITHUB_ENV
+          echo "$PWD/.venv/bin" >> $GITHUB_PATH
+
+      - name: set vars
+        id: envconf
+        run: |
+          echo "BREW_PREFIX=$(brew --prefix)" >> $GITHUB_ENV
+          echo "VERSION=$(git describe --abbrev=0)" >> $GITHUB_ENV
+          echo "VERSION_WITH_HASH=$(git describe)" >> $GITHUB_ENV
+          echo "PREFIX_ICU4C=$(brew --prefix icu4c)" >> $GITHUB_ENV
+          echo "PREFIX_LZO=$(brew --prefix lzo)" >> $GITHUB_ENV
+          echo "PREFIX_LIBFFI=$(brew --prefix libffi)" >> $GITHUB_ENV
+
+      - name: Set pip build vars
+        id: envpip
+        run: bash scripts/ci/mac/prepare-env-vars.sh
+
+      - name: Install pyglossary dependencies
+        env:
+          DEFAULT_UI: qt6
+        run: bash scripts/ci/mac/prepare-deps.sh
+
+      - name: Patch sources for nuitka build
+        env:
+          DEFAULT_UI: qt6
+        run: python3 scripts/ci/mac/patch_sources.py
+
+      - name: Set PYTHONPATH
+        run: echo "PYTHONPATH=$PREFIX_ICU4C/lib:$PREFIX_LZO/lib:$PREFIX_LZO/lib:$PREFIX_LIBFFI/lib:$PYTHONPATH" >> $GITHUB_ENV
+
+      - name: nuitka Build
+        env:
+          PYTHONWARNDEFAULTENCODING: 0
+          DEFAULT_UI: qt6
+        run: bash scripts/ci/mac/nuitka-build.sh
+
+      - name: Copy assets
+        run: python3 scripts/ci/mac/copy_assets.py
+
+      - name: Create DMG
+        run: bash scripts/ci/mac/make-dmg.sh ${{ matrix.os }}
+
+      - name: Upload Artifacts DMG
+        uses: actions/upload-artifact@v4
+        with:
+          overwrite: true
+          name: ${{ github.event.repository.name }}-qt6-${{ matrix.os }}-py${{ matrix.python-version }}-${{ github.sha }}-${{ env.VERSION_WITH_HASH }}-DMG
+          path: |
+            **/*.dmg
+
+  release:
+    name: Update Release
+    needs: [build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Set release vars
+        run: |
+          echo "VERSION=$(git describe --abbrev=0)" >> $GITHUB_ENV
+          echo "VERSION_WITH_HASH=$(git describe)" >> $GITHUB_ENV
+
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: ./artifacts
+          merge-multiple: true
+
+      - name: Show generated artifacts
+        run: |
+          pwd
+          echo ${{ github.workspace }}/artifacts
+          find ${{ github.workspace }}/artifacts
+
+      - name: Skip artifacts that already exist on the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ env.VERSION }}
+        run: python3 scripts/ci/release/skip-existing-assets.py
+
+      - name: update release
+        uses: ncipollo/release-action@v1
+        with:
+          name: ${{ env.VERSION }}
+          body: |
+            ### ${{ github.event.repository.name }}-${{ env.VERSION_WITH_HASH }}
+
+            ## macOS (Qt6 UI)
+
+            - **DMG** for Apple Silicon, built with the Qt6 UI (`--qt6` / `--ui=qt6`).
+          artifacts: "artifacts/*.dmg"
+          artifactContentType: application/zip
+          generateReleaseNotes: true
+          makeLatest: true
+          allowUpdates: true
+          omitBodyDuringUpdate: true
+          tag: ${{ env.VERSION }}

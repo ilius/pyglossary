@@ -30,11 +30,35 @@ if [ "${DEFAULT_UI:-tk}" = "wx" ]; then
 		--nofollow-import-to=pyglossary.ui.ui_tk
 		--nofollow-import-to=pyglossary.ui.ui_tk_wizard
 	)
+elif [ "${DEFAULT_UI:-tk}" = "slint" ]; then
+	NUITKA_UI_OPTS=(
+		--include-package=slint
+		--include-package-data=slint
+		--nofollow-import-to=pyglossary.ui.ui_tk
+		--nofollow-import-to=pyglossary.ui.ui_tk_wizard
+		--nofollow-import-to=pyglossary.ui.ui_wx
+	)
+elif [ "${DEFAULT_UI:-tk}" = "qt" ] || [ "${DEFAULT_UI:-tk}" = "qt6" ]; then
+	NUITKA_UI_OPTS=(
+		--enable-plugin=pyside6
+		--include-package=PySide6
+		--include-package-data=PySide6
+		--nofollow-import-to=pyglossary.ui.ui_tk
+		--nofollow-import-to=pyglossary.ui.ui_tk_wizard
+		--nofollow-import-to=pyglossary.ui.ui_wx
+		--nofollow-import-to=pyglossary.ui.ui_slint
+	)
 else
 	NUITKA_UI_OPTS=(
 		--enable-plugin=tk-inter
 		--include-module=tkinter
 	)
+fi
+
+if [ "${DEFAULT_UI:-tk}" = "qt" ] || [ "${DEFAULT_UI:-tk}" = "qt6" ]; then
+	NUITKA_QT_EXCLUDE=()
+else
+	NUITKA_QT_EXCLUDE=(--nofollow-import-to=pyglossary.ui.ui_qt6)
 fi
 
 python -m nuitka \
@@ -50,7 +74,7 @@ python -m nuitka \
   --include-package=pyglossary \
   --nofollow-import-to=pyglossary.ui.ui_gtk \
   --nofollow-import-to=pyglossary.ui.ui_gtk4 \
-  --nofollow-import-to=pyglossary.ui.ui_qt6 \
+  "${NUITKA_QT_EXCLUDE[@]}" \
   --nofollow-import-to=gi \
   --nofollow-import-to=gtk \
   --nofollow-import-to=pyqt4 \

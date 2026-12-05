@@ -26,6 +26,11 @@ uv pip install -r requirements.txt
 
 if [ "${DEFAULT_UI:-tk}" = "wx" ]; then
 	uv pip install wxPython "pyobjc-framework-Cocoa>=11"
+elif [ "${DEFAULT_UI:-tk}" = "slint" ]; then
+	slintVer="${SLINT_VERSION:-1.18.1b1}"
+	uv pip install --pre "slint==${slintVer}"
+elif [ "${DEFAULT_UI:-tk}" = "qt" ] || [ "${DEFAULT_UI:-tk}" = "qt6" ]; then
+	uv pip install PySide6 "pyobjc-framework-Cocoa>=11"
 else
 	# Tk wizard: drag-and-drop from Finder (see pyglossary/ui/ui_tk_wizard.py)
 	uv pip install tkinterdnd2
