@@ -112,34 +112,6 @@ jobs:
 
           uv pip install -r requirements.txt
 
-      - name: Patch Nuitka GI plugin for optional platform namespaces
-        run: |
-          .venv/bin/python - <<'PY'
-          from pathlib import Path
-
-          import nuitka.plugins.standard.GiPlugin as gi_plugin
-
-          path = Path(gi_plugin.__file__)
-          source = path.read_text(encoding="utf-8")
-          old = (
-              "    def _makeTypelibDataFile(self, namespace):\n"
-              "        namespace_info = self._getNamespaceInfo(namespace)\n"
-          )
-          new = (
-              "    def _makeTypelibDataFile(self, namespace):\n"
-              "        try:\n"
-              "            namespace_info = self._getNamespaceInfo(namespace)\n"
-              "        except Exception:\n"
-              "            return None\n"
-          )
-          if old not in source:
-              raise SystemExit(
-                  "Unexpected Nuitka GiPlugin.py layout; cannot apply "
-                  "optional-namespace patch"
-              )
-          path.write_text(source.replace(old, new, 1), encoding="utf-8")
-          PY
-
       - name: Patch sources for the Gtk3 UI build
         run: python3 scripts/ci/mac/patch_sources.py
         env:
