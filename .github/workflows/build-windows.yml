@@ -21,7 +21,7 @@ jobs:
 
     env:
       PYTHONWARNDEFAULTENCODING: true
-      APPNAME: PyGlossary
+      APPNAME: PyGlossaryTk
       DIST_DIR: dist.nuitka.tk
       DEFAULT_UI: tk
       MAIN_SCRIPT: main.py
@@ -51,7 +51,7 @@ jobs:
           VERSION=$(git describe --abbrev=0 --tags || git describe)
           echo "VERSION=$VERSION" >> $GITHUB_ENV
           echo "VERSION_WITH_HASH=$(git describe)" >> $GITHUB_ENV
-          echo "FILENAME_BASE=PyGlossary-${VERSION}-Windows-${RUNNER_ARCH}" >> $GITHUB_ENV
+          echo "FILENAME_BASE=PyGlossaryTk-${VERSION}-Windows-${RUNNER_ARCH}" >> $GITHUB_ENV
 
       - name: "create and activate venv"
         shell: cmd
