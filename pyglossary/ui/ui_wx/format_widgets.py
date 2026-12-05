@@ -352,8 +352,8 @@ class FormatOptionsWxDialog(wx.Dialog):
 		panel = wx.Panel(self)
 		outer = wx.BoxSizer(wx.VERTICAL)
 
-		scroll = wx.ScrolledWindow(panel, style=wx.VSCROLL)
-		scroll.SetScrollRate(0, 10)
+		scroll = wx.ScrolledWindow(panel, style=wx.VSCROLL | wx.HSCROLL)
+		scroll.SetScrollRate(10, 10)
 		holder = wx.Panel(scroll)
 		v = wx.BoxSizer(wx.VERTICAL)
 		self.options_map = self.kind_formats_options[kind][format_name]
@@ -372,6 +372,7 @@ class FormatOptionsWxDialog(wx.Dialog):
 			v.Add(w.widget, 0, wx.ALL | wx.EXPAND, 4)
 			self._widgets[opt_name] = w
 		holder.SetSizer(v)
+		holder.Fit()
 		scroll_sizer = wx.BoxSizer(wx.VERTICAL)
 		scroll_sizer.Add(holder, 1, wx.EXPAND)
 		scroll.SetSizer(scroll_sizer)
@@ -386,7 +387,15 @@ class FormatOptionsWxDialog(wx.Dialog):
 		btns.Realize()
 		outer.Add(btns, 0, wx.ALL | wx.EXPAND, 4)
 		panel.SetSizer(outer)
+
+		self._fit_to_options(holder.GetBestSize())
 		self.Bind(wx.EVT_BUTTON, self._on_ok, ok_btn)
+
+	def _fit_to_options(self, content_size: wx.Size) -> None:
+		screen_w, screen_h = wx.DisplaySize()
+		width = min(max(560, content_size.width + 40), screen_w - 100)
+		height = min(max(360, content_size.height + 80), screen_h - 100)
+		self.SetSize((width, height))
 
 	def _on_ok(self, _evt: wx.CommandEvent) -> None:
 		for opt_name, widget in self._widgets.items():
