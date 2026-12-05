@@ -39,6 +39,8 @@ if default_ui == "wx":
 elif default_ui == "slint":
 	slintVer = os.getenv("SLINT_VERSION", "1.18.1b1")
 	install("--pre", f"slint=={slintVer}")
+elif default_ui in {"qt", "qt6"}:
+	install("PySide6")
 else:
 	# Tk wizard: drag-and-drop from Explorer (see pyglossary/ui/ui_tk_wizard.py)
 	install("tkinterdnd2")
