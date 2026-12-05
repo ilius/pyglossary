@@ -12,7 +12,7 @@
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 # GNU General Public License for more details.
 """
-Write Apple Dictionary binary (``.dictionary``) packages.
+Experimental writer for Apple Dictionary binary (``.dictionary``) packages.
 
 Builds the binary ``Body.data`` and ``KeyText.data`` heaps together with
 ``Info.plist`` metadata from glossary entries. Entries are serialized as
@@ -32,6 +32,7 @@ from os.path import basename, isdir, join
 from typing import TYPE_CHECKING, Any
 
 from pyglossary.core import log
+from pyglossary.option import BoolOption, StrOption
 from pyglossary.plugins.appledict_bin.appledict_file_tools import (
 	APPLEDICT_FILE_OFFSET,
 )
@@ -50,9 +51,46 @@ from ._normalize import (
 if TYPE_CHECKING:
 	from collections.abc import Generator, Iterator
 
+	from pyglossary.option import Option
 	from pyglossary.stubs.glossary_types import EntryType, WriterGlossaryType
 
-__all__ = ["Writer"]
+__all__ = [
+	"Writer",
+	"description",
+	"enable",
+	"extensionCreate",
+	"extensions",
+	"kind",
+	"lname",
+	"name",
+	"optionsProp",
+	"singleFile",
+	"website",
+	"wiki",
+]
+
+enable = True
+lname = "appledict_bin_writer"
+name = "AppleDictBinWriter"
+description = "AppleDict Binary Writer"
+extensions = ()
+extensionCreate = ".dictionary/"
+singleFile = False
+kind = "binary"
+wiki = ""
+website = (
+	"https://support.apple.com/en-gu/guide/dictionary/welcome/mac",
+	"Dictionary User Guide for Mac",
+)
+optionsProp: dict[str, Option] = {
+	"clean_html": BoolOption(comment="use BeautifulSoup parser"),
+	"css": StrOption(comment="custom .css file path"),
+	"indexes": StrOption(
+		customValue=False,
+		values=["", "ru", "zh"],
+		comment="Additional indexes to dictionary entries",
+	),
+}
 
 NS_D = "http://www.apple.com/DTDs/DictionaryService-1.0.rng"
 
@@ -226,8 +264,8 @@ class Writer:
 				data = fromFile.read()
 		else:
 			data = pkgutil.get_data(
-				"pyglossary.plugins.appledict_bin",
-				"writer/templates/Dictionary.css",
+				"pyglossary.exp.appledict_bin_writer",
+				"templates/Dictionary.css",
 			)
 			if data is None:
 				raise RuntimeError("failed to load templates/Dictionary.css")

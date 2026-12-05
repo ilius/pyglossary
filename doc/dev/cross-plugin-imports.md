@@ -17,3 +17,4 @@ that plugin's own modules.
 ## Non-plugin code importing a plugin
 
 - `pyglossary/exp/stardict_creator.py:16` imports `pyglossary.plugins.stardict`.
+- `pyglossary/exp/appledict_bin_writer/__init__.py:38` imports `pyglossary.plugins.appledict_bin.appledict_file_tools`.

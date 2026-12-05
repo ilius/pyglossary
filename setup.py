@@ -120,6 +120,7 @@ package_data = {
 		"xdxf/xdxf.xsl",
 		"xdxf/*.py",
 		"repro_zipfile/*.py",
+		"exp/*/templates/*",
 	]
 	+ res_files
 	+ [

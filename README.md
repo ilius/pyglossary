@@ -52,7 +52,7 @@ Web interface
 | Format | | Extension | Read | Write |
 | ------ | :-: | :-------: | :--: | :---: |
 | [Aard 2 (slob)](./doc/p/aard2_slob.md) | 🔢 | .slob | ✅ | ✅ |
-| [AppleDict Binary](./doc/p/appledict_bin.md) | 📁 | .dictionary | ✅ | ✅ |
+| [AppleDict Binary](./doc/p/appledict_bin.md) | 📁 | .dictionary | ✅ | ❌ |
 | [AppleDict Source](./doc/p/appledict.md) | 📁 | | ✅ | ✅ |
 | [Babylon BGL](./doc/p/babylon_bgl.md) | 🔢 | .bgl | ✅ | ✅ |
 | [CSV](./doc/p/csv.md) | 📝 | .csv | ✅ | ✅ |

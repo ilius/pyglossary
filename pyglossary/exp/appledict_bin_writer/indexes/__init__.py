@@ -40,5 +40,5 @@ languages: dict[str, Callable[[Sequence[str], str], set[str]]] = {}
 # 	:param content: cleaned entry content
 # 	:return: iterable of indexes (str).
 
-import pyglossary.plugins.appledict_bin.writer.indexes.ru  # noqa: F401
-import pyglossary.plugins.appledict_bin.writer.indexes.zh  # noqa: F401
+import pyglossary.exp.appledict_bin_writer.indexes.ru  # noqa: F401
+import pyglossary.exp.appledict_bin_writer.indexes.zh  # noqa: F401

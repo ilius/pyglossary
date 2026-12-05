@@ -4,15 +4,30 @@ import sys
 import unittest
 from os.path import abspath, dirname, isfile, join
 
-rootDir = dirname(dirname(abspath(__file__)))
+rootDir = dirname(dirname(dirname(dirname(abspath(__file__)))))
 sys.path.insert(0, rootDir)
 
-from glossary_v2_test import TestGlossaryBase, testLocalDataDir
-
+from pyglossary.exp import appledict_bin_writer
 from pyglossary.glossary_v2 import ConvertArgs, Glossary
+from pyglossary.plugin_prop import PluginProp
+from tests.glossary_v2_test import TestGlossaryBase, testLocalDataDir
+
+writeFormat = appledict_bin_writer.name
 
 
 class TestGlossaryAppleDictBinWriter(TestGlossaryBase):
+	def setUp(self):
+		super().setUp()
+		prop = PluginProp.fromModule(appledict_bin_writer)
+		self.assertNotIn(prop.name, Glossary.plugins)
+		Glossary.plugins[prop.name] = prop
+		Glossary.formatsWriteOptions[prop.name] = prop.getWriteOptions()
+
+	def tearDown(self):
+		Glossary.plugins.pop(writeFormat, None)
+		Glossary.formatsWriteOptions.pop(writeFormat, None)
+		super().tearDown()
+
 	def test_convert_txt_to_appledict_bin(self):
 		inputFilePath = join(testLocalDataDir, "21-en-en-appledict-src.txt")
 		outputDirPath = self.newTempFilePath("21-en-en-appledict-src.dictionary")
@@ -23,7 +38,7 @@ class TestGlossaryAppleDictBinWriter(TestGlossaryBase):
 				inputFilename=inputFilePath,
 				outputFilename=outputDirPath,
 				inputFormat="Tabfile",
-				outputFormat="AppleDictBin",
+				outputFormat=writeFormat,
 			)
 		)
 		self.assertEqual(result, outputDirPath)
@@ -58,7 +73,7 @@ class TestGlossaryAppleDictBinWriter(TestGlossaryBase):
 				inputFilename=inputDirPath,
 				outputFilename=outputDirPath,
 				inputFormat="AppleDict",
-				outputFormat="AppleDictBin",
+				outputFormat=writeFormat,
 			)
 		)
 		self.assertEqual(result, outputDirPath)
