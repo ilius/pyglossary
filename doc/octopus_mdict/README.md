@@ -12,7 +12,7 @@ MDict stores the dictionary definitions, i.e. (key word, explanation) in MDX fil
 
 # MDX and MDD File Formats
 
-See [MDX.svg](./MDX.svg) and [MDD.svg](./MDD.svg)
+See [MDX.svg](./MDX.svg) and [MDD.svg](./MDD.svg), or the editable landscape (16:10) [MDX.drawio](./MDX.drawio) and [MDD.drawio](./MDD.drawio) diagrams.
 
 # Example Programs
 
