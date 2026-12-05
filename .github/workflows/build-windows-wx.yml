@@ -53,9 +53,9 @@ jobs:
         shell: bash
         run: python3 scripts/ci/win/install-deps.py
 
-      - name: Patch sources for nuitka build
+      - name: Create entry script for nuitka build
         shell: bash
-        run: python3 scripts/ci/win/patch_sources.py
+        run: python3 scripts/ci/create_entry_script.py
 
       - name: Install nuitka
         shell: bash

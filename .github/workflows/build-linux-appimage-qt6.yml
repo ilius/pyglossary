@@ -117,8 +117,8 @@ jobs:
 
           uv pip install -r requirements.txt
 
-      - name: Patch sources for the Qt6 UI build
-        run: python3 scripts/ci/mac/patch_sources.py
+      - name: Create entry script for the Qt6 UI build
+        run: python3 scripts/ci/create_entry_script.py
         env:
           MAIN_SCRIPT: ${{ env.MAIN_SCRIPT }}
           APPNAME: ${{ env.APPNAME }}

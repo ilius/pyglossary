@@ -3,7 +3,7 @@
 Self-contained build script for the macOS Slint-UI build of PyGlossary.
 
 Usage: build.py [stage]
-  stage: uv | venv | deps-brew | deps-python | patch | nuitka-build |
+  stage: uv | venv | deps-brew | deps-python | entry-script | nuitka-build |
          copy-assets | dmg | all (default)
 
 Unlike scripts/ci/mac/ (tk build, split across 5 files), this keeps every
@@ -162,10 +162,10 @@ def step_deps_python() -> None:
 	)
 
 
-def step_patch() -> None:
-	log("Patching sources for nuitka build...")
+def step_entry_script() -> None:
+	log("Creating entry script for nuitka build...")
 	subprocess.run(
-		[sys.executable, str(SCRIPT_DIR.parent / "patch_sources.py")],
+		[sys.executable, str(SCRIPT_DIR.parent.parent / "create_entry_script.py")],
 		check=True,
 		env={
 			**os.environ,
@@ -308,7 +308,7 @@ def step_all() -> None:
 	step_venv()
 	step_deps_brew()
 	step_deps_python()
-	step_patch()
+	step_entry_script()
 	step_nuitka_build()
 	step_copy_assets()
 	step_dmg()
@@ -319,7 +319,7 @@ STAGES = {
 	"venv": step_venv,
 	"deps-brew": step_deps_brew,
 	"deps-python": step_deps_python,
-	"patch": step_patch,
+	"entry-script": step_entry_script,
 	"nuitka-build": step_nuitka_build,
 	"copy-assets": step_copy_assets,
 	"dmg": step_dmg,

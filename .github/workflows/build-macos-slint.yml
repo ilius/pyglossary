@@ -88,8 +88,8 @@ jobs:
       - name: Install pyglossary dependencies
         run: python3 scripts/ci/mac/slint/build.py deps-python
 
-      - name: Patch sources for nuitka build
-        run: python3 scripts/ci/mac/slint/build.py patch
+      - name: Create entry script for nuitka build
+        run: python3 scripts/ci/mac/slint/build.py entry-script
 
       - name: nuitka Build
         env:

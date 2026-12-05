@@ -1,4 +1,4 @@
-.PHONY: all uv venv deps-brew deps-python patch nuitka-build copy-assets dmg
+.PHONY: all uv venv deps-brew deps-python entry-script nuitka-build copy-assets dmg
 
 APPNAME ?= PyGlossaryTk
 DIST_DIR ?= dist-nuitka
@@ -11,7 +11,7 @@ VERSION_WITH_HASH := $(shell git describe)
 
 export APPNAME DIST_DIR MAIN_SCRIPT VERSION VERSION_WITH_HASH OS
 
-all: uv venv deps-brew deps-python patch nuitka-build copy-assets dmg
+all: uv venv deps-brew deps-python entry-script nuitka-build copy-assets dmg
 
 uv:
 	@command -v uv >/dev/null 2>&1 || { echo "Installing uv..."; curl -LsSf https://astral.sh/uv/install.sh | sh; }
@@ -25,8 +25,8 @@ deps-brew:
 deps-python:
 	cd ../../.. && source .venv/bin/activate && $(CURDIR)/prepare-deps.sh
 
-patch:
-	cd ../../.. && python3 $(CURDIR)/patch_sources.py
+entry-script:
+	cd ../../.. && python3 $(CURDIR)/../create_entry_script.py
 
 nuitka-build:
 	cd ../../.. && . .venv/bin/activate && $(CURDIR)/nuitka-build.sh

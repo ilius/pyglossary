@@ -110,8 +110,8 @@ jobs:
       - name: Install pyglossary dependencies
         run: bash scripts/ci/mac/prepare-deps.sh
 
-      - name: Patch sources for nuitka build
-        run: python3 scripts/ci/mac/patch_sources.py
+      - name: Create entry script for nuitka build
+        run: python3 scripts/ci/create_entry_script.py
 
       - name: Set PYTHONPATH
         run: echo "PYTHONPATH=$PREFIX_ICU4C/lib:$PREFIX_LZO/lib:$PREFIX_LZO/lib:$PREFIX_LIBFFI/lib:$PYTHONPATH" >> $GITHUB_ENV

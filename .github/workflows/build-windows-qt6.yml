@@ -52,9 +52,9 @@ jobs:
         shell: cmd
         run: python3 -m venv .venv && .venv\Scripts\activate.bat
 
-      - name: Patch sources for nuitka build
+      - name: Create entry script for nuitka build
         shell: cmd
-        run: python3 scripts/ci/win/patch_sources.py
+        run: python3 scripts/ci/create_entry_script.py
 
       - name: "install nuitka"
         shell: cmd

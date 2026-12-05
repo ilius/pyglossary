@@ -15,5 +15,5 @@ scripts/ci/mac/nuitka-build.sh
 scripts/ci/mac/copy_assets.py
 scripts/ci/mac/make-dmg.sh
 scripts/ci/mac/Makefile
-scripts/ci/mac/patch_sources.py
+scripts/ci/create_entry_script.py
 scripts/ci/mac/prepare-deps.sh

@@ -52,7 +52,7 @@ def defineFlags(parser: argparse.ArgumentParser, config: ConfigType) -> None:
 		"-u",
 		"--ui",
 		dest="ui_type",
-		default="auto",
+		default=os.getenv("PYGLOSSARY_DEFAULT_UI", "auto"),
 		choices=(
 			"cmd",
 			"gtk",

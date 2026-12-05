@@ -1,4 +1,4 @@
-.PHONY: all uv venv deps-brew deps-python patch unpatch nuitka-build copy-assets dmg
+.PHONY: all uv venv deps-brew deps-python entry-script nuitka-build copy-assets dmg
 
 # All actual build logic lives in build.py; this Makefile is a thin,
 # discoverable wrapper around it (mirroring scripts/ci/mac/Makefile),
@@ -10,14 +10,8 @@ export MAIN_SCRIPT ?= main.py
 export SLINT_VERSION ?= 1.18.1b1
 export PYTHON_VERSION ?= 3.13
 
-# `patch` edits tracked files for the nuitka build; restore them afterwards
-# (even on failure, keeping the build's exit status) so local builds leave the
-# working tree clean. NOTE: discards any local edits to these two files.
-PATCHED := pyglossary/ui/argparse_main.py __init__.py
-UNPATCH := git -C "$$(git rev-parse --show-toplevel)" checkout -- $(PATCHED)
-
 all:
-	./build.py all; status=$$?; $(UNPATCH); exit $$status
+	./build.py all
 
 uv:
 	./build.py uv
@@ -31,14 +25,11 @@ deps-brew:
 deps-python:
 	./build.py deps-python
 
-patch:
-	./build.py patch
-
-unpatch:
-	$(UNPATCH)
+entry-script:
+	./build.py entry-script
 
 nuitka-build:
-	./build.py nuitka-build; status=$$?; $(UNPATCH); exit $$status
+	./build.py nuitka-build
 
 copy-assets:
 	./build.py copy-assets
