@@ -127,6 +127,7 @@ class GeneralOptionsQtDialog(QDialog):
 		if sort_key_name and sort_key_name in SORT_KEY_DESC_BY_NAME:
 			self._sort_combo.setCurrentText(SORT_KEY_DESC_BY_NAME[sort_key_name])
 		self._locale_e.setText(locale_txt)
+		self._sqlite_chk.setChecked(self._get_sqlite_allowed())
 		self._sqlite_chk.setEnabled(self._get_sqlite_allowed())
 		if "sortEncoding" in co:
 			self._enc_check.setChecked(True)
@@ -141,7 +142,11 @@ class GeneralOptionsQtDialog(QDialog):
 	def _ok(self) -> None:
 		co = self._ui.convertOptions
 		cfg = self._ui.config
-		co["sqlite"] = bool(self._sqlite_chk.isChecked())
+		sqlite = bool(self._sqlite_chk.isChecked())
+		if sqlite == cfg.get("auto_sqlite", True):
+			co.pop("sqlite", None)
+		else:
+			co["sqlite"] = sqlite
 		if self._sort_check.isChecked():
 			desc = self._sort_combo.currentText()
 			name = SORT_KEY_NAME_BY_DESC[desc]

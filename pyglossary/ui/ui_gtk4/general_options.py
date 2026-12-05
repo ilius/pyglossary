@@ -134,7 +134,11 @@ class GeneralOptionsDialog(Dialog):
 		convertOptions = self.mainWin.convertOptions
 		config = self.mainWin.config
 
-		convertOptions["sqlite"] = self.sqliteCheck.get_active()
+		sqlite = self.sqliteCheck.get_active()
+		if sqlite == config.get("auto_sqlite", True):
+			convertOptions.pop("sqlite", None)
+		else:
+			convertOptions["sqlite"] = sqlite
 
 		for param, check in self.configCheckButtons.items():
 			config[param] = check.get_active()

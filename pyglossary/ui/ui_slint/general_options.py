@@ -101,7 +101,11 @@ class GeneralOptionsDialog:
 		else:
 			for param in ("sort", "sortKeyName", "sortEncoding"):
 				convertOptions.pop(param, None)
-		convertOptions["sqlite"] = d.sqlite_enabled
+		sqlite = d.sqlite_enabled
+		if sqlite == self.ui.config.get("auto_sqlite", True):
+			convertOptions.pop("sqlite", None)
+		else:
+			convertOptions["sqlite"] = sqlite
 		self.ui.config.update(self._configValues)
 		self._close()
 

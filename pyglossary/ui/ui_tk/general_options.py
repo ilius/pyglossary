@@ -123,6 +123,7 @@ class GeneralOptionsDialog(tk.Toplevel):
 	def updateWidgets(self) -> None:
 		config = self.ui.config
 		self.sortOptionsBox.updateWidgets()
+		self.sqliteCheckVar.set(int(self.getSQLite()))
 		self.sqliteCheck.configure(state=tk.NORMAL if self.getSQLite() else tk.DISABLED)
 		for param, checkVar in self.configCheckVars.items():
 			default = self.configParamDefaults[param]
@@ -135,7 +136,11 @@ class GeneralOptionsDialog(tk.Toplevel):
 		convertOptions = self.ui.convertOptions
 		config = self.ui.config
 
-		convertOptions["sqlite"] = bool(self.sqliteCheckVar.get())
+		sqlite = bool(self.sqliteCheckVar.get())
+		if sqlite == config.get("auto_sqlite", True):
+			convertOptions.pop("sqlite", None)
+		else:
+			convertOptions["sqlite"] = sqlite
 
 		for param, checkVar in self.configCheckVars.items():
 			config[param] = bool(checkVar.get())

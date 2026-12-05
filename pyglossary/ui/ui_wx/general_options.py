@@ -126,6 +126,7 @@ class GeneralOptionsWxDialog(wx.Dialog):
 			if idx != wx.NOT_FOUND:
 				self._sort_combo.SetSelection(idx)
 		self._locale_e.SetValue(locale_txt)
+		self._sqlite_chk.SetValue(self._get_sqlite_allowed())
 		self._sqlite_chk.Enable(self._get_sqlite_allowed())
 		if "sortEncoding" in co:
 			self._enc_check.SetValue(True)
@@ -140,7 +141,11 @@ class GeneralOptionsWxDialog(wx.Dialog):
 	def _on_ok(self, _evt: wx.CommandEvent) -> None:
 		co = self._ui.convertOptions
 		cfg = self._ui.config
-		co["sqlite"] = bool(self._sqlite_chk.GetValue())
+		sqlite = bool(self._sqlite_chk.GetValue())
+		if sqlite == cfg.get("auto_sqlite", True):
+			co.pop("sqlite", None)
+		else:
+			co["sqlite"] = sqlite
 		if self._sort_check.GetValue():
 			desc = self._sort_combo.GetStringSelection()
 			name = SORT_KEY_NAME_BY_DESC[desc]
