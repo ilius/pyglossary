@@ -68,7 +68,7 @@ class GeneralOptionsWxDialog(wx.Dialog):
 		lay.Add(self._sqlite_chk, 0, wx.ALL, 4)
 
 		self._cfg_checks: dict[str, wx.CheckBox] = {}
-		self.config_params_defaults = {
+		self.configParamDefaults = {
 			"save_info_json": False,
 			"lower": False,
 			"skip_resources": False,
@@ -78,7 +78,7 @@ class GeneralOptionsWxDialog(wx.Dialog):
 			"remove_html_all": True,
 			"extract_inline_html_images": False,
 		}
-		for param in self.config_params_defaults:
+		for param in self.configParamDefaults:
 			txt = configDefDict[param].comment.split("\n")[0]
 			cb = wx.CheckBox(panel, label=txt)
 			self._cfg_checks[param] = cb
@@ -135,7 +135,7 @@ class GeneralOptionsWxDialog(wx.Dialog):
 			self._enc_edit.SetValue("utf-8")
 		cfg = self._ui.config
 		for param, cb in self._cfg_checks.items():
-			cb.SetValue(bool(cfg.get(param, self.config_params_defaults[param])))
+			cb.SetValue(bool(cfg.get(param, self.configParamDefaults[param])))
 
 	def _on_ok(self, _evt: wx.CommandEvent) -> None:
 		co = self._ui.convertOptions

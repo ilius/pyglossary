@@ -76,7 +76,7 @@ class GeneralOptionsDialog(tk.Toplevel):
 		self.sqliteCheck.pack(side="left", padx=padx, expand=True, fill="x")
 		hbox.pack(side="top", pady=pady, expand=True, fill="both")
 		##
-		self.configParams = {
+		self.configParamDefaults = {
 			"save_info_json": False,
 			"lower": False,
 			"skip_resources": False,
@@ -87,7 +87,7 @@ class GeneralOptionsDialog(tk.Toplevel):
 			"extract_inline_html_images": False,
 		}
 		self.configCheckVars: dict[str, tk.IntVar] = {}
-		for param in self.configParams:
+		for param in self.configParamDefaults:
 			# hbox = ttk.Frame(self)
 			comment = configDefDict[param].comment
 			comment = comment.split("\n")[0]
@@ -125,7 +125,7 @@ class GeneralOptionsDialog(tk.Toplevel):
 		self.sortOptionsBox.updateWidgets()
 		self.sqliteCheck.configure(state=tk.NORMAL if self.getSQLite() else tk.DISABLED)
 		for param, checkVar in self.configCheckVars.items():
-			default = self.configParams[param]
+			default = self.configParamDefaults[param]
 			checkVar.set(config.get(param, default))
 
 	def applyChanges(self) -> None:

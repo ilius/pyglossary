@@ -78,7 +78,7 @@ class GeneralOptionsQtDialog(QDialog):
 		lay.addWidget(self._sqlite_chk)
 
 		self._cfg_checks: dict[str, QCheckBox] = {}
-		self.config_params_defaults = {
+		self.configParamDefaults = {
 			"save_info_json": False,
 			"lower": False,
 			"skip_resources": False,
@@ -88,7 +88,7 @@ class GeneralOptionsQtDialog(QDialog):
 			"remove_html_all": True,
 			"extract_inline_html_images": False,
 		}
-		for param in self.config_params_defaults:
+		for param in self.configParamDefaults:
 			txt = configDefDict[param].comment.split("\n")[0]
 			cb = QCheckBox(txt)
 			self._cfg_checks[param] = cb
@@ -136,7 +136,7 @@ class GeneralOptionsQtDialog(QDialog):
 			self._enc_edit.setText("utf-8")
 		cfg = self._ui.config
 		for param, cb in self._cfg_checks.items():
-			cb.setChecked(bool(cfg.get(param, self.config_params_defaults[param])))
+			cb.setChecked(bool(cfg.get(param, self.configParamDefaults[param])))
 
 	def _ok(self) -> None:
 		co = self._ui.convertOptions

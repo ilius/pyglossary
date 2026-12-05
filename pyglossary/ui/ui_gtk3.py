@@ -1080,7 +1080,7 @@ class GeneralOptionsDialog(gtk.Dialog):
 		pack(hbox, self.sqliteCheck, 0, 0, padding=hpad)
 		pack(self.vbox, hbox, 0, 0, padding=vpad)
 		##
-		self.configParams = {
+		self.configParamDefaults = {
 			"save_info_json": False,
 			"lower": False,
 			"skip_resources": False,
@@ -1091,7 +1091,7 @@ class GeneralOptionsDialog(gtk.Dialog):
 			"extract_inline_html_images": False,
 		}
 		self.configCheckButtons = {}
-		for param in self.configParams:
+		for param in self.configParamDefaults:
 			hbox = gtk.HBox()
 			comment = configDefDict[param].comment
 			comment = comment.split("\n")[0]
@@ -1117,7 +1117,7 @@ class GeneralOptionsDialog(gtk.Dialog):
 		self.sortOptionsBox.updateWidgets()
 		self.sqliteCheck.set_active(self.getSQLite())
 		for param, check in self.configCheckButtons.items():
-			default = self.configParams[param]
+			default = self.configParamDefaults[param]
 			check.set_active(config.get(param, default))
 
 	def applyChanges(self) -> None:

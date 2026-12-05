@@ -22,22 +22,21 @@ sortKeyDescList = [sk.desc for sk in namedSortKeyList]
 sortKeyNameByDesc = {sk.desc: sk.name for sk in namedSortKeyList}
 sortKeyDescByName = {sk.name: sk.desc for sk in namedSortKeyList}
 
-# Same set as ui_tk/general_options.py GeneralOptionsDialog.configParams
-_CONFIG_PARAMS: dict[str, bool] = {
-	"save_info_json": False,
-	"lower": False,
-	"skip_resources": False,
-	"rtl": False,
-	"enable_alts": True,
-	"cleanup": True,
-	"remove_html_all": True,
-	"extract_inline_html_images": False,
-}
-_PARAM_NAMES = tuple(_CONFIG_PARAMS)
-
 
 class GeneralOptionsDialog:
 	"""Non-modal; on OK updates `ui.convertOptions` and `ui.config` in place."""
+
+	configParamDefaults: dict[str, bool] = {
+		"save_info_json": False,
+		"lower": False,
+		"skip_resources": False,
+		"rtl": False,
+		"enable_alts": True,
+		"cleanup": True,
+		"remove_html_all": True,
+		"extract_inline_html_images": False,
+	}
+	_PARAM_NAMES = tuple(configParamDefaults)
 
 	def __init__(
 		self,
@@ -47,9 +46,10 @@ class GeneralOptionsDialog:
 		self.ui = ui
 		self._onClose = onClose
 		convertOptions = ui.convertOptions
+		self.configParamDefaults = self.configParamDefaults
 		self._configValues = {
 			param: bool(ui.config.get(param, default))
-			for param, default in _CONFIG_PARAMS.items()
+			for param, default in self.configParamDefaults.items()
 		}
 
 		sortKeyName, _, sortLocale = (convertOptions.get("sortKeyName") or "").partition(
@@ -82,7 +82,7 @@ class GeneralOptionsDialog:
 		d.show()
 
 	def _setConfig(self, i: int, value: bool) -> None:
-		self._configValues[_PARAM_NAMES[i]] = value
+		self._configValues[self._PARAM_NAMES[i]] = value
 
 	def _onOk(self) -> None:
 		d = self.dialog
