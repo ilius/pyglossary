@@ -1,12 +1,18 @@
 import os
+import sys
 import unicodedata
 import unittest
 from typing import TYPE_CHECKING, cast
+from unittest import mock
 
 from glossary_v2_test import TestGlossaryBase
 
+from pyglossary.entry import DataEntry
+from pyglossary.glossary_utils import WriteError
+from pyglossary.glossary_v2 import Glossary
 from pyglossary.plugins.aard2_slob._slob_obj import Slob
 from pyglossary.plugins.aard2_slob._writer import Writer as SlobWriter
+from pyglossary.plugins.aard2_slob.writer import Writer as PluginWriter
 
 if TYPE_CHECKING:
 	from pyglossary.plugins.aard2_slob._blob import Blob
@@ -22,6 +28,113 @@ class TestGlossarySlobWrite(TestGlossaryBase):
 
 	def setUp(self):
 		TestGlossaryBase.setUp(self)
+
+	def makeWriter(self, name="test.slob", metadata=True, **kwargs):
+		glos = Glossary()
+		glos.setInfo("name", "Test dictionary")
+		if metadata:
+			glos.setInfo("creationTime", "2024-01-02T03:04:05+00:00")
+			glos.setInfo("author", "Tester")
+			glos.setInfo("license", "MIT")
+		path = self.newTempFilePath(name)
+		writer = PluginWriter(glos)
+		writer.open(path)
+		for key, value in kwargs.items():
+			setattr(writer, key, value)
+		return writer, path, glos
+
+	def test_plugin_writer_open_existing_and_finish_unopened(self):
+		glos = Glossary()
+		writer = PluginWriter(glos)
+		writer.finish()
+
+		path = self.newTempFilePath("existing.slob")
+		with open(path, "wb"):
+			pass
+		with self.assertRaises(WriteError):
+			writer.open(path)
+
+		writer = PluginWriter(glos)
+		with mock.patch.dict(sys.modules, {"icu": None}):
+			with self.assertRaises(ModuleNotFoundError):
+				writer.open(self.newTempFilePath("icu.slob"))
+
+	def test_plugin_writer_open_moves_existing_file(self):
+		glos = Glossary()
+		glos.setInfo("name", "Test dictionary")
+		path = self.newTempFilePath("renamed.slob")
+		with open(path, "wb") as f:
+			f.write(b"old")
+		writer = PluginWriter(glos)
+		writer._open(path, "")
+		writer.finish()
+		self.assertTrue(os.path.isfile(path + ".bak"))
+
+	def test_plugin_writer_add_entry_branches(self):
+		writer, path, glos = self.makeWriter(
+			_word_title=True,
+			_separate_alternates=True,
+			_audio_goldendict=True,
+		)
+		entry = glos.newEntry(("word", "alt"), "plain definition", defiFormat="m")
+		writer.addEntry(entry)
+
+		entry = glos.newEntry("html", "<b>html</b>", defiFormat="h")
+		writer.addEntry(entry)
+
+		entry = glos.newEntry("xterm", "xdxf definition", defiFormat="x")
+		writer.addEntry(entry)
+
+		writer.finish()
+		self.assertTrue(os.path.isfile(path))
+
+		writer = PluginWriter(glos)
+		with self.assertRaises(ValueError):
+			writer.addEntry(entry)
+
+	def test_plugin_writer_add_entry_with_content_type_and_no_metadata(self):
+		writer, path, glos = self.makeWriter(
+			name="content-type.slob",
+			metadata=False,
+			_content_type="application/x-custom",
+			_audio_goldendict=False,
+		)
+		entry = glos.newEntry(("one", "two"), '<a href="sound://x">x</a>', defiFormat="h")
+		writer.addEntry(entry)
+		writer.finish()
+		self.assertTrue(os.path.isfile(path))
+
+	def test_plugin_writer_add_data_entry_branches(self):
+		writer, path, glos = self.makeWriter()
+
+		writer.addDataEntry(glos.newDataEntry("image.png", b"png"))
+		writer.addDataEntry(glos.newDataEntry("file.unknown", b"x"))
+		writer.addDataEntry(DataEntry("\ud800.png", b"x"))
+
+		writer.finish()
+		self.assertTrue(os.path.isfile(path))
+
+		writer = PluginWriter(glos)
+		with self.assertRaises(ValueError):
+			writer.addDataEntry(glos.newDataEntry("image.png", b"png"))
+
+	def test_plugin_writer_write_generator(self):
+		writer, path, glos = self.makeWriter(
+			_file_size_approx=10000,
+			_file_size_approx_check_num_entries=2,
+		)
+		generator = writer.write()
+		next(generator)
+		generator.send(glos.newEntry("a", "definition", defiFormat="m"))
+		generator.send(glos.newDataEntry("image.png", b"png"))
+		with self.assertRaises(StopIteration):
+			generator.send(None)
+		writer.finish()
+		self.assertTrue(os.path.isfile(path))
+
+		writer = PluginWriter(glos)
+		with self.assertRaises(ValueError):
+			next(writer.write())
 
 	def test_convert_txt_slob_1(self):
 		fname = "100-en-fa"

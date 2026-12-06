@@ -40,6 +40,9 @@ def findTestFiles(testsDir: Path, stems: list[str], knownStems: set[str]) -> lis
 		for testFile in sorted(testsDir.glob(f"g_{stem}_test.py")):
 			if testFile not in testFiles:
 				testFiles.append(testFile)
+		plainTestFile = testsDir / f"{stem}_test.py"
+		if plainTestFile.is_file() and plainTestFile not in testFiles:
+			testFiles.append(plainTestFile)
 		for testFile in sorted(testsDir.glob(f"g_{stem}_*_test.py")):
 			testStem = testFile.name[len("g_") : -len("_test.py")]
 			if testStem in knownStems:
