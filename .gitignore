@@ -28,3 +28,4 @@ uv.lock
 doc/releases/dev.md
 *.drawio.bkp
 *.hdir
+plugins-coverage.md
