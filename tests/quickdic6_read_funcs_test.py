@@ -7,7 +7,10 @@ from os.path import abspath, dirname
 rootDir = dirname(dirname(abspath(__file__)))
 sys.path.insert(0, rootDir)
 
-from pyglossary.plugins.quickdic6.commons import LINKED_HASH_SET_INIT
+from pyglossary.plugins.quickdic6.commons import (
+	LINKED_HASH_SET_INIT,
+	EntryIndexTuple,
+)
 from pyglossary.plugins.quickdic6.read_funcs import read_entry_index
 from pyglossary.plugins.quickdic6.write_funcs import write_entry_index
 
@@ -17,7 +20,7 @@ class ReadEntryIndexTest(unittest.TestCase):
 		# Older DictionaryPC versions undercounted the size of stop-list
 		# entries containing multi-byte characters.
 		stop_list = ["für", "die"]
-		entry = (
+		entry = EntryIndexTuple(
 			"en",
 			"en",
 			"en",
@@ -39,7 +42,7 @@ class ReadEntryIndexTest(unittest.TestCase):
 		struct.pack_into(">i", data, size_offset, size - extra_bytes)
 
 		actual = read_entry_index(io.BytesIO(data))
-		self.assertEqual(actual[7], stop_list)
+		self.assertEqual(actual.stop_list, stop_list)
 
 
 if __name__ == "__main__":

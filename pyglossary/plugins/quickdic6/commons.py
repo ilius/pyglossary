@@ -7,10 +7,13 @@ QuickDic reader, writer, and codec modules.
 
 from __future__ import annotations
 
+from typing import NamedTuple
+
 __all__ = [
 	"HASH_SET_CAPACITY_FACTOR",
 	"HASH_SET_INIT",
 	"HASH_SET_INIT2",
+	"INDEX_TOKEN",
 	"LINKED_HASH_SET_INIT",
 	"EntryIndexTuple",
 	"IndexEntryType",
@@ -71,15 +74,16 @@ IndexEntryType = tuple[
 	list[int],  # html_indices
 ]
 
+INDEX_TOKEN = 0
 
-EntryIndexTuple = tuple[
-	str,  # short_name
-	str,  # long_name
-	str,  # iso
-	str,  # normalizer_rules
-	bool,  # swap_flag
-	int,  # main_token_count
-	list[IndexEntryType],  # index_entries
-	list[str],  # stop_list,
-	list[tuple[int, int]],  # rows
-]
+
+class EntryIndexTuple(NamedTuple):
+	short_name: str
+	long_name: str
+	iso: str
+	normalizer_rules: str
+	swap_flag: bool
+	main_token_count: int
+	index_entries: list[IndexEntryType]
+	stop_list: list[str]
+	rows: list[tuple[int, int]]

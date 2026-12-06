@@ -20,12 +20,13 @@ from .commons import (
 	HASH_SET_INIT,
 	HASH_SET_INIT2,
 	LINKED_HASH_SET_INIT,
+	EntryIndexTuple,
 )
 
 if TYPE_CHECKING:
 	from collections.abc import Callable
 
-	from .commons import EntryIndexTuple, IndexEntryType
+	from .commons import IndexEntryType
 
 __all__ = [
 	"read_entry_html",
@@ -179,7 +180,7 @@ def read_entry_index(fp: IO[bytes]) -> EntryIndexTuple:
 		struct.unpack(">bi", row_data[j : j + row_size])
 		for j in range(0, len(row_data), row_size)
 	]
-	return (
+	return EntryIndexTuple(
 		short_name,
 		long_name,
 		iso,

@@ -5,6 +5,7 @@ from os.path import abspath, dirname
 rootDir = dirname(dirname(abspath(__file__)))
 sys.path.insert(0, rootDir)
 
+from pyglossary.plugins.quickdic6.commons import EntryIndexTuple
 from pyglossary.plugins.quickdic6.reader import Reader
 
 
@@ -20,7 +21,7 @@ class ExtractRowsTest(unittest.TestCase):
 			rows.append((1, i + 1) if i + 1 < count else (0, 42))
 			index_entries.append((f"t{i}", start_index, 1, "", []))
 
-		index = (
+		index = EntryIndexTuple(
 			"en",
 			"en",
 			"en",

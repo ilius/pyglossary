@@ -159,16 +159,14 @@ class Reader:
 		self._synonyms: dict[tuple[int, int], set[str]] = {}
 		assert self._dic is not None
 		for index in self._dic.indices:
-			_, _, _, _, swap_flag, _, index_entries, _, _ = index
-
 			# Note that we ignore swapped indices because pyglossary assumes
 			# uni-directional dictionaries.
 			# It might make sense to add an option in the future to read only the
 			# swapped indices (create a dictionary with reversed direction).
-			if swap_flag:
+			if index.swap_flag:
 				continue
 
-			for i_entry, index_entry in enumerate(index_entries):
+			for i_entry, index_entry in enumerate(index.index_entries):
 				e_rows = self._extract_rows_from_indexentry(index, i_entry)
 				token, _, _, token_norm, _ = index_entry
 				for entry_id in e_rows:
@@ -183,8 +181,7 @@ class Reader:
 		index: EntryIndexTuple,
 		i_entry: int,
 	) -> list[tuple[int, int]]:
-		_, _, _, _, _, _, index_entries, _, rows = index
-		extractor = _RowExtractor(index_entries, rows)
+		extractor = _RowExtractor(index.index_entries, index.rows)
 		e_rows = extractor.extract(i_entry)
 		for entry_idx, token in extractor.text_token_items():
 			self._text_tokens.setdefault(entry_idx, token)

@@ -176,35 +176,24 @@ def write_entry_index(
 	entry: EntryIndexTuple,
 ) -> int:
 	write_start_offset = fp.tell()
-	(
-		short_name,
-		long_name,
-		iso,
-		normalizer_rules,
-		swap_flag,
-		main_token_count,
-		index_entries,
-		stop_list,
-		rows,
-	) = entry
-	write_string(fp, short_name)
-	write_string(fp, long_name)
-	write_string(fp, iso)
-	write_string(fp, normalizer_rules)
-	write_bool(fp, swap_flag)
-	write_int(fp, main_token_count)
-	write_list(fp, write_entry_indexentry, index_entries)
+	write_string(fp, entry.short_name)
+	write_string(fp, entry.long_name)
+	write_string(fp, entry.iso)
+	write_string(fp, entry.normalizer_rules)
+	write_bool(fp, entry.swap_flag)
+	write_int(fp, entry.main_token_count)
+	write_list(fp, write_entry_indexentry, entry.index_entries)
 
 	stop_list_size_offset = fp.tell()
 	stop_list_offset = stop_list_size_offset + write_int(fp, 0)
-	stop_list_size = write_hashset(fp, stop_list, linked_hash_set=True)
+	stop_list_size = write_hashset(fp, entry.stop_list, linked_hash_set=True)
 	fp.seek(stop_list_size_offset)
 	write_int(fp, stop_list_size)
 	fp.seek(stop_list_offset + stop_list_size)
 
-	write_int(fp, len(rows))
+	write_int(fp, len(entry.rows))
 	write_int(fp, 5)
-	row_data = b"".join([struct.pack(">bi", t, i) for t, i in rows])
+	row_data = b"".join([struct.pack(">bi", t, i) for t, i in entry.rows])
 	fp.write(row_data)
 	return fp.tell() - write_start_offset
 

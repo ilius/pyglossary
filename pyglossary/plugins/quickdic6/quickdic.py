@@ -13,10 +13,11 @@ from typing import TYPE_CHECKING
 
 from pyglossary.core import log
 
+from .commons import INDEX_TOKEN, EntryIndexTuple
 from .comparator import Comparator
 
 if TYPE_CHECKING:
-	from .commons import EntryIndexTuple, IndexEntryType
+	from .commons import IndexEntryType
 
 	TokenType = tuple[str, str, int, int]
 	RowType = tuple[int, int]
@@ -107,7 +108,7 @@ class QuickDic:
 		rows: list[RowType] = []
 		index_entries: list[IndexEntryType] = []
 		for token, token_norm, ttype, tidx in tokens:
-			prev_token = index_entries[-1][0] if index_entries else ""
+			prev_token = index_entries[-1][INDEX_TOKEN] if index_entries else ""
 			html_indices: list[int]
 			if prev_token == token:
 				(
@@ -165,7 +166,7 @@ class QuickDic:
 		main_token_count = len(index_entries)
 
 		self.indices.append(
-			(
+			EntryIndexTuple(
 				short_name,
 				long_name,
 				iso,
