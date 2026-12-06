@@ -160,6 +160,46 @@ class _StackItem:
 
 
 @dataclass(slots=True)
+class _DefInfo:
+	nestedCount: int
+	hasDeftext: bool
+	listTag: str
+	attrStr: str
+	parentTag: str
+	parentInList: bool
+
+	@property
+	def childDefsInList(self) -> bool:
+		return self.nestedCount > 1
+
+	def openClose(self) -> tuple[str, str]:
+		if self.parentTag in {"ar", "div"}:
+			return self._blockOpenClose()
+		if self.parentTag == "def":
+			return self._defOpenClose()
+		return self._listOpenClose()
+
+	def _blockOpenClose(self) -> tuple[str, str]:
+		if self.nestedCount > 1:
+			return f"<{self.listTag}{self.attrStr}>", f"</{self.listTag}>"
+		return f"<div{self.attrStr}>", "</div>"
+
+	def _defOpenClose(self) -> tuple[str, str]:
+		wrapper = "li" if self.parentInList else "div"
+		if self.hasDeftext or self.nestedCount <= 1:
+			return f"<{wrapper}{self.attrStr}>", f"</{wrapper}>"
+		return (
+			f"<{wrapper}{self.attrStr}><{self.listTag}>",
+			f"</{self.listTag}></{wrapper}>",
+		)
+
+	def _listOpenClose(self) -> tuple[str, str]:
+		if not self.hasDeftext and self.nestedCount > 1:
+			return f"<li{self.attrStr}><{self.listTag}>", f"</{self.listTag}></li>"
+		return f"<li{self.attrStr}>", "</li>"
+
+
+@dataclass(slots=True)
 class _StartEvent:
 	tag: str
 	attrs: dict[str, str]
@@ -281,38 +321,24 @@ class XdxfTransformer:
 		item.lastBlock = False
 
 	def _onDefStart(self, tag: str, elem: Element) -> None:
-		nestedCount = sum(1 for c in elem if c.tag == "def")
-		hasDeftext = any(c.tag == "deftext" for c in elem)
-		listTag = "ul" if nestedCount == 2 else "ol"
-		attrStr = self._langAttrs(elem.attrib)
 		parent = self._stack[-1] if self._stack else None
-		parentTag = parent.tag if parent else ""
-		parentInList = parent is not None and parent.childDefsInList
-		if parentTag in {"ar", "div"}:
-			if nestedCount > 1:
-				openHtml, closeHtml = f"<{listTag}{attrStr}>", f"</{listTag}>"
-			else:
-				openHtml, closeHtml = f"<div{attrStr}>", "</div>"
-		elif parentTag == "def":
-			wrapper = "li" if parentInList else "div"
-			if hasDeftext or nestedCount <= 1:
-				openHtml, closeHtml = f"<{wrapper}{attrStr}>", f"</{wrapper}>"
-			else:
-				openHtml = f"<{wrapper}{attrStr}><{listTag}>"
-				closeHtml = f"</{listTag}></{wrapper}>"
-		elif hasDeftext:
-			openHtml, closeHtml = f"<li{attrStr}>", "</li>"
-		elif nestedCount > 1:
-			openHtml, closeHtml = f"<li{attrStr}><{listTag}>", f"</{listTag}></li>"
-		else:
-			openHtml, closeHtml = f"<li{attrStr}>", "</li>"
+		nestedCount = sum(1 for c in elem if c.tag == "def")
+		info = _DefInfo(
+			nestedCount=nestedCount,
+			hasDeftext=any(c.tag == "deftext" for c in elem),
+			listTag="ul" if nestedCount == 2 else "ol",
+			attrStr=self._langAttrs(elem.attrib),
+			parentTag=parent.tag if parent else "",
+			parentInList=parent is not None and parent.childDefsInList,
+		)
+		openHtml, closeHtml = info.openClose()
 		self._out.append(openHtml)
 		self._stack.append(
 			_StackItem(
 				tag=tag,
 				lastBlock=True,
 				payload=closeHtml,
-				childDefsInList=nestedCount > 1,
+				childDefsInList=info.childDefsInList,
 			)
 		)
 
