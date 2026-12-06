@@ -174,7 +174,7 @@ class _OffsetTableEntry:
 class MDictWriter:
 	"""Writer for MDX (dictionary) and MDD (data) files with proper MDict sorting."""
 
-	def __init__(  # noqa: PLR0912, PLR0913
+	def __init__(  # noqa: PLR0913
 		self,
 		d: dict[str, Any] | list[Any],
 		title: str,
@@ -225,7 +225,17 @@ class MDictWriter:
 		self._compact = compact
 		self._compat = compat
 
-		# Set up encoding parameters
+		self._setup_encoding(encoding, is_mdd)
+
+		if version not in ["2.0", "1.2"]:
+			raise ParameterError("Unknown version")
+		self._version = version
+
+		self._load_entries(d)
+		self._build_blocks()
+
+	def _setup_encoding(self, encoding: str, is_mdd: bool) -> None:
+		"""Set up encoding parameters."""
 		if not is_mdd:
 			encoding = encoding.lower()
 			if encoding in ["utf8", "utf-8"]:
@@ -250,27 +260,28 @@ class MDictWriter:
 			self._python_encoding = "utf_16_le"
 			self._encoding_length = 2
 
-		if version not in ["2.0", "1.2"]:
-			raise ParameterError("Unknown version")
-		self._version = version
+	@staticmethod
+	def _make_simple_entry(key: str, value: str, python_encoding: str) -> dict[str, Any]:
+		"""Build an extended entry from a simple key/value pair."""
+		return {
+			"key": key,
+			"path": value,  # Store value directly
+			"pos": 0,  # Not used for simple format
+			"size": len((value + "\0").encode(python_encoding)),
+		}
 
-		# Check input format: dict, list of tuples, list of dicts, or other
+	def _load_entries(self, d: dict[str, Any] | list[Any]) -> None:
+		"""Check input format (dict, list of tuples, list of dicts) and load it."""
 		if isinstance(d, list) and d and isinstance(d[0], tuple) and len(d[0]) == 2:
 			# List of tuples format: [(key, value), ...] - used for MDX text with
 			# potential duplicates
 			self._input_is_simple = True
-			extended_d = []
-			for key, value in d:
-				# For simple format, we store the data directly
-				extended_d.append(
-					{
-						"key": key,
-						"path": value,  # Store value directly
-						"pos": 0,  # Not used for simple format
-						"size": len((value + "\0").encode(self._python_encoding)),
-					}
-				)
-			self._build_offset_table(extended_d)
+			self._build_offset_table(
+				[
+					self._make_simple_entry(key, value, self._python_encoding)
+					for key, value in d
+				]
+			)
 		elif isinstance(d, list):
 			# Extended format (list of dicts) - used for MDD data
 			self._input_is_simple = False
@@ -278,29 +289,23 @@ class MDictWriter:
 		elif d and isinstance(next(iter(d.values())), str):
 			# Simple format dict[str, str] - used for MDX text
 			self._input_is_simple = True
-			extended_d = []
-			for key, value in d.items():
-				# For simple format, we store the data directly
-				extended_d.append(
-					{
-						"key": key,
-						"path": value,  # Store value directly
-						"pos": 0,  # Not used for simple format
-						"size": len((value + "\0").encode(self._python_encoding)),
-					}
-				)
-			self._build_offset_table(extended_d)
+			self._build_offset_table(
+				[
+					self._make_simple_entry(key, value, self._python_encoding)
+					for key, value in d.items()
+				]
+			)
 		else:
 			# Other dict format or empty
 			self._input_is_simple = False
 			self._build_offset_table(d)
 
-		# Set block size for key blocks and build them
+	def _build_blocks(self) -> None:
+		"""Build key and record blocks along with their indexes."""
 		self._block_size = self._key_block_size
 		self._build_key_blocks()
 		self._build_keyb_index()
 
-		# Set block size for record blocks and build them
 		self._block_size = self._record_block_size
 		self._build_record_blocks()
 		self._build_recordb_index()
