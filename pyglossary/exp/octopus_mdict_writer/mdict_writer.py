@@ -35,6 +35,8 @@ except ImportError:
 # HTML escaping for headers
 from html import escape
 
+_REGEX_STRIP = re.compile(f"[{string.punctuation} ]+")
+
 
 class ParameterError(Exception):
 	"""Raised when some parameter to MdxWriter is invalid or uninterpretable."""
@@ -310,58 +312,59 @@ class MDictWriter:
 		self._build_record_blocks()
 		self._build_recordb_index()
 
-	def _build_offset_table(self, items: list[dict[str, Any]]) -> None:  # noqa: C901
-		"""One key own multi entry, so d is list"""
+	def _mdict_sort_key(self, item: dict[str, Any]) -> str:
+		"""Return the locale-transformed key used for MDict ordering."""
+		key = item["key"].lower()
+		if not self._is_mdd:
+			key = _REGEX_STRIP.sub("", key)
+		return locale.strxfrm(key)
 
-		def mdict_cmp(item1: dict[str, Any], item2: dict[str, Any]) -> int:
-			# sort following mdict standard
-			key1 = item1["key"].lower()
-			key2 = item2["key"].lower()
-			if not self._is_mdd:
-				key1 = regex_strip.sub("", key1)
-				key2 = regex_strip.sub("", key2)
-			# locale key
-			key1 = locale.strxfrm(key1)
-			key2 = locale.strxfrm(key2)
-			if key1 > key2:
-				return 1
-			if key1 < key2:
-				return -1
-			# reverse
-			if len(key1) > len(key2):
-				return -1
-			if len(key1) < len(key2):
-				return 1
-			key1 = key1.rstrip(string.punctuation)
-			key2 = key2.rstrip(string.punctuation)
-			if key1 > key2:
-				return -1
-			if key1 < key2:
-				return 1
+	def _compare_links(self, item1: dict[str, Any], item2: dict[str, Any]) -> int:
+		"""Order identical keys, keeping @@@LINK= entries from looping."""
+		value1 = item1["path"].lower() if isinstance(item1["path"], str) else ""
+		value2 = item2["path"].lower() if isinstance(item2["path"], str) else ""
 
-			# https://github.com/digitalpalidictionary/dpd-db: link to link bug
-			# prevention (08.03.2023)
-			# When keys are identical, handle @@@LINK= entries specially
-			if not self._is_mdd:  # Only for MDX files, not MDD
-				value1 = item1["path"].lower() if isinstance(item1["path"], str) else ""
-				value2 = item2["path"].lower() if isinstance(item2["path"], str) else ""
-
-				# If both are @@@LINK= entries, maintain stable order
-				if value1.startswith("@@@link=") and value2.startswith("@@@link="):
-					return 0  # Don't change order to prevent link loops
-
-				# If one is a link but the other isn't, put links at lower positions
-				if value1.startswith("@@@link="):
-					return 1  # value1 (link) goes after value2 (definition)
-				if value2.startswith("@@@link="):
-					return -1  # value2 (link) goes after value1 (definition)
-
+		if value1.startswith("@@@link=") and value2.startswith("@@@link="):
 			return 0
+		if value1.startswith("@@@link="):
+			return 1
+		if value2.startswith("@@@link="):
+			return -1
+		return 0
 
-		pattern = f"[{string.punctuation} ]+"
-		regex_strip = re.compile(pattern)
+	def _mdict_cmp(self, item1: dict[str, Any], item2: dict[str, Any]) -> int:
+		"""Compare two entries following the MDict sort standard."""
+		key1 = self._mdict_sort_key(item1)
+		key2 = self._mdict_sort_key(item2)
+		if key1 > key2:
+			return 1
+		if key1 < key2:
+			return -1
 
-		items.sort(key=functools.cmp_to_key(mdict_cmp))
+		# longer keys sort first
+		if len(key1) > len(key2):
+			return -1
+		if len(key1) < len(key2):
+			return 1
+
+		key1 = key1.rstrip(string.punctuation)
+		key2 = key2.rstrip(string.punctuation)
+		if key1 > key2:
+			return -1
+		if key1 < key2:
+			return 1
+
+		# https://github.com/digitalpalidictionary/dpd-db: link to link bug
+		# prevention (08.03.2023)
+		# When keys are identical, handle @@@LINK= entries specially
+		if not self._is_mdd:  # Only for MDX files, not MDD
+			return self._compare_links(item1, item2)
+
+		return 0
+
+	def _build_offset_table(self, items: list[dict[str, Any]]) -> None:
+		"""One key own multi entry, so d is list"""
+		items.sort(key=functools.cmp_to_key(self._mdict_cmp))
 
 		self._offset_table = []
 		offset = 0
