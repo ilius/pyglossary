@@ -27,7 +27,7 @@ Interfaces differ in how they collect paths, formats, and options, but they conv
 | [`pyglossary/entry.py`](pyglossary/entry.py), [`pyglossary/entry_filters.py`](pyglossary/entry_filters.py) | Entry model and configurable filters applied along the pipeline. |
 | [`pyglossary/xdxf/`](pyglossary/xdxf/) | XDXF-related transforms used where definitions use that format. |
 | [`doc/`](doc/) | User and contributor documentation; per-format pages under [`doc/p/`](doc/p/) are largely **generated** from plugin metadata. |
-| [`tests/`](tests/) | `unittest`-based tests; many are named by format (`g_*_test.py`). |
+| [`tests/`](tests/) | `unittest`-based tests; many are named by format (`*_glos_test.py`). |
 | [`scripts/gen`](scripts/gen) | Regenerates `plugins-meta/index.json`, `doc/p/*.md`, and related outputs after plugin changes. |
 
 ## Entry model and filters

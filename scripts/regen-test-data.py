@@ -9,7 +9,7 @@ the tests themselves, so variants using read/write options are preserved.
 
 Examples:
 	python scripts/regen-test-data.py
-	python scripts/regen-test-data.py g_xdxf_test g_freedict_test
+	python scripts/regen-test-data.py xdxf_glos_test freedict_glos_test
 
 """
 

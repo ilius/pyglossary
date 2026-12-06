@@ -318,7 +318,7 @@ information that the neutral document model does not yet carry.
 Run the plugin suite from `tests`:
 
 ```sh
-python -m unittest g_freedict_test.py
+python -m unittest freedict_glos_test.py
 ```
 
 Coverage report for the plugin:

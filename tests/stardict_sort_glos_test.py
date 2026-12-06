@@ -2,8 +2,8 @@ import hashlib
 import os
 import unittest
 
-from g_stardict_test import TestGlossaryStarDictBase
 from glossary_v2_errors_test import TestGlossaryErrorsBase
+from stardict_glos_test import TestGlossaryStarDictBase
 
 from pyglossary.glossary_v2 import Glossary
 

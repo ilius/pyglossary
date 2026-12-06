@@ -102,7 +102,7 @@ bash scripts/test-ui.sh # tests for UI (only run if you changed ui/)
 
 ```bash
 cd tests
-TEST_VERBOSE=1 python -m unittest g_csv_plugin_test.py
+TEST_VERBOSE=1 python -m unittest csv_plugin_glos_test.py
 ```
 
 Some CI jobs set extra environment variables. If a job fails only there, check [.github/workflows/](.github/workflows/).

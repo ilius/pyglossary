@@ -1,8 +1,8 @@
 # FreeDict plugin review
 
-Scope: `parser.py`, `reader.py`, `formatter.py`, `html_formatter.py`, `md_formatter.py`, `xdxf_formatter.py`, `utils.py`, `options.py`, `__init__.py` in this directory, `doc/p/freedict.md`, and `tests/g_freedict_test.py`.
+Scope: `parser.py`, `reader.py`, `formatter.py`, `html_formatter.py`, `md_formatter.py`, `xdxf_formatter.py`, `utils.py`, `options.py`, `__init__.py` in this directory, `doc/p/freedict.md`, and `tests/freedict_glos_test.py`.
 
-Status: `tests/g_freedict_test.py` passes for HTML, Markdown and XDXF definitions; `ruff check` and `mypy` are clean for these modules.
+Status: `tests/freedict_glos_test.py` passes for HTML, Markdown and XDXF definitions; `ruff check` and `mypy` are clean for these modules.
 
 ## Tests and docs
 

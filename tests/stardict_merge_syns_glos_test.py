@@ -6,8 +6,8 @@ rootDir = dirname(dirname(abspath(__file__)))
 sys.path.insert(0, rootDir)
 
 
-from g_stardict_test import TestGlossaryStarDictBase
 from glossary_v2_errors_test import TestGlossaryErrorsBase
+from stardict_glos_test import TestGlossaryStarDictBase
 
 __all__ = ["TestGlossaryStarDictMergeSyns"]
 

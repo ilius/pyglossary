@@ -37,14 +37,14 @@ def findPlugins(plugins, lookup: str):
 def findTestFiles(testsDir: Path, stems: list[str], knownStems: set[str]) -> list[Path]:
 	testFiles: list[Path] = []
 	for stem in stems:
-		for testFile in sorted(testsDir.glob(f"g_{stem}_test.py")):
+		for testFile in sorted(testsDir.glob(f"{stem}_glos_test.py")):
 			if testFile not in testFiles:
 				testFiles.append(testFile)
 		plainTestFile = testsDir / f"{stem}_test.py"
 		if plainTestFile.is_file() and plainTestFile not in testFiles:
 			testFiles.append(plainTestFile)
-		for testFile in sorted(testsDir.glob(f"g_{stem}_*_test.py")):
-			testStem = testFile.name[len("g_") : -len("_test.py")]
+		for testFile in sorted(testsDir.glob(f"{stem}_*_glos_test.py")):
+			testStem = testFile.name[: -len("_glos_test.py")]
 			if testStem in knownStems:
 				continue
 			if testFile not in testFiles:

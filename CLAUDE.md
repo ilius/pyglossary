@@ -10,7 +10,7 @@
 ## Quality checks
 
 - At the end of every task, run `ruff format` and `ruff check --fix`. Resolve any remaining Ruff errors before completing the task.
-- To run tests for a plugin, for example FreeDict, `cd tests` then run `python -m unittest g_freedict_test.py`.
+- To run tests for a plugin, for example FreeDict, `cd tests` then run `python -m unittest freedict_glos_test.py`.
 
 ## Plugin imports
 
@@ -25,7 +25,7 @@
 
 - Most importantly, avoid calling private methods or functions directly; call the public user-facing function that uses them instead.
 - Prioritize high-level tests over tests of internal helpers.
-- For plugins, cover as much code as possible through glossary conversion tests (like `test_convert_*` in `tests/g_*`).
+- For plugins, cover as much code as possible through glossary conversion tests (like `test_convert_*` in `tests/*_glos_test.py`).
 - For plugins, when asked to add tests or increase coverage, add fixtures that target uncovered branches, then run `python scripts/test-cover-html-plugin.py <plugin>`. Continue until plugin coverage is over 95%; if that is not possible because code is unreachable or vendored, report the remaining gaps.
 - Plugins under `~/.pyglossary/plugins/` are user plugins and are discovered by PyGlossary automatically. Use them as installed when testing: do not copy them into `pyglossary/plugins/` and do not modify their source code.
 - Keep each test fixture under 16 KB and the overall fixture size under 100 KB.
