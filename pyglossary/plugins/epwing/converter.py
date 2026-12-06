@@ -177,7 +177,7 @@ class KoujienExtractor(EpwingExtractor):
 		self.v5_exp = re.compile(r"(動.[四五](［[^］]+］)?)|(動..二)")
 		self.v1_exp = re.compile(r"(動..一)")
 
-	def extract_terms(self, heading: str, text: str, sequence: int) -> list[dbTerm]:  # noqa: PLR0912
+	def extract_terms(self, heading: str, text: str, sequence: int) -> list[dbTerm]:
 		heading = self.translate(heading)
 		text = self.translate(text)
 
@@ -185,10 +185,14 @@ class KoujienExtractor(EpwingExtractor):
 		if not match:
 			return []
 
-		expressions = []
-		readings = []
+		expressions = self._extract_expressions(match.group(2))
+		readings = self._extract_readings(match.group(1))
+		tags = self._extract_tags(text)
+		return self._build_terms(expressions, readings, text, tags, sequence)
 
-		expression = match.group(2)
+	def _extract_expressions(self, expression_raw: str | None) -> list[str]:
+		expressions = []
+		expression = expression_raw
 		if expression:
 			expression = self.meta_exp.sub("", expression)
 			for split in expression.split("・"):
@@ -197,32 +201,44 @@ class KoujienExtractor(EpwingExtractor):
 				if split != split_inc:
 					split_exc = self.exp_var_exp.sub("", split)
 					expressions.append(split_exc)
+		return expressions
 
-		reading = match.group(1)
+	def _extract_readings(self, read_raw: str | None) -> list[str]:
+		readings = []
+		reading = read_raw
 		if reading:
 			reading = self.read_group_exp.sub("", reading)
 			readings.append(reading)
+		return readings
 
+	def _extract_tags(self, text: str) -> list[str]:
 		tags = []
 		for line in text.split("\n"):
 			m = self.meta_exp.search(line)
 			if m:
 				tags += m.group(1).split("・")
+		return tags
 
+	def _build_terms(
+		self,
+		expressions: list[str],
+		readings: list[str],
+		text: str,
+		tags: list[str],
+		sequence: int,
+	) -> list[dbTerm]:
 		terms = []
 		if not expressions:
 			for r in readings:
 				term = dbTerm(expression=r, glossary=[text], sequence=sequence)
 				self.export_rules(term, tags)
 				terms.append(term)
-		else:
-			for e in expressions:
-				for r in readings:
-					term = dbTerm(
-						expression=e, reading=r, glossary=[text], sequence=sequence
-					)
-					self.export_rules(term, tags)
-					terms.append(term)
+			return terms
+		for e in expressions:
+			for r in readings:
+				term = dbTerm(expression=e, reading=r, glossary=[text], sequence=sequence)
+				self.export_rules(term, tags)
+				terms.append(term)
 		return terms
 
 	def export_rules(self, term: dbTerm, tags: list[str]) -> None:
