@@ -144,32 +144,23 @@ def lexTagAttr(tr: TransformerType) -> tuple[LexType, ErrorType]:
 
 def lexTagAttrValue(tr: TransformerType) -> tuple[LexType, ErrorType]:
 	if tr.end():
-		return None, f"'[' not closed near pos {tr.pos} in lexTagAttrValue(1)"
+		return None, f"'[' not closed near pos {tr.pos} in lexTagAttrValue"
 	c = tr.next()
-	quote = ""
-	value = ""
-	if c in "'\"":
-		if tr.end():
-			return None, f"'[' not closed near pos {tr.pos} in lexTagAttrValue(2)"
-		quote = c
-	else:
-		value += c
+	quote = c if c in "'\"" else ""
+	value = "" if quote else c
 	while True:
 		if tr.end():
-			return None, f"'[' not closed near pos {tr.pos} in lexTagAttrValue(3)"
+			return None, f"'[' not closed near pos {tr.pos} in lexTagAttrValue"
 		c = tr.next()
 		if c == "\\":
 			if tr.end():
-				return None, f"'[' not closed near pos {tr.pos} in lexTagAttrValue(3)"
-			c = tr.next()
-			value += c
+				return None, f"'[' not closed near pos {tr.pos} in lexTagAttrValue"
+			value += tr.next()
 			continue
 		if c == "]":
 			tr.move(-1)
 			break
-		if c == quote:
-			break
-		if not quote and c in " \t":
+		if c == quote or (not quote and c in " \t"):
 			break
 		value += c
 	tr.attrs[tr.attrName] = value
