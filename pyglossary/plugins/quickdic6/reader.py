@@ -29,13 +29,73 @@ from .read_funcs import (
 )
 
 if TYPE_CHECKING:
-	from collections.abc import Iterator
+	from collections.abc import ItemsView, Iterator
 
 	from pyglossary.stubs.glossary_types import EntryType, ReaderGlossaryType
 
-	from .commons import EntryIndexTuple
+	from .commons import EntryIndexTuple, IndexEntryType
 
 __all__ = ["Reader"]
+
+
+class _RowExtractor:
+	"""Walk QuickDic index rows iteratively and collect ``(type, index)`` pairs."""
+
+	def __init__(
+		self,
+		index_entries: list[IndexEntryType],
+		rows: list[tuple[int, int]],
+	) -> None:
+		self._index_entries = index_entries
+		self._rows = rows
+		self._e_rows: list[tuple[int, int]] = []
+		self._visited: set[int] = set()
+		self._text_tokens: dict[int, str] = {}
+		# (kind, entry_type, entry_idx, token); "header" and "html" use
+		# only entry_idx, while "row" uses all fields. The stack is used
+		# instead of recursion because some entries form very deep chains.
+		self._stack: list[tuple[str, int, int, str]] = []
+
+	def extract(self, i_entry: int) -> list[tuple[int, int]]:
+		self._stack = [("header", 0, i_entry, "")]
+		while self._stack:
+			kind, entry_type, entry_idx, token = self._stack.pop()
+			if kind == "html":
+				self._add_html_row(entry_idx)
+			elif kind == "row":
+				self._add_data_row(entry_type, entry_idx, token)
+			else:
+				self._expand_header(entry_idx)
+		return self._e_rows
+
+	def _add_html_row(self, entry_idx: int) -> None:
+		if (4, entry_idx) not in self._e_rows:
+			self._e_rows.append((4, entry_idx))
+
+	def _add_data_row(self, entry_type: int, entry_idx: int, token: str) -> None:
+		self._e_rows.append((entry_type, entry_idx))
+		if entry_type == 2 and entry_idx not in self._text_tokens:
+			self._text_tokens[entry_idx] = token
+
+	def text_token_items(self) -> ItemsView[int, str]:
+		return self._text_tokens.items()
+
+	def _expand_header(self, entry_idx: int) -> None:
+		if entry_idx in self._visited:
+			return
+		self._visited.add(entry_idx)
+		token, start_index, count, _, html_indices = self._index_entries[entry_idx]
+		block_rows = self._rows[start_index : start_index + count + 1]
+		assert block_rows[0][0] in {1, 3}, f"{block_rows[0][0]=}"
+		assert block_rows[0][1] == entry_idx, f"{block_rows[0][1]=}"
+
+		self._stack.extend(("html", 0, idx, "") for idx in reversed(html_indices))
+		for row_type, row_idx in reversed(block_rows[1:]):
+			if row_type in {1, 3}:
+				# avoid an endless loop
+				self._stack.append(("header", 0, row_idx, ""))
+			else:
+				self._stack.append(("row", row_type, row_idx, token))
 
 
 class Reader:
@@ -51,6 +111,7 @@ class Reader:
 	def __init__(self, glos: ReaderGlossaryType) -> None:
 		self._glos = glos
 		self._dic: QuickDic | None = None
+		self._text_tokens: dict[int, str] = {}
 
 	def open(self, filename: str) -> None:
 		self._filename = filename
@@ -123,39 +184,10 @@ class Reader:
 		i_entry: int,
 	) -> list[tuple[int, int]]:
 		_, _, _, _, _, _, index_entries, _, rows = index
-		e_rows: list[tuple[int, int]] = []
-		visited: set[int] = set()
-		# (kind, entry_type, entry_idx, token); "header" and "html" use
-		# only entry_idx, while "row" uses all fields. The stack is used
-		# instead of recursion because some entries form very deep chains.
-		stack: list[tuple[str, int, int, str]] = [("header", 0, i_entry, "")]
-		while stack:
-			kind, entry_type, entry_idx, token = stack.pop()
-			if kind == "html":
-				if (4, entry_idx) not in e_rows:
-					e_rows.append((4, entry_idx))
-				continue
-			if kind == "row":
-				e_rows.append((entry_type, entry_idx))
-				if entry_type == 2 and entry_idx not in self._text_tokens:
-					self._text_tokens[entry_idx] = token
-				continue
-
-			if entry_idx in visited:
-				continue
-			visited.add(entry_idx)
-			token, start_index, count, _, html_indices = index_entries[entry_idx]
-			block_rows = rows[start_index : start_index + count + 1]
-			assert block_rows[0][0] in {1, 3}, f"{block_rows[0][0]=}"
-			assert block_rows[0][1] == entry_idx, f"{block_rows[0][1]=}"
-
-			stack.extend(("html", 0, idx, "") for idx in reversed(html_indices))
-			for row_type, row_idx in reversed(block_rows[1:]):
-				if row_type in {1, 3}:
-					# avoid an endless loop
-					stack.append(("header", 0, row_idx, ""))
-				else:
-					stack.append(("row", row_type, row_idx, token))
+		extractor = _RowExtractor(index_entries, rows)
+		e_rows = extractor.extract(i_entry)
+		for entry_idx, token in extractor.text_token_items():
+			self._text_tokens.setdefault(entry_idx, token)
 		return e_rows
 
 	def close(self) -> None:
