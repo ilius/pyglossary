@@ -333,53 +333,62 @@ class XdxfTransformer:
 
 	def _onStart(self, tag: str, attrs: dict[str, str], elem: Element) -> None:
 		if tag in {"kref", "iref"}:
-			# buffer the link text so the href can fall back to it
-			self._stack.append(
-				_StackItem(
-					tag=tag,
-					lastBlock=False,
-					payload=dict(attrs),
-				)
-			)
-			self._buf = ""
-			return
-		if tag == "def":
+			self._startRef(tag, attrs)
+		elif tag == "def":
 			self._onDefStart(tag, elem)
-			return
-		if tag == "ex":
-			openHtml = (
-				f'<div class="example" style="padding: {self._example_padding}px 0px;">'
-			)
-			self._out.append(self._withAttrs(openHtml, self._langAttrs(attrs)))
-			self._stack.append(_StackItem(tag=tag, lastBlock=True, payload="</div>"))
-			return
-		if tag == "c":
+		elif tag == "ex":
+			self._startExample(tag, attrs)
+		elif tag == "c":
 			self._startCTag(tag, attrs)
-			return
-		if tag == "tr":
-			if self._pron_color:
-				openHtml = f'/<font color="{self._pron_color}">'
-				closeHtml = "</font>/<br/>"
-			else:
-				openHtml = "/"
-				closeHtml = "/<br/>"
-			self._out.append(self._withAttrs(openHtml, self._langAttrs(attrs)))
-			self._stack.append(_StackItem(tag=tag, lastBlock=True, payload=closeHtml))
-			return
-		if tag == "img":
-			attrStr = "".join(
-				f" {key}={quoteattr(value)}"
-				for key, value in attrs.items()
-				if key != _XML_LANG
-			)
-			openHtml = self._withAttrs(f"<img{attrStr}/>", self._langAttrs(attrs))
-			self._out.append(openHtml)
-			self._stack.append(_StackItem(tag=tag, lastBlock=False))
-			return
-		if tag in {"nu", "rref"}:
+		elif tag == "tr":
+			self._startTranscription(tag, attrs)
+		elif tag == "img":
+			self._startImg(tag, attrs)
+		elif tag in {"nu", "rref"}:
 			# empty markers / skipped tags: render nothing
 			self._stack.append(_StackItem(tag=tag, lastBlock=False))
-			return
+		else:
+			self._startDefault(tag, attrs)
+
+	def _startRef(self, tag: str, attrs: dict[str, str]) -> None:
+		# buffer the link text so the href can fall back to it
+		self._stack.append(
+			_StackItem(
+				tag=tag,
+				lastBlock=False,
+				payload=dict(attrs),
+			)
+		)
+		self._buf = ""
+
+	def _startExample(self, tag: str, attrs: dict[str, str]) -> None:
+		openHtml = (
+			f'<div class="example" style="padding: {self._example_padding}px 0px;">'
+		)
+		self._out.append(self._withAttrs(openHtml, self._langAttrs(attrs)))
+		self._stack.append(_StackItem(tag=tag, lastBlock=True, payload="</div>"))
+
+	def _startTranscription(self, tag: str, attrs: dict[str, str]) -> None:
+		if self._pron_color:
+			openHtml = f'/<font color="{self._pron_color}">'
+			closeHtml = "</font>/<br/>"
+		else:
+			openHtml = "/"
+			closeHtml = "/<br/>"
+		self._out.append(self._withAttrs(openHtml, self._langAttrs(attrs)))
+		self._stack.append(_StackItem(tag=tag, lastBlock=True, payload=closeHtml))
+
+	def _startImg(self, tag: str, attrs: dict[str, str]) -> None:
+		attrStr = "".join(
+			f" {key}={quoteattr(value)}"
+			for key, value in attrs.items()
+			if key != _XML_LANG
+		)
+		openHtml = self._withAttrs(f"<img{attrStr}/>", self._langAttrs(attrs))
+		self._out.append(openHtml)
+		self._stack.append(_StackItem(tag=tag, lastBlock=False))
+
+	def _startDefault(self, tag: str, attrs: dict[str, str]) -> None:
 		openHtml = _OPEN_HTML.get(tag)
 		if openHtml is not None:
 			if tag in {"pos", "abr", "gr", "categ"}:
