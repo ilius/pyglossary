@@ -26,6 +26,9 @@ coverage run --rcfile="$rootDir/pyproject.toml" --data-file="$dataMain" \
 	-m unittest ./*_test.py
 
 cd "$rootDir"
+coverage run --append --rcfile="$rootDir/pyproject.toml" --data-file="$dataMain" \
+	-m unittest discover -s pyglossary/exp -p 'test.py' -t .
+
 coverage run --rcfile="$rootDir/pyproject.toml" --data-file="$dataUi" \
 	--source=pyglossary.ui \
 	--omit="$uiTestsOmit" \

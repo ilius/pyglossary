@@ -42,6 +42,8 @@ jobs:
           sh ./scripts/test-deps.sh
       - name: Run tests
         run: bash scripts/ci/test.sh
+      - name: Run experimental tests
+        run: bash pyglossary/exp/test.sh
       - name: Collect coverage reports
         if: always() && matrix.python-version == '3.12'
         run: bash scripts/ci/collect-coverage.sh
