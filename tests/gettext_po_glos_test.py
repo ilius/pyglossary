@@ -1,18 +1,39 @@
 import os
+import shutil
 import sys
 import unittest
-from os.path import abspath, dirname
+from os.path import abspath, dirname, isdir, isfile, join
 
 rootDir = dirname(dirname(abspath(__file__)))
 sys.path.insert(0, rootDir)
 
-from glossary_v2_test import TestGlossaryBase
+from glossary_v2_test import (
+	ConvertArgs,
+	Glossary,
+	TestGlossaryBase,
+	testLocalDataDir,
+)
+
+
+class DummyUI:
+	def progressInit(self, *args, **kwargs):
+		pass
+
+	def progress(self, *args, **kwargs):
+		pass
+
+	def progressEnd(self, *args, **kwargs):
+		pass
 
 
 class TestGlossaryGetttestPo(TestGlossaryBase):
 	def __init__(self, *args, **kwargs):
 		TestGlossaryBase.__init__(self, *args, **kwargs)
 
+		self.dataFile |= {
+			"4-en-en.po",
+			"4-en-en.po.txt",
+		}
 		self.dataFileCRC32 |= {
 			"100-en-fa.po": "694de186",
 			"100-en-fa.po.txt": "f0c3ea53",
@@ -46,6 +67,86 @@ class TestGlossaryGetttestPo(TestGlossaryBase):
 			"100-en-fa.po",
 			infoOverride={"input_file_size": None},
 		)
+
+	def test_convert_po_txt_local(self):
+		self.convert_po_txt(
+			"4-en-en",
+			"4-en-en.po",
+			infoOverride={"input_file_size": None},
+		)
+
+	def test_convert_po_txt_no_alts(self):
+		self.convert_po_txt(
+			"4-en-en",
+			"4-en-en.po",
+			config={"enable_alts": False},
+			infoOverride={"input_file_size": None},
+		)
+
+	def test_reader_unterminated_quote(self):
+		from pyglossary.plugins.gettext_po.reader import Reader
+
+		inputFilename = self.newTempFilePath("4-en-en-unterminated.po")
+		with open(inputFilename, mode="w", encoding="utf-8") as file:
+			file.write('msgid "unterminated\nmsgstr "value"\n')
+
+		reader = Reader(Glossary())
+		reader.open(inputFilename)
+		with self.assertRaises(ValueError):
+			list(reader)
+		reader.close()
+
+	def test_convert_po_po_with_resources(self):
+		from pyglossary.plugins.gettext_po.reader import Reader
+
+		inputFilename = self.newTempFilePath("4-en-en-res.po")
+		shutil.copyfile(
+			join(testLocalDataDir, "4-en-en.po"),
+			inputFilename,
+		)
+		os.makedirs(join(f"{inputFilename}_res", "sub"))
+		with open(join(f"{inputFilename}_res", "sub", "image.png"), "wb") as file:
+			file.write(b"image")
+
+		outputFilename = self.newTempFilePath("4-en-en-res-out.po")
+		glos = self.glos = Glossary(ui=DummyUI())
+		glos.convert(
+			ConvertArgs(
+				inputFilename,
+				outputFilename=outputFilename,
+			),
+		)
+		self.assertTrue(
+			isfile(join(f"{outputFilename}_res", "sub", "image.png")),
+		)
+
+		reader = Reader(Glossary(ui=DummyUI()))
+		reader.open(inputFilename)
+		self.assertEqual(reader.countResourceFiles(), 1)
+		self.assertEqual(len(reader), 6)
+		self.assertEqual(len(reader), 6)
+		reader.close()
+
+		outputTxtFilename = self.newTempFilePath("4-en-en-res-out.txt")
+		glos = self.glos = Glossary()
+		glos.convert(
+			ConvertArgs(
+				inputFilename,
+				outputFilename=outputTxtFilename,
+			),
+		)
+		self.assertTrue(isfile(outputTxtFilename))
+
+		outputNoResFilename = self.newTempFilePath("4-en-en-no-res-out.po")
+		glos = self.glos = Glossary(ui=DummyUI())
+		glos.convert(
+			ConvertArgs(
+				inputFilename,
+				outputFilename=outputNoResFilename,
+				writeOptions={"resources": False},
+			),
+		)
+		self.assertFalse(isdir(f"{outputNoResFilename}_res"))
 
 
 if __name__ == "__main__":

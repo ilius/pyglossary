@@ -1,0 +1,27 @@
+#
+msgid ""
+msgstr ""
+"Language: en\n"
+
+# simple entry
+msgid "apple"
+msgstr "a fruit"
+
+# multiline msgid and msgstr
+msgid "ba"
+"nana"
+msgstr "yellow "
+"fruit"
+
+# duplicate msgstr line
+msgid "cherry"
+msgstr "red fruit"
+msgstr "red fruit duplicate"
+
+# unquoted values
+msgid grape
+msgstr purple
+
+# trailing empty entry
+msgid ""
+msgstr ""

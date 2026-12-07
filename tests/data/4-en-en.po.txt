@@ -1,0 +1,7 @@
+##name	4-en-en.po
+##sourceLang	English
+##targetLang	English
+apple	a fruit
+banana	yellow fruit
+cherry	red fruit duplicate
+grape	purple
