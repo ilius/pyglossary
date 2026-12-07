@@ -2,12 +2,12 @@
 """
 Report statement and branch coverage for every plugin in a Markdown table.
 
-The script runs the test suite with coverage (unless the data file already
-exists), then aggregates coverage over all source files of each plugin.
+Coverage for each plugin comes from that plugin's own test modules. Plugins
+without test modules get zero coverage, even if other tests import them.
 
 Example:
-	python scripts/plugin-coverage.py
-	python scripts/plugin-coverage.py --rerun --output /tmp/plugins.md
+	python scripts/plugins-coverage.py
+	python scripts/plugins-coverage.py --rerun --output /tmp/plugins.md
 
 """
 
@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import subprocess
 import sys
+import warnings
 from pathlib import Path
 
 rootDir = Path(__file__).resolve().parent.parent
@@ -24,6 +25,10 @@ sys.path.insert(0, str(rootDir))
 import coverage
 
 from pyglossary.glossary_v2 import Glossary
+
+
+def pluginStem(plugin) -> str:
+	return plugin.moduleName.split(".")[-1]
 
 
 def pluginFiles(plugin) -> list[Path]:
@@ -38,15 +43,50 @@ def pluginFiles(plugin) -> list[Path]:
 	return []
 
 
+def findTestFiles(plugin, knownStems: set[str]) -> list[Path]:
+	testsDir = rootDir / "tests"
+	stems = [pluginStem(plugin)]
+	if plugin.lname not in stems:
+		stems.append(plugin.lname)
+
+	testFiles: list[Path] = []
+	for stem in stems:
+		for testFile in sorted(testsDir.glob(f"{stem}_glos_test.py")):
+			if testFile not in testFiles:
+				testFiles.append(testFile)
+		plainTestFile = testsDir / f"{stem}_test.py"
+		if plainTestFile.is_file() and plainTestFile not in testFiles:
+			testFiles.append(plainTestFile)
+		for testFile in sorted(testsDir.glob(f"{stem}_*_glos_test.py")):
+			testStem = testFile.name[: -len("_glos_test.py")]
+			if testStem in knownStems:
+				continue
+			if testFile not in testFiles:
+				testFiles.append(testFile)
+	return testFiles
+
+
 def countLOC(path: Path) -> int:
 	lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
 	return sum(1 for line in lines if line.strip() and not line.lstrip().startswith("#"))
 
 
-def runTests(dataFile: Path) -> int:
+def createEmptyDataFile(path: Path) -> None:
+	if path.is_file():
+		return
+	with warnings.catch_warnings():
+		warnings.simplefilter("ignore")
+		cov = coverage.Coverage(data_file=str(path), branch=True)
+		cov.start()
+		cov.stop()
+		cov.save()
+
+
+def runTests(plugin, testFiles: list[Path], dataFile: Path) -> int:
 	rcfile = rootDir / "pyproject.toml"
 	testsDir = rootDir / "tests"
-	testModules = sorted(path.stem for path in testsDir.glob("*_test.py"))
+	testModules = [testFile.stem for testFile in testFiles]
+	print(f"Running tests for {plugin.lname}: {', '.join(testModules)}")
 	command = [
 		sys.executable,
 		"-m",
@@ -58,11 +98,10 @@ def runTests(dataFile: Path) -> int:
 		"unittest",
 		*testModules,
 	]
-	print("+", " ".join(command))
 	result = subprocess.run(command, cwd=testsDir, check=False)
 	if result.returncode != 0:
 		print(
-			f"Test suite failed with exit code {result.returncode}",
+			f"Tests for {plugin.lname} failed with exit code {result.returncode}",
 			file=sys.stderr,
 		)
 	return result.returncode
@@ -74,26 +113,61 @@ def formatPercent(covered: int, total: int) -> str:
 	return f"{covered / total * 100:.2f}%"
 
 
-def collectRows(dataFile: Path) -> list[tuple[str, int, int, int, int, int]]:
-	cov = coverage.Coverage(
-		config_file=rootDir / "pyproject.toml",
-		data_file=str(dataFile),
-	)
-	cov.load()
-
+def collectRows(
+	dataDir: Path,
+	rerun: bool,
+) -> tuple[list[tuple[str, int, int, int, int, int]], int]:
 	pluginsDir = (rootDir / "pyglossary" / "plugins").resolve()
+	allPlugins = list(Glossary.plugins.values())
+	knownStems = {pluginStem(plugin) for plugin in allPlugins}
+	knownStems |= {plugin.lname for plugin in allPlugins}
+
+	emptyDataFile = dataDir / "_no_tests.cover"
+	createEmptyDataFile(emptyDataFile)
+
+	exitCode = 0
 	rows = []
-	plugins = sorted(Glossary.plugins.values(), key=lambda plugin: plugin.lname)
+	plugins = sorted(allPlugins, key=lambda plugin: plugin.lname)
 	for plugin in plugins:
 		if not plugin.path.resolve().is_relative_to(pluginsDir):
 			continue
-		files = pluginFiles(plugin)
+		if not plugin.enable:
+			continue
+		if plugin.lname in (
+			"html_dir",
+			"dicformids",
+			"almaany",
+			"makindo_medical",
+			"dict_cc",
+			"dict_cc_split",
+			"wordset",
+			"anki_apkg",
+			"dikt_json",
+		):
+			continue
+
+		testFiles = findTestFiles(plugin, knownStems)
+		if testFiles:
+			dataFile = dataDir / f"{plugin.lname}.cover"
+			if rerun or not dataFile.is_file():
+				exitCode = runTests(plugin, testFiles, dataFile) or exitCode
+			if not dataFile.is_file():
+				dataFile = emptyDataFile
+		else:
+			dataFile = emptyDataFile
+
+		cov = coverage.Coverage(
+			config_file=rootDir / "pyproject.toml",
+			data_file=str(dataFile),
+		)
+		cov.load()
+
 		loc = 0
 		stmtCovered = 0
 		stmtTotal = 0
 		branchCovered = 0
 		branchTotal = 0
-		for file in files:
+		for file in pluginFiles(plugin):
 			loc += countLOC(file)
 			analysis = cov._analyze(str(file.resolve()))
 			stmtTotal += len(analysis.statements)
@@ -104,7 +178,7 @@ def collectRows(dataFile: Path) -> list[tuple[str, int, int, int, int, int]]:
 		rows.append(
 			(plugin.lname, loc, stmtCovered, stmtTotal, branchCovered, branchTotal),
 		)
-	return rows
+	return rows, exitCode
 
 
 def renderMarkdown(rows: list[tuple[str, int, int, int, int, int]]) -> str:
@@ -135,9 +209,9 @@ def renderMarkdown(rows: list[tuple[str, int, int, int, int, int]]) -> str:
 def main() -> int:
 	parser = argparse.ArgumentParser(description=__doc__)
 	parser.add_argument(
-		"--data-file",
-		default=str(rootDir / ".coverage.plugins"),
-		help="coverage data file (default: .coverage.plugins in the repo root)",
+		"--data-dir",
+		default=str(rootDir / ".coverage-plugins"),
+		help="directory for per-plugin coverage data (default: .coverage-plugins)",
 	)
 	parser.add_argument(
 		"--output",
@@ -147,22 +221,16 @@ def main() -> int:
 	parser.add_argument(
 		"--rerun",
 		action="store_true",
-		help="run the test suite even if the coverage data file already exists",
+		help="run tests even if per-plugin coverage data already exists",
 	)
 	args = parser.parse_args()
 
-	dataFile = Path(args.data_file).resolve()
+	dataDir = Path(args.data_dir).resolve()
 	outputFile = Path(args.output).resolve()
-
-	exitCode = 0
-	if args.rerun or not dataFile.is_file():
-		exitCode = runTests(dataFile)
-		if not dataFile.is_file():
-			print(f"Coverage data file was not created: {dataFile}", file=sys.stderr)
-			return exitCode or 1
+	dataDir.mkdir(parents=True, exist_ok=True)
 
 	Glossary.init(usePluginsJson=False, skipDisabledPlugins=False)
-	rows = collectRows(dataFile)
+	rows, exitCode = collectRows(dataDir, args.rerun)
 	outputFile.write_text(renderMarkdown(rows), encoding="utf-8")
 	print(f"Wrote {outputFile}")
 	return exitCode
