@@ -78,11 +78,17 @@ class Writer:
 
 	def open(self, filename: str) -> None:
 		self._filename = filename
-		encodingNorm = codecs.lookup(self._encoding).name
-		if encodingNorm == "future_typing":
-			log.error(f"encoding {self._encoding!r} is probably invalid and ignored")
-		elif encodingNorm != self._encoding:
-			log.warning(f"encoding {self._encoding!r} is normalized to {encodingNorm!r}")
+		try:
+			encodingNorm = codecs.lookup(self._encoding).name
+		except LookupError:
+			log.error(f"encoding {self._encoding!r} is invalid and ignored")
+			self._encoding = "utf-8"
+		else:
+			if encodingNorm != self._encoding:
+				log.warning(
+					f"encoding {self._encoding!r} is normalized to {encodingNorm!r}"
+				)
+			self._encoding = encodingNorm
 		self._file = cast(
 			"io.TextIOBase",
 			compressionOpen(
