@@ -1,0 +1,9 @@
+"#name","CSV edge cases"
+"#sourceLang","en"
+"#targetLang","en"
+"#noValue"
+
+"apple","<p>An apple.</p>","a\,b,c\\d,e\f"
+"lonely"
+
+"banana","plain","plain alt"

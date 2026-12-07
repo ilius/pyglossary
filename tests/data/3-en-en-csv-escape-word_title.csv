@@ -1,0 +1,6 @@
+"#name","CSV escaping sample"
+"#sourceLang","en"
+"#targetLang","en"
+"apple","<b>apple</b><br><p>An apple.</p>","a\,b,c\\d,e\\f"
+"banana","<b>banana</b><br><p>A banana.</p>","plain"
+"cherry","<b>cherry</b><br><p>A cherry.</p>","x\,y"

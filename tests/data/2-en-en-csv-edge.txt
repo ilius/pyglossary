@@ -1,0 +1,5 @@
+##name	CSV edge cases
+##sourceLang	en
+##targetLang	en
+apple|a,b|c\\d|e\\f	<p>An apple.</p>
+banana|plain alt	plain
