@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Regenerate arch*.avif from arch.drawio.
+#
+# Requires the draw.io CLI (drawio) and avifenc.
+
+set -euo pipefail
+
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$script_dir"
+
+drawio -x -f png -o MDX.drawio.png MDX.drawio
+drawio -x -f png -o MDD.drawio.png MDD.drawio
+# avifenc -q 50 -s 6 MDX.drawio.png MDX.avif
