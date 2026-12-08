@@ -136,7 +136,7 @@ Group bug fixes into `###` sections in this order, omitting empty sections:
 - `### Bug fixes (security)` — always first when present; path traversal, unsafe file writes, and similar vulnerabilities.
 - `### Bug fixes (core)` — library, plugin loading, conversion pipeline, CLI flags/parsing shared across UIs.
 - `### Bug fixes (plugins)` — format-specific readers/writers; link to `/doc/p/` when naming a format.
-- `### Bug fixes (user interface)` — Gtk, Tk, Qt, web, and other graphical or interactive-terminal UIs; list terminal UI bugs before GUI bugs. Standalone CLI tools (`view-glossary`, `diff-glossary`) are not user interface — use Bug fixes (core) or **New command-line features** as appropriate.
+- `### Bug fixes (user interface)` — Gtk, Tk, Qt, web, and other graphical or interactive-terminal UIs; list terminal UI bugs before GUI bugs. Prefix entries with the UI module name (`ui_gtk3`, `ui_gtk4`, `ui_qt6`, `ui_slint`, `ui_tk`, `ui_wx`, `ui_web`, `ui_cmd_interactive`); do not use a bare `ui:` prefix or `ui/...` paths. Standalone CLI tools (`view-glossary`, `diff-glossary`) are not user interface — use Bug fixes (core) or **New command-line features** as appropriate.
 
 ### New Contributors
 
