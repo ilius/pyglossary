@@ -892,6 +892,28 @@ class TestGlossary(TestGlossaryBase):
 		entry = glos.newDataEntry(tmpFname, b"test")
 		self.assertEqual(entry.getFileName(), tmpFname)
 
+	def test_dataEntry_tmpPath_not_derived_from_fname(self):
+		glos = self.glos = Glossary()
+		tmpDataDir = realpath(glos.tmpDataDir)
+		evilNames = [
+			"../../../../supersecret.txt",
+			"..\\..\\..\\..\\supersecret.txt",
+			"C:\\supersecret.txt",
+			"\\\\server\\share\\supersecret.txt",
+			"/tmp/supersecret.txt",
+		]
+		for fname in evilNames:
+			with self.subTest(fname=fname):
+				first = glos.newDataEntry(fname, b"first")
+				second = glos.newDataEntry(fname, b"second")
+				self.assertEqual(first.getFileName(), fname)
+				self.assertNotEqual(first.tmpPath, second.tmpPath)
+				for entry in (first, second):
+					tmpPath = entry.tmpPath
+					self.assertIsNotNone(tmpPath)
+					assert tmpPath is not None
+					self.assertEqual(dirname(realpath(tmpPath)), tmpDataDir)
+
 	def test_cleanup_noFile(self):
 		glos = self.glos = Glossary()
 		glos.cleanup()

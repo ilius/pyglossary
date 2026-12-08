@@ -658,10 +658,14 @@ class GlossaryCommon(GlossaryInfo, GlossaryProgress):  # noqa: PLR0904
 			return DataEntry(fname, data)
 
 		if self._tmpDataDir:
+			# Do not derive the temporary path from the untrusted resource
+			# name: on Windows it may contain backslashes, drive letters or
+			# `..` segments that escape `_tmpDataDir`. Keep `fname` only as
+			# metadata; the file name used on disk is generated randomly.
 			return DataEntry(
 				fname,
 				data,
-				tmpPath=join(self._tmpDataDir, fname.replace("/", "_")),
+				tmpPath=join(self._tmpDataDir, uuid1().hex),
 			)
 
 		tmpDir = join(cacheDir, "tmp")
