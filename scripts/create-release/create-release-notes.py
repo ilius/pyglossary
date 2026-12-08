@@ -80,6 +80,10 @@ NEW_FORMAT_RE = re.compile(
 	r"\bread/write format\b",
 	re.IGNORECASE,
 )
+CORE_FEATURE_RE = re.compile(
+	r"\b(?:sort key|sort-key|sort module|sort flag)\b",
+	re.IGNORECASE,
+)
 CLI_RE = re.compile(
 	r"^add --|^--[\w-]+|view-glossary|diff-glossary|pyglossary-view|"
 	r"pyglossary-diff|argparse|help message|help text",
@@ -236,10 +240,12 @@ SECTIONS: list[tuple[str, str | None]] = [
 	("bug_plugins", None),
 	("bug_ui", None),
 	("feature_formats", "New read/write format functionalities"),
+	("feature_core", "New core features"),
 	("feature_cli", "New command-line features"),
 	("feature_ui", "New user interface features"),
 	("improvements", None),
 	("documentation", None),
+	("testing", None),
 	("refactoring", None),
 	("other", None),
 	("contributors", None),
@@ -256,6 +262,7 @@ SECTION_HEADINGS = {
 	"documentation": "### Documentation",
 	"refactoring": "### Refactoring and cleanup",
 	"other": "### Other changes",
+	"testing": "### Automated testing",
 	"contributors": "## New Contributors",
 }
 
@@ -1006,7 +1013,7 @@ def categorize_commit(  # noqa: C901, PLR0912, PLR0911
 	if ctype == "test" or (
 		sig.test_files and not (plugin_files or core_files or cli_files)
 	):
-		return "other", None
+		return "testing", None
 
 	if ctype == "refactor" or REFACTOR_RE.search(subject):
 		return "refactoring", None
@@ -1066,6 +1073,11 @@ def categorize_commit(  # noqa: C901, PLR0912, PLR0911
 		NEW_FORMAT_RE.search(subject) or re.search(r"\badd\b", subject, re.IGNORECASE)
 	):
 		return "feature_formats", "New read/write format functionalities"
+
+	if re.search(r"\b(?:add|new)\b", subject, re.IGNORECASE) and CORE_FEATURE_RE.search(
+		subject
+	):
+		return "feature_core", "New core features"
 
 	if UI_LAUNCHER_FLAG_RE.search(subject):
 		return "feature_ui", "New user interface features"
@@ -1358,6 +1370,7 @@ def render(entries: list[NoteEntry], prev_tag: str, version: str) -> str:
 
 	feature_items = (
 		by_section["feature_formats"]
+		+ by_section["feature_core"]
 		+ by_section["feature_cli"]
 		+ by_section["feature_ui"]
 	)
@@ -1365,6 +1378,7 @@ def render(entries: list[NoteEntry], prev_tag: str, version: str) -> str:
 		lines += (SECTION_HEADINGS["features"], "")
 		for section_key, subsection_title in (
 			("feature_formats", "New read/write format functionalities"),
+			("feature_core", "New core features"),
 			("feature_cli", "New command-line features"),
 			("feature_ui", "New user interface features"),
 		):
@@ -1378,6 +1392,7 @@ def render(entries: list[NoteEntry], prev_tag: str, version: str) -> str:
 
 	append_section("improvements", SECTION_HEADINGS["improvements"])
 	append_section("documentation", SECTION_HEADINGS["documentation"])
+	append_section("testing", SECTION_HEADINGS["testing"])
 	append_section("refactoring", SECTION_HEADINGS["refactoring"])
 	append_section("other", SECTION_HEADINGS["other"])
 
