@@ -10,7 +10,7 @@ from os.path import dirname, isdir, join
 
 from setuptools import find_packages, setup
 
-VERSION = "5.5.0"
+VERSION = "5.6.0"
 log = logging.getLogger("root")
 relRootDir = "share/pyglossary"
 

@@ -62,7 +62,7 @@ __all__ = [
 ]
 
 
-VERSION = "5.5.0"
+VERSION = "5.6.0"
 
 homePage = "https://github.com/ilius/pyglossary"
 
