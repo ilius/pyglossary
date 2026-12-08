@@ -314,6 +314,7 @@ id,kind,author
 694,issue,karlb
 696,issue,karlb
 700,pull,mottla
+701,issue,Musrar
 706,issue,Ashvith10
 707,pull,sashi0034
 708,pull,lomereiter
@@ -339,3 +340,7 @@ id,kind,author
 738,pull,foxmean
 740,pull,kylefeng28
 741,pull,kylefeng28
+753,issue,Fredida
+759,issue,UntypedLetter
+760,pull,glowinthedark
+761,pull,glowinthedark
