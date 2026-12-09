@@ -98,6 +98,9 @@ jobs:
         shell: cmd
         run: >-
           iscc scripts/ci/win/inno_setup.iss
+          /DMyAppName="PyGlossary (Tk)"
+          /DMyAppExeName="${{ env.APPNAME }}.exe"
+          /DOutputBaseFilenamePrefix="${{ env.APPNAME }}"
           /DMyAppVersion="${{ env.VERSION }}"
           /DSourceFilesGlob="${{ github.workspace }}\${{ env.DIST_DIR }}\${{ env.APPNAME }}.dist\*"
           /DLicenseFile="${{ github.workspace }}\LICENSE"

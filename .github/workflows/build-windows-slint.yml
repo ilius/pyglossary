@@ -52,7 +52,7 @@ jobs:
           VERSION=$(git describe --abbrev=0 --tags || git describe)
           echo "VERSION=$VERSION" >> $GITHUB_ENV
           echo "VERSION_WITH_HASH=$(git describe)" >> $GITHUB_ENV
-          echo "FILENAME_BASE=PyGlossary-${VERSION}-Windows-${RUNNER_ARCH}-slint" >> $GITHUB_ENV
+          echo "FILENAME_BASE=${{ env.APPNAME }}-${VERSION}-Windows-${RUNNER_ARCH}" >> $GITHUB_ENV
 
       - name: "create and activate venv"
         shell: cmd
