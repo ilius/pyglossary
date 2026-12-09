@@ -51,7 +51,7 @@ u_pat_html_entry = re.compile("(?:&#x|&#|&)(\\w+);?", re.IGNORECASE)
 u_pat_html_entry_key = re.compile("(?:&#x|&#|&)(\\w+);", re.IGNORECASE)
 b_pat_ascii_char_ref = re.compile(b"(&#\\w+;)", re.IGNORECASE)
 u_pat_strip_tags = re.compile("(?:<[/a-zA-Z].*?(?:>|$))+")
-u_pat_control_chars = re.compile("[\x00-\x08\x0c\x0e-\x1f]")
+u_pat_control_chars = re.compile(r"[\x00-\x08\x0c\x0e-\x1f]")
 u_pat_newline = re.compile("[\r\n]+")
 
 unknownHtmlEntries: set[str] = set()

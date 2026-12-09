@@ -47,7 +47,7 @@ log = logging.getLogger("pyglossary")
 
 
 _re_brhr = re.compile("<(BR|HR)>", re.IGNORECASE)
-_re_nonprintable = re.compile("[\x00-\x07\x0e-\x1f]")
+_re_nonprintable = re.compile(r"[\x00-\x07\x0e-\x1f]")
 _re_img = re.compile("<IMG (.*?)>", re.IGNORECASE)
 
 _re_div_margin_em = re.compile(r'<div style="margin-left:(\d)em">')
