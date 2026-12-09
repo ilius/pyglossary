@@ -48,6 +48,8 @@ set -x
 
 $scriptsDir/check-python-version
 
+python3 "$myDir/check-python-versions.py"
+
 if ! git cat-file tag "$VERSION" 2>/dev/null ; then
 	VALIDATE_ARGS=()
 	[ -n "$MAJOR_FLAG" ] && VALIDATE_ARGS+=(--major)
