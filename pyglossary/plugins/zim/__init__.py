@@ -75,7 +75,7 @@ optionsProp: dict[str, Option] = {
 	"language": StrOption(
 		comment="ZIM language code (ISO 639-3), overrides glossary source language",
 	),
-	"word_title": BoolOption(
+	"term_title": BoolOption(
 		comment="Add headword title to beginning of definition",
 	),
 	"front_article": BoolOption(

@@ -17,6 +17,6 @@
 # If not, see <http://www.gnu.org/licenses/gpl.txt>.
 from __future__ import annotations
 
-from .glossary_v1 import Glossary
+from .glossary_v2 import Glossary
 
 __all__ = ["Glossary"]

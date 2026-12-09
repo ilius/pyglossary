@@ -28,12 +28,12 @@ To update, modify plugins/appledict/__init__.py file, then run ./scripts/gen
 | ---- | ------- | ---- | ------- |
 | clean_html | `True` | bool | use BeautifulSoup parser |
 | css |  | str | custom .css file path |
-| xsl |  | str | custom XSL transformations file path |
+| xsl_path |  | str | custom XSL transformations file path |
 | default_prefs | `None` | dict | default prefs in python dict format |
 | prefs_html |  | str | preferences XHTML file path |
 | front_back_matter |  | str | XML file path with top-level tag |
 | jing | `False` | bool | run Jing check on generated XML |
-| indexes |  | str | Additional indexes to dictionary entries |
+| index_lang |  | str | Additional indexes to dictionary entries |
 
 ### Dependencies for reading
 

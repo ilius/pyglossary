@@ -1,0 +1,17 @@
+"#name","Sample: English-Deutsch FreeDict+WikDict dictionary"
+"#input_file_size","43472"
+"#edition","2020.02.08"
+"#copyright","Licensed under the <a href=""https://creativecommons.org/licenses/by-sa/3.0/legalcode"">Creative Commons Attribution-ShareAlike 3.0 Unported</a> license"
+"#publisher","Karl Bartel"
+"#creationTime","2020-02-08"
+"#description","Automatic creation of this bilingual dictionary by <a href=""http://www.wikdict.com/"">WikDict</a>.
+Base data from <a href=""https://www.wiktionary.org/"">Wiktionary.org</a> via <a href=""http://kaiko.getalp.org/about-dbnary/"">DBnary</a>.
+This dictionary comes to you through nice people
+making it available for free and for good. It is part of
+the FreeDict project, http://www.freedict.org/. This
+project aims to make available many translating
+dictionaries for free. Your contributions are welcome!"
+"#sourceLang","English"
+"#targetLang","German"
+"otic","<div><font class=""grammar"" color=""green"">suffix</font><br><div>otisch</div></div>"
+"itude","<div><font class=""grammar"" color=""green"">suffix</font><br>suffix<ol><li><div>itüde</div></li><li><div>tude</div></li></ol></div>"

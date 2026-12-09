@@ -12,50 +12,59 @@ class TestGlossaryJSON(TestGlossaryBase):
 		TestGlossaryBase.__init__(self, *args, **kwargs)
 
 		self.dataFileCRC32 |= {
-			"004-bar.json": "7e4b2663",
+			"4-bar.json": "7e4b2663",
 			"100-en-de-v4.json": "6a20c6f6",
-			"100-en-fa.json": "8d29c1be",
-			"100-ja-en.json": "fab2c106",
+			"100-en-fa.json": "81781f07",
+			"100-ja-en.json": "fb81c605",
 		}
 
-	def convert_txt_json(self, fname):
+	def convert_txt_json(self, fname, sha1sum=None):
 		self.convert(
 			f"{fname}.txt",
 			f"{fname}-2.json",
-			compareText=f"{fname}.json",
+			compareText="" if sha1sum else f"{fname}.json",
+			sha1sum=sha1sum,
 		)
 
-	def convert_json_txt(self, fname, **convertArgs):
+	def convert_json_txt(self, fname, sha1sum=None, **convertArgs):
 		self.convert(
 			f"{fname}.json",
 			f"{fname}-2.txt",
-			compareText=f"{fname}.txt",
+			compareText="" if sha1sum else f"{fname}.txt",
+			sha1sum=sha1sum,
 			**convertArgs,
 		)
 
-	def convert_json_json(self, fname, **convertArgs):
+	def convert_json_json(self, fname, sha1sum=None, **convertArgs):
 		self.convert(
 			f"{fname}.json",
 			f"{fname}-2.json",
-			compareText=f"{fname}.json",
+			compareText="" if sha1sum else f"{fname}.json",
+			sha1sum=sha1sum,
 			**convertArgs,
 		)
 
 	def test_convert_txt_json_0(self):
-		self.convert_txt_json("004-bar")
+		self.convert_txt_json("4-bar")
 
 	def test_convert_txt_json_1(self):
-		self.convert_txt_json("100-en-fa")
+		self.convert_txt_json(
+			"100-en-fa", sha1sum="f908d25ea622e92a609a65f0862b755e057a0776"
+		)
 
 	def test_convert_txt_json_2(self):
-		self.convert_txt_json("100-en-de-v4")
+		self.convert_txt_json(
+			"100-en-de-v4", sha1sum="1c494f35e57af88db568f67ea11696fe4d11688e"
+		)
 
 	def test_convert_txt_json_3(self):
-		self.convert_txt_json("100-ja-en")
+		self.convert_txt_json(
+			"100-ja-en", sha1sum="b8e1c950c2b939f0d2bb8d7f686072572255f844"
+		)
 
 	def test_convert_json_txt_0(self):
 		self.convert_json_txt(
-			"004-bar",
+			"4-bar",
 			infoOverride={
 				"name": None,
 				"input_file_size": None,
@@ -64,20 +73,26 @@ class TestGlossaryJSON(TestGlossaryBase):
 
 	def test_convert_json_txt_1(self):
 		self.convert_json_txt(
-			"100-en-fa",
+			"6-en-fa",
 			infoOverride={"input_file_size": None},
+			sha1sum="2496bc5b0859e5e6e0adb0bc12527495f7bdc5ff",
 		)
 
 	def test_convert_json_json_1(self):
-		self.convert_json_json("100-en-fa")
+		self.convert_json_json(
+			"6-en-fa", sha1sum="58c341ce2797eb8b9fe8bacff76cb09407761bb7"
+		)
 
 	def test_convert_json_txt_2(self):
-		self.convert_json_txt("100-en-de-v4")
+		self.convert_json_txt(
+			"2-en-de-v4", sha1sum="a3af76386c039cfc8adfaa39efedfa306075ee0b"
+		)
 
 	def test_convert_json_txt_3(self):
 		self.convert_json_txt(
-			"100-ja-en",
+			"4-ja-en",
 			infoOverride={"input_file_size": None},
+			sha1sum="db5165490be9f620c5170913b4ae2f343d213661",
 		)
 
 	def _convert_json_text(
@@ -152,7 +167,7 @@ class TestGlossaryJSON(TestGlossaryBase):
 			expectedText=("##name\tTest\nalpha|beta\tfirst\ndelta\tlast\n"),
 		)
 
-	def test_convert_json_txt_no_alts(self):
+	def test_convert_json_txt(self):
 		self._convert_json_text(
 			inputText='{"a": "defi"}\n',
 			expectedText=(
@@ -162,7 +177,6 @@ class TestGlossaryJSON(TestGlossaryBase):
 				"a\tdefi\n"
 			),
 			inputName="2-en-en.json",
-			config={"enable_alts": False},
 		)
 
 	def test_convert_empty_json(self):

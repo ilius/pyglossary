@@ -37,7 +37,7 @@ class Writer:
 	_encoding: str = "utf-8"
 	_enable_info: bool = True
 	_resources: bool = True
-	_word_title: bool = False
+	_term_title: bool = False
 
 	compressions = stdCompressions
 
@@ -91,5 +91,5 @@ class Writer:
 			head="{\n",
 			tail='\t"": ""\n}',
 			resources=resources,
-			word_title=self._word_title,
+			term_title=self._term_title,
 		)

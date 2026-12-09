@@ -98,9 +98,9 @@ class TestGlossaryOctopusMdict(TestGlossaryBase):
 				(
 					("main", "alias1", "alias2"),
 					(
-						'<a href="bword://other">other</a> '
-						"<a href='bword://def'>d</a> "
-						'<a href="bword://thing">x</a> '
+						'<a href="entry://other">other</a> '
+						"<a href='entry://def'>d</a> "
+						'<a href="entry://thing">x</a> '
 						'<img src=".img/icon.png"> '
 						'<a href="sound://audio/hello.mp3">listen</a>'
 					),
@@ -148,9 +148,9 @@ class TestGlossaryOctopusMdict(TestGlossaryBase):
 				(
 					("main",),
 					(
-						'<a href="bword://ABO system#sec-1">x</a> '
-						"<a href='bword://中'>y</a> "
-						'<a href="bword://bad%ZZ">z</a>'
+						'<a href="entry://ABO system#sec-1">x</a> '
+						"<a href='entry://中'>y</a> "
+						'<a href="entry://bad%ZZ">z</a>'
 					),
 				),
 			],

@@ -70,7 +70,7 @@ class Writer:
 	_delimiter: str = ","
 	_add_defi_format: bool = False
 	_enable_info: bool = True
-	_word_title: bool = False
+	_term_title: bool = False
 
 	def __init__(self, glos: WriterGlossaryType) -> None:
 		self._glos = glos
@@ -122,7 +122,7 @@ class Writer:
 		glos = self._glos
 		resDir = self._resDir
 		writer = self._csvWriter
-		word_title = self._word_title
+		term_title = self._term_title
 		while True:
 			entry = yield
 			if entry is None:
@@ -138,7 +138,7 @@ class Writer:
 			term, alts = terms[0], terms[1:]
 			defi = entry.defi
 
-			if word_title:
+			if term_title:
 				defi = glos.wordTitleStr(terms[0]) + defi
 
 			row = [

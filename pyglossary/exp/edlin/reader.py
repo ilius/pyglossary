@@ -14,7 +14,6 @@ from pyglossary.core import log
 from pyglossary.utils.os_utils import countFilesRecursive, listFilesRecursiveRelPath
 from pyglossary.utils.text_utils import (
 	splitByBarUnescapeNTB,
-	unescapeNTB,
 )
 
 if TYPE_CHECKING:
@@ -123,12 +122,9 @@ class Reader:
 				term = term.rstrip()
 				defi = defi.rstrip()
 
-			if self._glos.alts:
-				term = splitByBarUnescapeNTB(term)
-				if len(term) == 1:
-					term = term[0]
-			else:
-				term = unescapeNTB(term, bar=False)
+			term = splitByBarUnescapeNTB(term)
+			if len(term) == 1:
+				term = term[0]
 
 			# defi = unescapeNTB(defi)
 			yield self._glos.newEntry(term, defi)

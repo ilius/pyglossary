@@ -25,7 +25,7 @@ __all__ = ["configFromArgs", "defineFlags", "validateFlags"]
 
 def defineFlags(parser: argparse.ArgumentParser, config: ConfigType) -> None:
 	osType = "windows" if os.sep == "\\" else "unix"
-	colorConf = f"color.enable.cmd.{osType}"
+	colorConf = f"cmd.color.enable.{osType}"
 	defaultHasColor = config.get(colorConf, True) and not os.getenv("NO_COLOR")
 	parser.add_argument(
 		"-v",

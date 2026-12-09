@@ -43,7 +43,7 @@ __all__ = [
 	"cacheDir",
 	"checkCreateConfDir",
 	"confDir",
-	"confJsonFile",
+	"confFile",
 	"dataDir",
 	"exc_note",
 	"homeDir",
@@ -53,7 +53,7 @@ __all__ = [
 	"noColor",
 	"pip",
 	"pluginsDir",
-	"rootConfJsonFile",
+	"rootConfFile",
 	"rootDir",
 	"sysName",
 	"tmpDir",
@@ -73,16 +73,16 @@ def checkCreateConfDir() -> None:
 	if not isdir(confDir):
 		if exists(confDir):  # file, or anything other than directory
 			os.rename(confDir, confDir + ".bak")  # we do not import old config
-		os.mkdir(confDir)
+		os.makedirs(confDir, mode=0o700, exist_ok=True)
 	if not exists(userPluginsDir):
 		try:
 			os.mkdir(userPluginsDir)
 		except Exception as e:
 			log.warning(f"failed to create user plugins directory: {e}")
-	if not isfile(confJsonFile):
+	if not isfile(confFile):
 		with (
-			open(rootConfJsonFile, encoding="utf-8") as srcF,
-			open(confJsonFile, "w", encoding="utf-8") as usrF,
+			open(rootConfFile, encoding="utf-8") as srcF,
+			open(confFile, "w", encoding="utf-8") as usrF,
 		):
 			usrF.write(srcF.read())
 
@@ -190,10 +190,14 @@ if os.sep == "/":  # Operating system is Unix-Like
 		cacheDir = join(_libDir, "Caches", "PyGlossary")
 		pip = "pip3"
 	else:  # GNU/Linux, Termux, FreeBSD, etc
-		# should switch to "$XDG_CONFIG_HOME/pyglossary" in version 6.0.0
-		# which generally means ~/.config/pyglossary
-		confDir = join(homeDir, ".pyglossary")
-		cacheDir = join(homeDir, ".cache", "pyglossary")
+		confDir = join(
+			os.getenv("XDG_CONFIG_HOME") or join(homeDir, ".config"),
+			"pyglossary",
+		)
+		cacheDir = join(
+			os.getenv("XDG_CACHE_HOME") or join(homeDir, ".cache"),
+			"pyglossary",
+		)
 		pip = "pip3" if "/com.termux/" in homeDir else "sudo pip3"
 elif os.sep == "\\":  # Operating system is Windows
 	# FIXME: default values
@@ -213,6 +217,6 @@ else:
 	)
 
 pluginsDir = join(rootDir, "pyglossary", "plugins")
-confJsonFile = join(confDir, "config.json")
-rootConfJsonFile = join(dataDir, "config.json")
+confFile = join(confDir, "config.toml")
+rootConfFile = join(dataDir, "config.toml")
 userPluginsDir = join(confDir, "plugins")

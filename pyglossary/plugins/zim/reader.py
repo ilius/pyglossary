@@ -139,7 +139,7 @@ class Reader:
 		if zEntry.is_redirect:
 			stats.redirectCount += 1
 			targetWord = zEntry.get_redirect_entry().title
-			hrefQuoted = quoteattr("bword://" + targetWord)
+			hrefQuoted = quoteattr("entry://" + targetWord)
 			yield glos.newEntry(
 				term,
 				f"Redirect: <a href={hrefQuoted}>{targetWord}</a>",

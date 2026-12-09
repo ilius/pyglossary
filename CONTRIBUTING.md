@@ -94,7 +94,6 @@ Core and UI tests use the standard library’s `unittest` module.
 
 ```bash
 bash scripts/test.sh # main tests: often enough for plugin development
-bash scripts/test-deprecated.sh # tests for deprecated Glossary API
 bash scripts/test-ui.sh # tests for UI (only run if you changed ui/)
 ```
 

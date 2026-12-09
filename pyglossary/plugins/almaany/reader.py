@@ -82,7 +82,7 @@ class Reader:
 
 			if root:
 				definition += (
-					f'<br>Root: <a href="bword://{html.escape(root)}">{root}</a>'
+					f'<br>Root: <a href="entry://{html.escape(root)}">{root}</a>'
 				)
 
 			ws = getWritingSystemFromText(meaning)

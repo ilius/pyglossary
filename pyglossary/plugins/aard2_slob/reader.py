@@ -119,9 +119,9 @@ class Reader:
 		st = m.group(0)
 		if "//" in st:
 			return st
-		return st.replace('href="', 'href="bword://').replace(
+		return st.replace('href="', 'href="entry://').replace(
 			"href='",
-			"href='bword://",
+			"href='entry://",
 		)
 
 	def __iter__(self) -> Iterator[EntryType | None]:

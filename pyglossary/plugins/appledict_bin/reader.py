@@ -121,7 +121,7 @@ class Reader:
 
 		if href.startswith("x-dictionary:d:"):
 			term = href[len("x-dictionary:d:") :]
-			a.attrib["href"] = href = f"bword://{term}"
+			a.attrib["href"] = href = f"entry://{term}"
 
 		elif href.startswith("x-dictionary:r:"):
 			# https://github.com/ilius/pyglossary/issues/343
@@ -130,15 +130,15 @@ class Reader:
 			id_ = href[id_i:id_j]
 			title = self._titleById.get(id_)
 			if title:
-				a.attrib["href"] = href = f"bword://{title}"
+				a.attrib["href"] = href = f"entry://{title}"
 			else:
 				title = a.attrib.get("title")
 				if title:
-					a.attrib["href"] = href = f"bword://{title}"
+					a.attrib["href"] = href = f"entry://{title}"
 		elif href.startswith(("http://", "https://")):
 			pass
 		else:
-			a.attrib["href"] = f"bword://{href}"
+			a.attrib["href"] = f"entry://{href}"
 		return a
 
 	@staticmethod

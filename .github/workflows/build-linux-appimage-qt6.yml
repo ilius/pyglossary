@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - 'build-release'
+      - 'v6-build'
   workflow_dispatch:
 
 concurrency:
@@ -203,7 +204,7 @@ jobs:
           cp -a "${DIST_PATH}/." "$APPDIR/usr/bin/"
 
           # Keep same layout for the Linux frozen application as macos
-          for asset in about AUTHORS _license-dialog config.json plugins-meta help res; do
+          for asset in about AUTHORS _license-dialog config.toml plugins-meta help res; do
             if [ -e "$asset" ]; then
               rm -rf "${APPDIR:?}/usr/bin/$asset"
               cp -a "$asset" "$APPDIR/usr/bin/"

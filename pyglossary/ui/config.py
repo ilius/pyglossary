@@ -77,18 +77,7 @@ configDefDict: dict[str, Option] = {
 			"is needed. Can override with --no-sqlite"
 		),
 	),
-	"enable_alts": BoolOption(
-		hasFlag=True,
-		customFlag="alts",
-		comment="Enable alternates (forced on in SQLite mode)",
-		falseComment="Disable alternates",
-	),
-	# TODO: version 6.0: replace with "resources"
-	# 	comment="Use resources (images, audio, etc)"
-	"skip_resources": BoolOption(
-		hasFlag=True,
-		comment="Skip resources (images, audio, css, etc)",
-	),
+	"resources": getEntryFilterOption("resources"),
 	"save_info_json": BoolOption(
 		hasFlag=True,
 		customFlag="info",
@@ -103,32 +92,31 @@ configDefDict: dict[str, Option] = {
 		"extract_inline_html_images",
 	),
 	"normalize_html": getEntryFilterOption("normalize_html"),
-	"skip_duplicate_headword": getEntryFilterOption("skip_duplicate_headword"),
 	"prevent_duplicate_terms": getEntryFilterOption("prevent_duplicate_terms"),
 	"skip_term_regex": getEntryFilterOption("skip_term_regex"),
 	"trim_arabic_diacritics": getEntryFilterOption("trim_arabic_diacritics"),
-	"unescape_word_links": getEntryFilterOption("unescape_word_links"),
-	"color.enable.cmd.unix": BoolOption(
+	"unescape_term_links": getEntryFilterOption("unescape_term_links"),
+	"cmd.color.enable.unix": BoolOption(
 		hasFlag=False,
 		comment="Enable colors in Linux/Unix command line",
 	),
-	"color.enable.cmd.windows": BoolOption(
+	"cmd.color.enable.windows": BoolOption(
 		hasFlag=False,
 		comment="Enable colors in Windows command line",
 	),
-	"color.cmd.critical": IntOption(
+	"cmd.color.critical": IntOption(
 		hasFlag=False,
 		comment="Color code for critical errors in command line",
 		minim=0,
 		maxim=256,
 	),
-	"color.cmd.error": IntOption(
+	"cmd.color.error": IntOption(
 		hasFlag=False,
 		comment="Color code for errors in command line",
 		minim=0,
 		maxim=256,
 	),
-	"color.cmd.warning": IntOption(
+	"cmd.color.warning": IntOption(
 		hasFlag=False,
 		comment="Color code for warnings in command line",
 		minim=0,

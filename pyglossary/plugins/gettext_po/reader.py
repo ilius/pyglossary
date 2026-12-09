@@ -37,7 +37,6 @@ class Reader:
 
 	def __init__(self, glos: ReaderGlossaryType) -> None:
 		self._glos = glos
-		self._alts = glos.alts
 		self.clear()
 
 	def clear(self) -> None:
@@ -80,9 +79,7 @@ class Reader:
 		return self._resCount
 
 	def makeEntry(self, word: str, defi: str) -> EntryType:
-		if self._alts:
-			return self._glos.newEntry(splitByBar(word), defi)
-		return self._glos.newEntry(word, defi)
+		return self._glos.newEntry(splitByBar(word), defi)
 
 	@staticmethod
 	def _unquote(value: str) -> str:

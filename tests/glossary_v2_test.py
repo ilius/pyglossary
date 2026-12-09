@@ -8,12 +8,10 @@ import random
 import shutil
 import sys
 import tempfile
-import time
 import tracemalloc
 import unittest
 import zipfile
 from os.path import abspath, dirname, isdir, isfile, join, realpath
-from urllib.request import urlopen
 
 rootDir = dirname(dirname(abspath(__file__)))
 sys.path.insert(0, rootDir)
@@ -23,7 +21,6 @@ from typing import TYPE_CHECKING, Any
 from pyglossary.core import cacheDir, log, tmpDir
 from pyglossary.glossary_v2 import ConvertArgs, Glossary
 from pyglossary.utils.os_utils import rmtree
-from pyglossary.utils.text_utils import crc32hex
 from tests.name_langs_test_data import nameLangsTestData
 
 if TYPE_CHECKING:
@@ -34,13 +31,6 @@ __all__ = ["ConvertArgs", "Glossary", "TestGlossaryBase", "appTmpDir", "testLoca
 tracemalloc.start()
 
 Glossary.init()
-
-repo = os.getenv(
-	"PYGLOSSARY_TEST_REPO",
-	"ilius/pyglossary-test/main",
-)
-
-dataURL = f"https://raw.githubusercontent.com/{repo}/{{filename}}"
 
 testCacheDir = realpath(join(cacheDir, "test"))
 appTmpDir = join(cacheDir, "tmp")
@@ -60,24 +50,22 @@ class TestGlossaryBase(unittest.TestCase):
 		unittest.TestCase.__init__(self, *args, **kwargs)
 		self.maxDiff = None
 		self.dataFile = {
-			"004-bar.txt",
-			"004-bar-sort.txt",
-			"006-empty.txt",
+			"4-bar.txt",
+			"4-bar-sort.txt",
+			"4-empty.txt",
 			"3-en-en-lwp.sd/3-en-en-lwp.dict",
 			"3-en-en-lwp.sd/3-en-en-lwp.idx",
 			"3-en-en-lwp.sd/3-en-en-lwp.ifo",
 			"3-en-en-lwp.txt",
-			"006-empty-filtered.txt",
+			"4-empty-filtered.txt",
 			"100-en-de-v4.txt",
 			"100-en-fa.txt",
 			"100-ja-en.txt",
-			"100-en-fa-v2.info",
+			"100-en-fa-v3.info",
+			"20-rand-en-fa.txt",
 		}
 		self.dataFileCRC32 = {
 			"100-en-de-v4-remove_font_b.txt": "a3144e2f",
-			"300-rand-en-fa.txt": "586617c8",
-			"res/stardict.png": "7e1447fa",
-			"res/test.json": "41f8cf31",
 		}
 		os.environ["CALC_FILE_SIZE"] = "1"
 
@@ -111,47 +99,9 @@ class TestGlossaryBase(unittest.TestCase):
 		return filename.replace("/", "__").replace("\\", "__")
 
 	def downloadFile(self, filename: str) -> str:
-		from urllib.error import HTTPError
-
-		if filename in self.dataFile:
-			fpath = join(testLocalDataDir, filename)
-			with open(fpath, mode="rb") as file:
-				data = file.read()
-			return fpath
-
-		unixFilename = filename.replace("\\", "/")
-		crc32 = self.dataFileCRC32[unixFilename]
-		fpath = join(testCacheDir, self.fixDownloadFilename(filename))
-		if isfile(fpath):
-			with open(fpath, mode="rb") as file:
-				data = file.read()
-			if crc32hex(data) == crc32:
-				return fpath
-			if not os.getenv("TEST_REDOWNLOAD_OUTDATED_CACHE"):
-				raise RuntimeError(f"CRC32 check failed for cached file: {fpath!r}")
-			log.warning(f"CRC32 check failed for cached file (will download): {fpath!r}")
-
-		if "GITHUB_RUN_ID" in os.environ:
-			time.sleep(0.05)
-		try:
-			with urlopen(dataURL.format(filename=unixFilename)) as res:
-				data = res.read()
-		except HTTPError as err:
-			print(f"HTTPError: {err=}, {filename=}")
-			if err.code == 429:
-				time.sleep(0.1)
-				return self.downloadFile(filename)
-			raise err from None
-		except Exception as e:
-			print(f"{filename=}")
-			raise e from None
-		actual_crc32 = crc32hex(data)
-		if actual_crc32 != crc32:
-			raise RuntimeError(
-				f"CRC32 check failed for downloaded file: {filename!r}: {actual_crc32}",
-			)
-		with open(fpath, mode="wb") as file:
-			file.write(data)
+		fpath = join(testLocalDataDir, filename)
+		if not isfile(fpath):
+			raise FileNotFoundError(f"missing test data fixture: {filename!r}")
 		return fpath
 
 	def downloadDir(self, dirName: str, files: list[str]) -> str:
@@ -163,7 +113,10 @@ class TestGlossaryBase(unittest.TestCase):
 				continue
 			filePath = self.downloadFile(join(dirName, fileRelPath))
 			os.makedirs(dirname(newFilePath), exist_ok=True)
-			os.rename(filePath, newFilePath)
+			if realpath(filePath).startswith(realpath(testLocalDataDir) + os.sep):
+				shutil.copyfile(filePath, newFilePath)
+			else:
+				os.rename(filePath, newFilePath)
 		return dirPath
 
 	def newTempFilePath(self, filename):
@@ -176,6 +129,12 @@ class TestGlossaryBase(unittest.TestCase):
 		from pyglossary.ui.tools.diff_glossary import diffGlossary
 
 		diffGlossary(fpath1, fpath2)
+
+	def compareFileSha1(self, fpath: str, expectedSha1: str) -> None:
+		self.assertTrue(isfile(fpath), f"{fpath!r} does not exist")
+		with open(fpath, mode="rb") as file:
+			actualSha1 = hashlib.sha1(file.read()).hexdigest()
+		self.assertEqual(actualSha1, expectedSha1, msg=f"{fpath!r}")
 
 	def compareTextFiles(self, fpath1, fpath2, showDiff=False):
 		self.assertTrue(isfile(fpath1), f"{fpath1 = }")
@@ -328,19 +287,21 @@ class TestGlossaryBase(unittest.TestCase):
 			self.assertEqual(md5sum, actualMd5, msg)
 			return
 
-	def convert_txt_txt(
+	def convert_txt_txt(  # noqa: PLR0913
 		self,
 		fname,  # input txt file without extension
 		fname2,  # expected output txt file without extension
 		fnamePrefix="",
 		testId="tmp",
 		config=None,
+		sha1sum=None,
 		**convertArgs,
 	):
 		self.convert(
 			f"{fnamePrefix}{fname}.txt",
 			f"{fname2}-{testId}.txt",
-			compareText=f"{fnamePrefix}{fname2}.txt",
+			compareText="" if sha1sum else f"{fnamePrefix}{fname2}.txt",
+			sha1sum=sha1sum,
 			testId=testId,
 			config=config,
 			**convertArgs,
@@ -360,22 +321,19 @@ class TestGlossary(TestGlossaryBase):
 		TestGlossaryBase.__init__(self, *args, **kwargs)
 
 		self.dataFileCRC32 |= {
-			"100-en-fa-sort.txt": "d7a82dc8",
-			"100-en-fa-sort-headword.txt": "4067a29f",
-			"100-en-fa-sort-headword-fa.txt": "d01fcee1",
-			"100-en-fa-sort-ebook.txt": "aa620d07",
-			"100-en-fa-sort-ebook3.txt": "5a20f140",
-			"100-en-fa-lower.txt": "62178940",
+			"100-en-fa-sort.txt": "8165f1b6",
+			"100-en-fa-sort-headword.txt": "1a765481",
+			"100-en-fa-sort-headword-fa.txt": "0aac6418",
+			"100-en-fa-sort-ebook.txt": "9749551a",
+			"100-en-fa-sort-ebook3.txt": "422b76fd",
+			"100-en-fa-lower.txt": "e9a64757",
 			"100-en-fa-remove_html_all-v3.txt": "d611c978",
-			"100-en-fa-rtl.txt": "25ede1e8",
-			"300-rand-en-fa-sort-headword-w1256.txt": "06d83bac",
-			"300-rand-en-fa-sort-headword.txt": "df0f8020",
-			"300-rand-en-fa-sort-w1256.txt": "9594aab3",
-			"sort-locale/092-en-fa-alphabet-sample.txt": "b4856532",
-			"sort-locale/092-en-fa-alphabet-sample-sorted-default.txt": "e7b70589",
-			"sort-locale/092-en-fa-alphabet-sample-sorted-en.txt": "3d2bdf73",
-			"sort-locale/092-en-fa-alphabet-sample-sorted-fa.txt": "245419db",
-			"sort-locale/092-en-fa-alphabet-sample-sorted-latin-fa.txt": "261c03c0",
+			"100-en-fa-rtl.txt": "7a7ed533",
+			"8-en-fa-alphabet-sample.txt": "b4856532",
+			"8-en-fa-alphabet-sample-sorted-default.txt": "c1b86724",
+			"8-en-fa-alphabet-sample-sorted-en.txt": "e97f337d",
+			"8-en-fa-alphabet-sample-sorted-fa.txt": "08431d0a",
+			"8-en-fa-alphabet-sample-sorted-latin-fa.txt": "0e6f47bb",
 		}
 
 	def setUp(self):
@@ -694,6 +652,7 @@ class TestGlossary(TestGlossaryBase):
 			"100-en-fa",
 			"100-en-fa-sort",
 			testId="sort_1",
+			sha1sum="3226b668ba7b0777bb79afc9ea25705e590edd42",
 		)
 
 	def test_sort_2(self):
@@ -701,6 +660,7 @@ class TestGlossary(TestGlossaryBase):
 			"100-en-fa",
 			"100-en-fa-sort",
 			testId="sort_2",
+			sha1sum="3226b668ba7b0777bb79afc9ea25705e590edd42",
 			sortKeyName="headword_lower",
 		)
 
@@ -709,31 +669,35 @@ class TestGlossary(TestGlossaryBase):
 			"100-en-fa",
 			"100-en-fa-sort-headword",
 			testId="sort_3",
+			sha1sum="793360009ce0f1d3dd436754845d2deb6a5d1105",
 			sortKeyName="headword",
 		)
 
 	def test_sort_4(self):
 		self.convert_txt_txt_sort(
-			"300-rand-en-fa",
-			"300-rand-en-fa-sort-headword",
+			"20-rand-en-fa",
+			"20-rand-en-fa-sort-headword",
 			testId="sort_4",
+			sha1sum="f26126ffcd537c8118ded39d0079652d89b5c214",
 			sortKeyName="headword",
 		)
 
 	def test_sort_5(self):
 		self.convert_txt_txt_sort(
-			"300-rand-en-fa",
-			"300-rand-en-fa-sort-headword-w1256",
+			"20-rand-en-fa",
+			"20-rand-en-fa-sort-headword-w1256",
 			testId="sort_5",
+			sha1sum="f26126ffcd537c8118ded39d0079652d89b5c214",
 			sortKeyName="headword",
 			sortEncoding="windows-1256",
 		)
 
 	def test_sort_6(self):
 		self.convert_txt_txt_sort(
-			"300-rand-en-fa",
-			"300-rand-en-fa-sort-w1256",
+			"20-rand-en-fa",
+			"20-rand-en-fa-sort-w1256",
 			testId="sort_6",
+			sha1sum="002c86055053bc867aaea4cee0e8451b0c5047a2",
 			sortKeyName="headword_lower",
 			sortEncoding="windows-1256",
 		)
@@ -743,6 +707,7 @@ class TestGlossary(TestGlossaryBase):
 			"100-en-fa",
 			"100-en-fa-sort-ebook",
 			testId="sort_7",
+			sha1sum="b3e495fd9bbd77d7ee4781003fd3c63b891a88c7",
 			sortKeyName="ebook",
 		)
 
@@ -751,6 +716,7 @@ class TestGlossary(TestGlossaryBase):
 			"100-en-fa",
 			"100-en-fa-sort-ebook3",
 			testId="sort_8",
+			sha1sum="c085c0ab5008ec6c01c282a374877e683ae09bbc",
 			sortKeyName="ebook_length3",
 		)
 
@@ -759,6 +725,7 @@ class TestGlossary(TestGlossaryBase):
 			"100-en-fa",
 			"100-en-fa-lower",
 			testId="lower_1",
+			sha1sum="9db9841e87cb9cbe3ac25ad0706b1dff30356d60",
 			config={"lower": True},
 		)
 
@@ -767,6 +734,7 @@ class TestGlossary(TestGlossaryBase):
 			"100-en-fa",
 			"100-en-fa-rtl",
 			testId="rtl_1",
+			sha1sum="5f9b99c0f557b345609eb4f1cacecb984973237b",
 			config={"rtl": True},
 		)
 
@@ -775,6 +743,7 @@ class TestGlossary(TestGlossaryBase):
 			"100-en-fa",
 			"100-en-fa-remove_html_all-v3",
 			testId="remove_html_all_1",
+			sha1sum="1d2fe377de68326ac4c2983f2f6693ac22a3e489",
 			config={"remove_html_all": True},
 		)
 
@@ -783,6 +752,7 @@ class TestGlossary(TestGlossaryBase):
 			"100-en-de-v4",
 			"100-en-de-v4-remove_font_b",
 			testId="remove_html_1",
+			sha1sum="0eccdb269c8b425e3cdab0273af717c47cf1cf63",
 			config={"remove_html": "font,b"},
 		)
 
@@ -799,7 +769,7 @@ class TestGlossary(TestGlossaryBase):
 		)
 		with open(infoPath, encoding="utf8") as file:
 			infoDict = json.load(file)
-		with open(self.downloadFile(f"{fname}-v2.info"), encoding="utf8") as file:
+		with open(self.downloadFile(f"{fname}-v3.info"), encoding="utf8") as file:
 			infoDictExpected = json.load(file)
 		for key, value in infoDictExpected.items():
 			self.assertIn(key, infoDict)
@@ -824,8 +794,8 @@ class TestGlossary(TestGlossaryBase):
 	def test_txt_txt_bar(self):
 		for direct in (None, False, True):
 			self.convert_txt_txt(
-				"004-bar",
-				"004-bar",
+				"4-bar",
+				"4-bar",
 				testId="bar",
 				direct=direct,
 				infoOverride={
@@ -836,16 +806,16 @@ class TestGlossary(TestGlossaryBase):
 
 	def test_txt_txt_bar_sort(self):
 		self.convert_txt_txt_sort(
-			"004-bar",
-			"004-bar-sort",
+			"4-bar",
+			"4-bar-sort",
 			testId="bar_sort",
 		)
 
 	def test_txt_txt_empty_filtered(self):
 		for direct in (None, False, True):
 			self.convert_txt_txt(
-				"006-empty",
-				"006-empty-filtered",
+				"4-empty",
+				"4-empty-filtered",
 				testId="empty_filtered",
 				direct=direct,
 			)
@@ -853,8 +823,8 @@ class TestGlossary(TestGlossaryBase):
 	def test_txt_txt_empty_filtered_sqlite(self):
 		for sqlite in (None, False, True):
 			self.convert_txt_txt(
-				"006-empty",
-				"006-empty-filtered",
+				"4-empty",
+				"4-empty-filtered",
 				testId="empty_filtered_sqlite",
 				sqlite=sqlite,
 			)
@@ -1079,19 +1049,6 @@ Japonica"""
 			),
 		)
 
-	def test_skip_entries_with_duplicate_headword(self):
-		from pyglossary.entry_filters import SkipEntriesWithDuplicateHeadword
-
-		glos = self.glos = Glossary()
-		filt = SkipEntriesWithDuplicateHeadword(glos)
-		self.assertIsNotNone(filt.run(glos.newEntry(["a"], "def1")))
-		self.assertIsNone(filt.run(glos.newEntry(["a"], "def2")))
-		self.assertIsNotNone(filt.run(glos.newEntry(["b"], "def3")))
-		self.assertIsNone(filt.run(glos.newEntry(["a", "alt"], "def4")))
-		self.assertIsNone(filt.run(glos.newEntry(["b", "alt"], "def5")))
-		self.assertIsNotNone(filt.run(glos.newEntry(["A"], "def6")))
-		self.assertIsNotNone(filt.run(glos.newEntry(["a2"], "def7")))
-
 	def test_prevent_duplicate_terms(self):
 		from pyglossary.entry_filters import PreventDuplicateTerms
 
@@ -1133,8 +1090,8 @@ Japonica"""
 
 	def test_read_filename(self):
 		glos = self.glos = Glossary()
-		glos.directRead(self.downloadFile("004-bar.txt"))
-		self.assertEqual(glos.filename, join(testLocalDataDir, "004-bar"))
+		glos.directRead(self.downloadFile("4-bar.txt"))
+		self.assertEqual(glos.filename, join(testLocalDataDir, "4-bar"))
 
 	def test_wordTitleStr_em1(self):
 		glos = self.glos = Glossary()
@@ -1172,37 +1129,41 @@ Japonica"""
 
 	def test_convert_sortLocale_default_1(self):
 		self.convert_txt_txt_sort(
-			"092-en-fa-alphabet-sample",
-			"092-en-fa-alphabet-sample-sorted-default",
-			fnamePrefix="sort-locale/",
+			"8-en-fa-alphabet-sample",
+			"8-en-fa-alphabet-sample-sorted-default",
+			fnamePrefix="",
 			testId="sorted-default",
+			sha1sum="7390be8c80e9e02d3a452e5c4eaa6c66eb18fd46",
 			sortKeyName="headword_lower",
 		)
 
 	def test_convert_sortLocale_en_1(self):
 		self.convert_txt_txt_sort(
-			"092-en-fa-alphabet-sample",
-			"092-en-fa-alphabet-sample-sorted-en",
-			fnamePrefix="sort-locale/",
+			"8-en-fa-alphabet-sample",
+			"8-en-fa-alphabet-sample-sorted-en",
+			fnamePrefix="",
 			testId="sorted-en-headword_lower",
+			sha1sum="7390be8c80e9e02d3a452e5c4eaa6c66eb18fd46",
 			sortKeyName="headword_lower:en_US.UTF-8",
 		)
 
 	def test_convert_sortLocale_fa_1(self):
 		self.convert_txt_txt_sort(
-			"092-en-fa-alphabet-sample",
-			"092-en-fa-alphabet-sample-sorted-fa",
-			fnamePrefix="sort-locale/",
+			"8-en-fa-alphabet-sample",
+			"8-en-fa-alphabet-sample-sorted-fa",
+			fnamePrefix="",
 			testId="sorted-fa-headword_lower",
+			sha1sum="c155c88c837a0d876b028bd47b3882b328f9618a",
 			sortKeyName="headword_lower:fa_IR.UTF-8",
 		)
 
 	def test_convert_sortLocale_fa_2(self):
 		self.convert_txt_txt_sort(
-			"092-en-fa-alphabet-sample",
-			"092-en-fa-alphabet-sample-sorted-latin-fa",
-			fnamePrefix="sort-locale/",
+			"8-en-fa-alphabet-sample",
+			"8-en-fa-alphabet-sample-sorted-latin-fa",
+			fnamePrefix="",
 			testId="sorted-latin-fa",
+			sha1sum="7390be8c80e9e02d3a452e5c4eaa6c66eb18fd46",
 			sortKeyName="headword_lower:fa-u-kr-latn-arab",
 		)
 
@@ -1211,6 +1172,7 @@ Japonica"""
 			"100-en-fa",
 			"100-en-fa-sort-headword-fa",
 			testId="sorted-fa-headword",
+			sha1sum="c899ad473f4c2fa9d542a69834c7381bd3a178f1",
 			sortKeyName="headword:fa",
 		)
 

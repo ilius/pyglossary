@@ -34,9 +34,9 @@ from typing import Any
 
 from pyglossary.core import (
 	appResDir,
-	confJsonFile,
+	confFile,
 	dataDir,
-	rootConfJsonFile,
+	rootConfFile,
 )
 
 from .config import configDefDict
@@ -98,16 +98,17 @@ class UIBase:
 		user: bool = True,
 		**options: Any,
 	) -> None:
-		from pyglossary.utils.json_utils import jsonToData
+		import tomllib
 
-		data = jsonToData(fread(rootConfJsonFile))
-		assert isinstance(data, dict), f"{data=}"
-		if user and isfile(confJsonFile):
+		with open(rootConfFile, mode="rb") as file:
+			data = tomllib.load(file)
+		if user and isfile(confFile):
 			try:
-				userData = jsonToData(fread(confJsonFile))
+				with open(confFile, mode="rb") as _file:
+					userData = tomllib.load(_file)
 			except Exception:
 				log.exception(
-					f"error while loading user config file {confJsonFile!r}",
+					f"error while loading user config file {confFile!r}",
 				)
 			else:
 				data.update(userData)
@@ -119,7 +120,7 @@ class UIBase:
 				pass
 		for key in data:
 			log.warning(
-				f"unknown config key {key!r}, you may edit {confJsonFile}"
+				f"unknown config key {key!r}, you may edit {confFile}"
 				" file and remove this key",
 			)
 
@@ -132,7 +133,7 @@ class UIBase:
 		log.debug(f"loaded config: {self.config}")
 
 	def saveConfig(self) -> None:
-		from pyglossary.utils.json_utils import dataToPrettyJson
+		import json
 
 		config = {}
 		for key, option in configDefDict.items():
@@ -144,7 +145,17 @@ class UIBase:
 				log.error(f"saveConfig: invalid {key}={value!r}")
 				continue
 			config[key] = value
-		jsonStr = dataToPrettyJson(config)
-		with open(confJsonFile, mode="w", encoding="utf-8") as file:
-			file.write(jsonStr)
-		log.info(f"saved {confJsonFile!r}")
+		lines = []
+		for key, value in config.items():
+			if isinstance(value, bool):
+				valueStr = "true" if value else "false"
+			elif isinstance(value, int):
+				valueStr = str(value)
+			elif isinstance(value, str):
+				valueStr = json.dumps(value, ensure_ascii=False)
+			else:
+				raise TypeError(f"invalid config value type: {key}={value!r}")
+			lines.append(f"{json.dumps(key)} = {valueStr}")
+		with open(confFile, mode="w", encoding="utf-8") as file:
+			file.write("\n".join(lines) + "\n")
+		log.info(f"saved {confFile!r}")

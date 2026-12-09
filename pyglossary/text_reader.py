@@ -97,7 +97,7 @@ class TextGlossaryReader:
 		self._resCount = 0
 
 	def _setResDir(self, resDir: str) -> bool:
-		if self._glos.getConfig("skip_resources", False):
+		if not self._glos.getConfig("resources", True):
 			return False
 
 		if not isdir(resDir):

@@ -90,6 +90,7 @@ class EntryFilter:
 	name: str = ""
 	desc: str = ""
 	falseComment: str = ""
+	runWhenFalse: bool = False
 
 	def __init__(self, glos: _GlossaryType) -> None:
 		self.glos = glos
@@ -127,6 +128,21 @@ class TrimWhitespaces(EntryFilter):
 	def run(self, entry: EntryType) -> EntryType | None:  # noqa: PLR6301
 		entry.strip()
 		entry.replace("\r", "")
+		return entry
+
+
+class NormalizeEntryLinks(EntryFilter):
+	"""Convert legacy bword:// links to canonical entry:// links."""
+
+	name = "normalize_entry_links"
+	desc = "Convert legacy bword:// links to entry:// links"
+
+	def run(self, entry: EntryType) -> EntryType | None:  # noqa: PLR6301
+		if entry.isData():
+			return entry
+		from .utils.link_utils import to_entry_links
+
+		entry._defi = to_entry_links(entry.defi)  # type: ignore
 		return entry
 
 
@@ -189,7 +205,9 @@ class LowerTerm(EntryFilter):
 
 	def __init__(self, glos: _GlossaryType) -> None:
 		EntryFilter.__init__(self, glos)
-		self._re_term_ref = re.compile("href=[\"'](bword://[^\"']+)[\"']")
+		self._re_term_ref = re.compile(
+			"href=[\"']((?:bword|entry)://[^\"']+)[\"']",
+		)
 
 	def lowerTermRefs(self, defi: str) -> str:
 		return self._re_term_ref.sub(
@@ -351,7 +369,7 @@ class StripFullHtml(EntryFilter):
 
 
 # FIXME: It's is not safe to lowercases everything between < and >
-# including class name, element ids/names, scripts, <a href="bword://...">
+# including class name, element ids/names, scripts, <a href="entry://...">
 # etc. How can we fix that?
 class NormalizeHtml(EntryFilter):
 	"""Normalize HTML tags in definition."""
@@ -404,10 +422,12 @@ class NormalizeHtml(EntryFilter):
 
 
 class SkipDataEntry(EntryFilter):
-	"""Skip resources/data files."""
+	"""Use resources/data files."""
 
-	name = "skip_resources"
-	desc = "Skip resources/data files"
+	name = "resources"
+	desc = "Use resources (images, audio, css, etc)"
+	falseComment = "Do not use resources (images, audio, css, etc)"
+	runWhenFalse = True
 
 	def run(self, entry: EntryType) -> EntryType | None:  # noqa: PLR6301
 		if entry.isData():
@@ -528,25 +548,6 @@ class SkipTermRegex(EntryFilter):
 		return entry
 
 
-class SkipEntriesWithDuplicateHeadword(EntryFilter):
-	"""Skip entries with a duplicate headword (first term)."""
-
-	name = "skip_duplicate_headword"
-	desc = "Skip entries with a duplicate headword (first term)"
-
-	def __init__(self, glos: _GlossaryType) -> None:
-		EntryFilter.__init__(self, glos)
-		self._wset: set[bytes] = set()
-
-	def run(self, entry: EntryType) -> EntryType | None:
-		term = entry.l_term[0]
-		b_term = term.encode("utf-8")
-		if b_term in self._wset:
-			return None
-		self._wset.add(b_term)
-		return entry
-
-
 class TrimArabicDiacritics(EntryFilter):
 	"""Trim Arabic diacritics from headword (first term)."""
 
@@ -571,7 +572,7 @@ class TrimArabicDiacritics(EntryFilter):
 class UnescapeTermLinks(EntryFilter):
 	"""Unescape term/entry links."""
 
-	name = "unescape_word_links"  # used in config, do not change
+	name = "unescape_term_links"
 	desc = "Unescape term/entry links"
 
 	def __init__(self, glos: _GlossaryType) -> None:
@@ -579,7 +580,7 @@ class UnescapeTermLinks(EntryFilter):
 
 		EntryFilter.__init__(self, glos)
 		self._pat = re.compile(
-			r'href="bword://[^<>"]*&#?\w+;[^<>"]*"',
+			r'href="(?:bword|entry)://[^<>"]*&#?\w+;[^<>"]*"',
 			re.IGNORECASE,
 		)
 		self._unescape = unescape_unicode
@@ -623,11 +624,11 @@ class ShowMaxMemoryUsage(EntryFilter):
 
 entryFiltersRules = [
 	(None, True, TrimWhitespaces),
+	(None, True, NormalizeEntryLinks),
 	(None, True, SkipEmptyTermFilter),
-	("skip_resources", False, SkipDataEntry),
+	("resources", True, SkipDataEntry),
 	("utf8_check", False, FixUnicode),
 	("lower", False, LowerTerm),
-	("skip_duplicate_headword", False, SkipEntriesWithDuplicateHeadword),
 	("skip_term_regex", "", SkipTermRegex),
 	("trim_arabic_diacritics", False, TrimArabicDiacritics),
 	("rtl", False, RTLDefi),
@@ -635,7 +636,7 @@ entryFiltersRules = [
 	("remove_html", "", RemoveHtmlTags),
 	("extract_inline_html_images", False, ExtractInlineHtmlImages),
 	("normalize_html", False, NormalizeHtml),
-	("unescape_word_links", False, UnescapeTermLinks),
+	("unescape_term_links", False, UnescapeTermLinks),
 	(None, True, LanguageCleanup),
 	# -------------------------------------
 	(None, True, SkipEmptyTermFilter),

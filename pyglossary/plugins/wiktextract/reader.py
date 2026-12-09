@@ -45,7 +45,7 @@ class Reader:
 		"lxml": "lxml",
 	}
 
-	_word_title: bool = False
+	_term_title: bool = False
 	_gram_color: str = "green"
 
 	# 'top right' or 'top right bottom left'
@@ -101,7 +101,7 @@ class Reader:
 
 		self._glos.setDefaultDefiFormat("h")
 
-		if self._word_title:
+		if self._term_title:
 			self._glos.setInfo("definition_has_headwords", "True")
 
 		self._file = cfile
@@ -207,7 +207,7 @@ class Reader:
 		if not pos:
 			return
 		with hf.element("div", attrib={"class": "pos"}):
-			with hf.element("font", color=self._gram_color):
+			with hf.element("span", color=self._gram_color):
 				hf.write(pos)
 
 	def _writeEtymology(  # noqa: PLR6301
@@ -244,7 +244,7 @@ class Reader:
 
 		with ET.htmlfile(f, encoding="utf-8") as hf:
 			with hf.element("div"):
-				if self._word_title:
+				if self._term_title:
 					self._writeKeywordsTitle(hf, keywords)
 
 				hf_ = cast("T_htmlfile", hf)
@@ -646,7 +646,7 @@ class Reader:
 			for i, tag in enumerate(tags):
 				if i > 0:
 					hf.write(", ")
-				with hf.element("font", color=self._gram_color):
+				with hf.element("span", color=self._gram_color):
 					hf.write(tag)
 
 	def writeTopics(
@@ -675,7 +675,7 @@ class Reader:
 			term = term[:i]
 		if not term:
 			return
-		attrib = {"href": f"bword://{term}"}
+		attrib = {"href": f"entry://{term}"}
 		if wordClass:
 			attrib["class"] = wordClass
 		with hf.element(

@@ -142,7 +142,7 @@ class Reader:
 				with hf.element("big"):
 					hf.write(" | ")
 			attrib = {"class": cssClass} if cssClass else None
-			with hf.element("a", href=f"bword://{term}", attrib=attrib):
+			with hf.element("a", href=f"entry://{term}", attrib=attrib):
 				hf.write(term)
 		hf.write(self._br())
 
@@ -218,7 +218,7 @@ class Reader:
 						style: dict[str, str] = {}
 						if self._example_color:
 							style["color"] = self._example_color
-						with hf.element("font", attrib=style):
+						with hf.element("span", attrib=style):
 							hf.write(text)
 							for sent in sentList:
 								hf.write(self._br())
@@ -333,7 +333,7 @@ class Reader:
 		with hf.element("big"):
 			for i, s_keb in enumerate(kebDisplayList):
 				if i > 0:
-					with hf.element("font", color="red"):
+					with hf.element("span", color="red"):
 						hf.write(" | ")
 				hf.write(s_keb)
 		hf.write(self._br())
@@ -347,9 +347,9 @@ class Reader:
 			return
 		for i, (s_reb, props) in enumerate(rebDisplayList):
 			if i > 0:
-				with hf.element("font", color="red"):
+				with hf.element("span", color="red"):
 					hf.write(" | ")
-			with hf.element("font", color="green"):
+			with hf.element("span", color="green"):
 				hf.write(s_reb)
 			for prop in props:
 				hf.write(" ")

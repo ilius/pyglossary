@@ -135,7 +135,7 @@ def linkTarget(link: Link) -> str:
 	target = link.target
 	if target:
 		return target
-	return f"bword://{''.join(_nodeText(n) for n in link.children)}"
+	return f"entry://{''.join(_nodeText(n) for n in link.children)}"
 
 
 def _nodeText(node: Node) -> str:

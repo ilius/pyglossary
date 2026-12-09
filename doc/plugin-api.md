@@ -19,14 +19,13 @@ These modules are the supported public surface for third-party plugins.
 
 | Module | Public names | Purpose |
 | ------ | ------------ | ------- |
-| `pyglossary` | `Glossary`, `__version__` | Package entry point; `Glossary` is the legacy alias. |
-| `pyglossary.glossary` | `Glossary` | Compatibility alias for the legacy glossary API. |
-| `pyglossary.glossary_v1` | `Glossary` | Legacy glossary API kept for compatibility. |
+| `pyglossary` | `Glossary`, `__version__` | Package entry point. |
+| `pyglossary.glossary` | `Glossary` | Compatibility import path for the current glossary API. |
 | `pyglossary.glossary_v2` | `Glossary`, `GlossaryCommon`, `ConvertArgs`, `Error`, `ReadError`, `WriteError` | Current glossary/conversion API and public exceptions. |
 | `pyglossary.entry` | `Entry`, `DataEntry` | Entry and data-entry types passed between readers, filters, and writers. |
 | `pyglossary.option` | `Option`, `BoolOption`, `DictOption`, `EncodingOption`, `FileSizeOption`, `FloatOption`, `HtmlColorOption`, `IntOption`, `ListOption`, `NewlineOption`, `StrOption`, `UnicodeErrorsOption`, `optionFromDict` | Option classes used in a plugin's `optionsProp`. |
 | `pyglossary.flags` | `ALWAYS`, `DEFAULT_YES`, `DEFAULT_NO`, `INTERNAL`, `NEVER`, `StrWithDesc`, `YesNoAlwaysNever`, `flagsByName` | Values used by the documented `sortOnWrite` plugin metadata. |
-| `pyglossary.core` (limited set) | `log`, `pip`, `exc_note`, `trace`, `VERSION`, `isDebug`, `rootDir`, `dataDir`, `appResDir`, `confDir`, `cacheDir`, `pluginsDir`, `userPluginsDir`, `tmpDir`, `homeDir`, `confJsonFile`, `rootConfJsonFile` | Logging, version, dependency-install hints, and read-only path constants. Do not use `checkCreateConfDir` or other setup internals. |
+| `pyglossary.core` (limited set) | `log`, `pip`, `exc_note`, `trace`, `VERSION`, `isDebug`, `rootDir`, `dataDir`, `appResDir`, `confDir`, `cacheDir`, `pluginsDir`, `userPluginsDir`, `tmpDir`, `homeDir`, `confFile`, `rootConfFile` | Logging, version, dependency-install hints, and read-only path constants. Do not use `checkCreateConfDir` or other setup internals. |
 | `pyglossary.info` | `c_name`, `c_sourceLang`, `c_targetLang`, `c_author`, `c_copyright`, `c_publisher`, `c_creationTime`, `infoKeysAliasDict` | Canonical glossary metadata key names. |
 | `pyglossary.compress` | `compressionOpen`, `compressionOpenFunc`, `stdCompressions`, `compress`, `uncompress` | Open glossary files with standard compression extensions. |
 | `pyglossary.text_reader` | `TextGlossaryReader`, `TextFilePosWrapper`, `nextBlockResultType` | Base class and helpers for tab-separated text readers. |

@@ -45,7 +45,7 @@ class TextGlossaryWriter:
 	_tail: str = ""
 	_resources: bool = True
 	_file_size_approx: int = 0
-	_word_title: bool = False
+	_term_title: bool = False
 
 	def __init__(
 		self,
@@ -79,7 +79,7 @@ class TextGlossaryWriter:
 		head: str | None = None,
 		tail: str | None = None,
 		resources: bool | None = None,
-		word_title: bool | None = None,
+		term_title: bool | None = None,
 		file_size_approx: int | None = None,
 	) -> None:
 		if encoding is not None:
@@ -100,8 +100,8 @@ class TextGlossaryWriter:
 			self._tail = tail
 		if resources is not None:
 			self._resources = resources
-		if word_title is not None:
-			self._word_title = word_title
+		if term_title is not None:
+			self._term_title = term_title
 		if file_size_approx is not None:
 			self._file_size_approx = file_size_approx
 
@@ -110,7 +110,7 @@ class TextGlossaryWriter:
 			self._glos.setInfo("file_count", "-1")
 		self._open(filename)
 		self._filename = filename
-		if not self._glos.getConfig("skip_resources", False):
+		if self._glos.getConfig("resources", True):
 			self._resDir = f"{filename}_res"
 
 	def _doWriteInfo(self, file: io.TextIOBase) -> None:
@@ -167,9 +167,7 @@ class TextGlossaryWriter:
 		term = entry.s_term
 		defi = entry.defi
 
-		# if self._glos.alts:  # FIXME
-
-		if self._word_title:
+		if self._term_title:
 			defi = self._glos.wordTitleStr(entry.l_term[0]) + defi
 
 		if self._termListEncodeFunc is not None:
@@ -239,7 +237,7 @@ def writeTxt(  # noqa: PLR0913
 	encoding: str = "utf-8",
 	newline: str = "\n",
 	resources: bool = True,
-	word_title: bool = False,
+	term_title: bool = False,
 ) -> Generator[None, EntryType, None]:
 	writer = TextGlossaryWriter(
 		glos,
@@ -256,7 +254,7 @@ def writeTxt(  # noqa: PLR0913
 		head=head,
 		tail=tail,
 		resources=resources,
-		word_title=word_title,
+		term_title=term_title,
 	)
 	writer.open(filename)
 	yield from writer.write()

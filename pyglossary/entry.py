@@ -13,7 +13,6 @@ import logging
 import os
 import re
 import shutil
-import warnings
 from os.path import dirname, getsize
 from typing import TYPE_CHECKING
 
@@ -242,7 +241,6 @@ class Entry(BaseEntry):  # noqa: PLR0904
 		defi: str = "",
 		defiFormat: str = "m",
 		byteProgress: tuple[int, int] | None = None,
-		word: MultiStr | None = None,
 	) -> None:
 		"""
 		Create a new Entry.
@@ -254,16 +252,6 @@ class Entry(BaseEntry):  # noqa: PLR0904
 			"h": html
 			"x": xdxf.
 		"""
-		if word is not None:
-			if term is not None:
-				raise ValueError("both term and word arguments passed")
-			warnings.warn(
-				"word argument is deprecated, use term argument",
-				category=DeprecationWarning,
-				stacklevel=3,
-			)
-			term = word
-
 		# memory optimization:
 		if isinstance(term, list | tuple):
 			if len(term) == 1:

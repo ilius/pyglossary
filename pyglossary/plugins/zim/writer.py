@@ -111,7 +111,7 @@ class Writer:
 	_compress: bool = True
 	_indexing: bool = True
 	_language: str = ""
-	_word_title: bool = False
+	_term_title: bool = False
 	_front_article: bool = True
 	_verbose: bool = False
 
@@ -205,7 +205,7 @@ class Writer:
 			return f"{quoteChar}{path}{quoteChar}"
 
 		return re.sub(
-			r"(?P<quote>[\"'])bword://(?P<target>[^\"']*)(?P=quote)",
+			r"(?P<quote>[\"'])entry://(?P<target>[^\"']*)(?P=quote)",
 			repl,
 			text,
 		)
@@ -222,7 +222,7 @@ class Writer:
 
 		defi = self._replaceBwordLinks(defi)
 
-		if self._word_title:
+		if self._term_title:
 			title = escape(entry.l_term[0])
 			defi = f"<b>{title}</b><br>\n{defi}"
 

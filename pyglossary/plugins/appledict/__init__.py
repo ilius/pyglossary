@@ -72,13 +72,12 @@ website = (
 	"Dictionary User Guide for Mac",
 )
 relatedFormats: list[str] = ["AppleDictBin"]
-# FIXME: rename indexes arg/option to indexes_lang?
 optionsProp: dict[str, Option] = {
 	"clean_html": BoolOption(comment="use BeautifulSoup parser"),
 	"css": StrOption(
 		comment="custom .css file path",
 	),
-	"xsl": StrOption(
+	"xsl_path": StrOption(
 		comment="custom XSL transformations file path",
 	),
 	# default_prefs: Default prefs in python dictionary literal format,
@@ -103,11 +102,10 @@ optionsProp: dict[str, Option] = {
 		comment="XML file path with top-level tag",
 	),
 	"jing": BoolOption(comment="run Jing check on generated XML"),
-	# indexes: rename to indexes_lang? TODO
 	# Dictionary.app is dummy and by default it don't know
 	# how to perform flexible search.  we can help it by manually providing
 	# additional indexes to dictionary entries.
-	"indexes": StrOption(
+	"index_lang": StrOption(
 		customValue=False,
 		values=["", "ru", "zh"],
 		comment="Additional indexes to dictionary entries",

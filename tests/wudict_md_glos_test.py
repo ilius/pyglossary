@@ -74,14 +74,14 @@ class TestGlossaryWudictMd(TestGlossaryBase):
 
 	def test_convert_txt_wudict_clean(self):
 		self.convert_txt_wudict(
-			"004-bar",
+			"4-bar",
 			"4-bar-clean",
 			writeOptions={"mode": "clean"},
 		)
 
 	def test_convert_txt_wudict_html(self):
 		self.convert_txt_wudict(
-			"004-bar",
+			"4-bar",
 			"4-bar",
 		)
 
