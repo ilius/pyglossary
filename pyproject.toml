@@ -194,7 +194,7 @@ ignore = [
 	"TRY400",  # Use `logging.exception` instead of `logging.error`
 	"TRY003",  # Avoid specifying long messages outside the exception class, ???
 	"RUF100",  # Unused `noqa` directive (non-enabled: ...)
-	"FURB101", # `open` and `read` should be replaced by `Path(rootConfJsonFile).read_text()`
+	"FURB101", # `open` and `read` should be replaced by `Path(rootConfFile).read_text()`
 	"B019",    # Use of `functools.lru_cache` or `functools.cache` on methods can lead to memory leaks
 	"D100",    # Missing docstring in public module
 	"D101",    # Missing docstring in public class
@@ -288,7 +288,6 @@ mccabe.max-complexity = 13
 	"A005", # Module `random` shadows a Python standard-library module
 ]
 
-"pyglossary/glossary_v1.py" = ["ANN"]
 
 "*_types.py" = [
 	"TC003", # Move standard library import `...` into a type-checking block
@@ -462,7 +461,6 @@ extension-pkg-allow-list = [
 ]
 ignore-paths = [
 	"^pyglossary/ui/ui_gtk4/ui.py$",
-	"^pyglossary/glossary_v1.py$",
 	"^tests/unused_test.py$",
 	"^pyglossary/ui/progressbar/.*",
 	"^pyglossary/ui/ui_gtk3.py$",

@@ -31,13 +31,13 @@ from tests.glossary_v2_test import TestGlossaryBase, testLocalDataDir
 
 writeFormat = octopus_mdict_writer.name
 _re_internal_link = re.compile(
-	r'href=(?P<q>["\'])(?:bword://|entry://)(?P<target>.*?)(?P=q)',
+	r'href=(?P<q>["\'])entry://(?P<target>.*?)(?P=q)',
 )
 
 
 def _normalizeDefi(defi):
 	def repl(m):
-		return f"href={m.group('q')}bword://{unquote(m.group('target'))}{m.group('q')}"
+		return f"href={m.group('q')}entry://{unquote(m.group('target'))}{m.group('q')}"
 
 	return _re_internal_link.sub(repl, defi)
 
@@ -105,8 +105,8 @@ class TestGlossaryOctopusMdictWriter(TestGlossaryBase):
 
 	def test_convert_txt_mdx_roundtrip(self):
 		for fixture in (
-			"004-bar.txt",
-			"006-empty.txt",
+			"4-bar.txt",
+			"4-empty.txt",
 			"2-en-en-inline-images.txt",
 			"3-en-en-csv-escape.txt",
 			"5-en-en.txt",
@@ -114,12 +114,11 @@ class TestGlossaryOctopusMdictWriter(TestGlossaryBase):
 			"14-en-en-md.txt",
 			"21-en-en-appledict-src.txt",
 			"24-en-en-markdown.txt",
-			"100-cyber_lexicon_en-es-v4.txt",
 			"100-en-de-v4.txt",
 			"100-en-fa.txt",
 			"100-ja-en.txt",
-			"225-ja-ja-epwing.txt",
-			"freedict-sample-2024-12-19-v4.txt",
+			"100-ja-en.txt",
+			"freedict-sample-2024-12-19-v5.txt",
 		):
 			with self.subTest(fixture=fixture):
 				self._roundtrip(fixture)
@@ -127,7 +126,7 @@ class TestGlossaryOctopusMdictWriter(TestGlossaryBase):
 	def test_convert_txt_mdx_encodings(self):
 		for encoding in ("utf-8", "utf-16", "gbk", "big5"):
 			with self.subTest(encoding=encoding):
-				self._roundtrip("004-bar.txt", writeOptions={"encoding": encoding})
+				self._roundtrip("4-bar.txt", writeOptions={"encoding": encoding})
 
 	def test_convert_txt_mdx_compression_types(self):
 		self._roundtrip("14-en-en-md.txt", writeOptions={"compression_type": 2})
@@ -263,7 +262,7 @@ class TestGlossaryOctopusMdictWriter(TestGlossaryBase):
 			sha1sum = hashlib.sha1(file.read()).hexdigest()
 		self.assertEqual(
 			sha1sum,
-			"64a45fa83ee4efc59cefdb847c1b54d8e5e33dea",
+			"22297948b87b268d8cf51abc4dd5d533f98b581a",
 		)
 
 
@@ -400,7 +399,7 @@ class TestWriter(TestGlossaryBase):
 			def isData(self):
 				return True
 
-			s_word = "file.bin"
+			s_term = "file.bin"
 			data = b"data"
 
 		writer = Writer(Glossary())

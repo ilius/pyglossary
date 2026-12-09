@@ -123,7 +123,7 @@ class TestGlossaryZimWrite(TestGlossaryBase):
 		self.assertIn('href="A/ABO%20system"', content)
 
 	@unittest.skipUnless(Archive, "libzim is not installed")
-	def test_convert_txt_zim_2_word_title(self):
+	def test_convert_txt_zim_2_term_title(self):
 		fname = "100-en-fa"
 		outputFilename = self.newTempFilePath(f"{fname}.zim")
 		self.convert(
@@ -132,7 +132,7 @@ class TestGlossaryZimWrite(TestGlossaryBase):
 			writeOptions={
 				"compress": False,
 				"indexing": False,
-				"word_title": True,
+				"term_title": True,
 			},
 		)
 		archive = Archive(outputFilename)
@@ -164,7 +164,7 @@ class TestGlossaryZimWrite(TestGlossaryBase):
 	def test_convert_bword_links_percent_encoded_and_fragment(self):
 		inputFilename = self.newTempFilePath("zim-bword-links.txt")
 		with open(inputFilename, mode="w", encoding="utf-8") as file:
-			file.write('a\t<a href="bword://ABO%20system#sec-1">x</a>\n')
+			file.write('a\t<a href="entry://ABO%20system#sec-1">x</a>\n')
 			file.write("ABO system\tdefinition\n")
 		outputFilename = self.newTempFilePath("zim-bword-links.zim")
 		glos = self.glos = Glossary()

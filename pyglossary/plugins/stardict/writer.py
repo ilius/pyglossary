@@ -234,6 +234,9 @@ class Writer:
 			pass  # "Directory not empty" or "Permission denied"
 
 	def fixDefi(self, defi: str, defiFormat: str) -> bytes:
+		from pyglossary.utils.link_utils import to_legacy_links
+
+		defi = to_legacy_links(defi)
 		# for StarDict 3.0:
 		if self._stardict_client and defiFormat == "h":
 			defi = self._p_pattern.sub("\\2<br>", defi)

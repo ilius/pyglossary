@@ -88,10 +88,10 @@ class Reader:
 		# First, we remove any \n in {} pairs
 		defi = self._re_newline_in_braces.sub(r"{\g<left>\g<right>}", defi)
 
-		# Then, replace any {words} into <a href="bword://words">words</a>,
+		# Then, replace any {words} into <a href="entry://words">words</a>,
 		# so it can be rendered as link correctly
 		defi = self._re_words_in_braces.sub(
-			r'<a href="bword://\g<word>">\g<word></a>',
+			r'<a href="entry://\g<word>">\g<word></a>',
 			defi,
 		)
 

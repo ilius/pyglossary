@@ -19,7 +19,7 @@ class TestGlossaryKobo(TestGlossaryBase):
 		# self.dataFileCRC32 |= {{})
 
 	def convert_txt_kobo(self, fname, sha1sumDict, **convertArgs):
-		outputFname = f"{fname}-2.kobo.zip"
+		outputFname = f"{fname}-2.kobo"
 		outputFpath = self.newTempFilePath(outputFname)
 		# expectedFpath = self.downloadFile(f"{fname}.kobo.zip")
 		self.convert(
@@ -38,8 +38,8 @@ class TestGlossaryKobo(TestGlossaryBase):
 
 	def test_convert_txt_kobo_1(self):
 		sha1sumDict = {
-			"11.html": "39f0f46560da7398ab0d3b19cc1c2387ecd201dd",
-			"aa.html": "df9460450e8b46e913c57bf39dcc799ffdc2fb33",
+			"11.html": "1efd4b3048fc64680ea0fdb553b5835c4492ec35",
+			"aa.html": "e1471f8e43ec44ea9db1bdfff6a605a3b23fc2e3",
 			"ab.html": "be4271a8508dbb499bafd439810af621a7b3474f",
 			"words": "d0f74e854f090fbaa8211bcfd162ad99ec4da0a3",
 		}
@@ -53,11 +53,11 @@ class TestGlossaryKobo(TestGlossaryBase):
 			"アサ.html": "abeff96987c8844db68e55241f8fbb8fcc6d96b3",
 			"アホ.html": "c38f00fdabbf8de4b8bb442caf6649f0a734b352",
 			"イケ.html": "448c771a3b4834c9aac449f7985324751a3b7743",
-			"ウソ.html": "58eda550c5a2c3c8ca7d8ff1a766c33888cccf3e",
+			"ウソ.html": "e578467bfff0fcb0c3d605e4426b36855fe59efc",
 			"ウネ.html": "56a56ab66d6a9a70dfbb964f4c5a6d300ae29048",
 			"オー.html": "d6099a83b970dfb9bc6b6aae76ffcf91cc559dec",
 			"シー.html": "3c2a244a3e7641d812ea7cc7bf0c825147ea0583",
-			"否.html": "be52862d983588fa5ca9ee5fdf8aff822e7c404c",
+			"否.html": "c4d75aa87fa539a5a2641b7198d24344ef98ddbe",
 			"斉.html": "cfeb02bfa36726cb952eabca695288d2926a1f7e",
 			"論.html": "79f5ab44f6e4e0918526cb6613bdbb456a522689",
 			"鱝.html": "538c73d1e664988af8a70175c3159ea53328dd77",

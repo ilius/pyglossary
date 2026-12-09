@@ -20,23 +20,26 @@
 """
 Base class and shared resources for PyGlossary UI backends.
 
-``UIBase`` loads user configuration from JSON, exposes about/license text
+``UIBase`` loads user configuration from TOML, exposes about/license text
 helpers, and defines common hooks used by GTK, Qt, Tk, wx, Slint, web, and
 command-line interfaces.
 """
 
 from __future__ import annotations
 
+import json
 import logging
 import os
+import pathlib
+import re
 from os.path import exists, isfile, join
 from typing import Any
 
 from pyglossary.core import (
 	appResDir,
-	confJsonFile,
+	confFile,
 	dataDir,
-	rootConfJsonFile,
+	rootConfFile,
 )
 
 from .config import configDefDict
@@ -72,6 +75,58 @@ summary = (
 	" various formats for different dictionary applications"
 )
 
+_bareKeyRe = re.compile(r"^[A-Za-z0-9_-]+$")
+
+
+def _flattenConfig(
+	data: dict[str, Any],
+	prefix: str = "",
+) -> dict[str, Any]:
+	flat: dict[str, Any] = {}
+	for key, value in data.items():
+		fullKey = f"{prefix}.{key}" if prefix else key
+		if isinstance(value, dict):
+			flat.update(_flattenConfig(value, fullKey))
+		else:
+			flat[fullKey] = value
+	return flat
+
+
+def _tomlKey(key: str) -> str:
+	if _bareKeyRe.match(key):
+		return key
+	return json.dumps(key)
+
+
+def _tomlValue(value: Any) -> str:
+	if isinstance(value, bool):
+		return "true" if value else "false"
+	if isinstance(value, int):
+		return str(value)
+	if isinstance(value, str):
+		return json.dumps(value, ensure_ascii=False)
+	raise TypeError(f"invalid config value type: {value!r}")
+
+
+def _configTomlLines(config: dict[str, Any]) -> list[str]:
+	rootLines: list[str] = []
+	tables: dict[tuple[str, ...], list[str]] = {}
+	for key, value in config.items():
+		parts = key.split(".")
+		line = f"{_tomlKey(parts[-1])} = {_tomlValue(value)}"
+		if len(parts) == 1:
+			rootLines.append(line)
+		else:
+			tables.setdefault(tuple(parts[:-1]), []).append(line)
+
+	lines = list(rootLines)
+	for table in sorted(tables):
+		if lines:
+			lines.append("")
+		lines.append("[" + ".".join(map(_tomlKey, table)) + "]")
+		lines.extend(tables[table])
+	return lines
+
 
 class UIBase:
 	"""UI Base."""
@@ -98,16 +153,17 @@ class UIBase:
 		user: bool = True,
 		**options: Any,
 	) -> None:
-		from pyglossary.utils.json_utils import jsonToData
+		import tomllib
 
-		data = jsonToData(fread(rootConfJsonFile))
-		assert isinstance(data, dict), f"{data=}"
-		if user and isfile(confJsonFile):
+		with open(rootConfFile, mode="rb") as file:
+			data = _flattenConfig(tomllib.load(file))
+		if user and isfile(confFile):
 			try:
-				userData = jsonToData(fread(confJsonFile))
+				with open(confFile, mode="rb") as file_:
+					userData = _flattenConfig(tomllib.load(file_))
 			except Exception:
 				log.exception(
-					f"error while loading user config file {confJsonFile!r}",
+					f"error while loading user config file {confFile!r}",
 				)
 			else:
 				data.update(userData)
@@ -119,7 +175,7 @@ class UIBase:
 				pass
 		for key in data:
 			log.warning(
-				f"unknown config key {key!r}, you may edit {confJsonFile}"
+				f"unknown config key {key!r}, you may edit {confFile}"
 				" file and remove this key",
 			)
 
@@ -132,8 +188,6 @@ class UIBase:
 		log.debug(f"loaded config: {self.config}")
 
 	def saveConfig(self) -> None:
-		from pyglossary.utils.json_utils import dataToPrettyJson
-
 		config = {}
 		for key, option in configDefDict.items():
 			if key not in self.config:
@@ -144,7 +198,6 @@ class UIBase:
 				log.error(f"saveConfig: invalid {key}={value!r}")
 				continue
 			config[key] = value
-		jsonStr = dataToPrettyJson(config)
-		with open(confJsonFile, mode="w", encoding="utf-8") as file:
-			file.write(jsonStr)
-		log.info(f"saved {confJsonFile!r}")
+		lines = _configTomlLines(config)
+		pathlib.Path(confFile).write_text("\n".join(lines) + "\n", encoding="utf-8")
+		log.info(f"saved {confFile!r}")

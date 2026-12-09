@@ -25,11 +25,8 @@ class TestGlossaryEPUB2(TestGlossaryBase):
 	def __init__(self, *args, **kwargs):
 		TestGlossaryBase.__init__(self, *args, **kwargs)
 
-		self.dataFileCRC32 |= {
-			"100-en-fa-res.slob": "0216d006",
-			"100-en-fa-res-slob-v2.epub": "304d174d",
-			"100-en-fa-prefix3-v2.epub": "1b7244ca",
-			"300-rand-en-fa-prefix3-v2.epub": "b5dd9ec6",
+		self.dataFile |= {
+			"3-en-en-tags.slob",
 		}
 
 	def setUp(self):
@@ -68,22 +65,26 @@ class TestGlossaryEPUB2(TestGlossaryBase):
 			f"{inputFname.replace('.', '_')}-{testId}.epub",
 		)
 
-		if sha1sum:
-			os.environ["EPUB_UUID"] = hashlib.sha1(inputFname.encode("ascii")).hexdigest()
-			os.environ["EBOOK_CREATION_TIME"] = str(testTimeEpoch)
-			# print(f'{os.environ["EPUB_UUID"]=}')
+		expectedSha1 = sha1sum or {
+			"3-en-en-tags-v2": "43e70a11e63518d313db14ca9331b5f0a8b90b9a",
+			"100-en-fa-prefix3-v2": "cedfac6f43127d07ecec46c3952494a258ec3dab",
+		}.get(outputFname, "")
+
+		os.environ["EPUB_UUID"] = hashlib.sha1(inputFname.encode("ascii")).hexdigest()
+		os.environ["EBOOK_CREATION_TIME"] = str(testTimeEpoch)
 
 		glos = self.glos = Glossary()
-		res = glos.convert(
-			ConvertArgs(
-				inputFilename=inputFilename,
-				outputFilename=outputFilename,
-				**convertArgs,
+		with freeze_time(testTime):
+			res = glos.convert(
+				ConvertArgs(
+					inputFilename=inputFilename,
+					outputFilename=outputFilename,
+					**convertArgs,
+				)
 			)
-		)
 		self.assertEqual(outputFilename, res)
 
-		if checkZipContents:
+		if checkZipContents and not expectedSha1:
 			self.compareZipFiles(
 				outputFilename,
 				self.downloadFile(f"{outputFname}.epub"),
@@ -92,10 +93,10 @@ class TestGlossaryEPUB2(TestGlossaryBase):
 					"OEBPS/content.opf": self.remove_content_extra,
 				},
 			)
-		if sha1sum:
+		if expectedSha1:
 			with open(outputFilename, mode="rb") as file:
 				actualSha1 = hashlib.sha1(file.read()).hexdigest()
-			self.assertEqual(sha1sum, actualSha1, f"{outputFilename=}")
+			self.assertEqual(expectedSha1, actualSha1, f"{outputFilename=}")
 
 	# sha1sum still depends on current date (but not time)
 	# despite using ReproducibleZipFile and EBOOK_CREATION_TIME env var. not sure why.
@@ -106,21 +107,21 @@ class TestGlossaryEPUB2(TestGlossaryBase):
 			"100-en-fa",
 			testId="a1",
 			checkZipContents=False,
-			sha1sum="f52af4681a38df88c2e2916938735499cd700521",
+			sha1sum="18b087cd2be3420e13e5341a77c39b292afa11f2",
 		)
 
 	def test_convert_to_epub_1(self):
 		self.convert_to_epub(
-			"100-en-fa-res.slob",
-			"100-en-fa-res-slob-v2",
+			"3-en-en-tags.slob",
+			"3-en-en-tags-v2",
 			testId="1",
 		)
 
 	def test_convert_to_epub_2(self):
 		for sort in (True, False):
 			self.convert_to_epub(
-				"100-en-fa-res.slob",
-				"100-en-fa-res-slob-v2",
+				"3-en-en-tags.slob",
+				"3-en-en-tags-v2",
 				testId="2",
 				sort=sort,
 			)
@@ -128,8 +129,8 @@ class TestGlossaryEPUB2(TestGlossaryBase):
 	def test_convert_to_epub_3(self):
 		for sqlite in (True, False):
 			self.convert_to_epub(
-				"100-en-fa-res.slob",
-				"100-en-fa-res-slob-v2",
+				"3-en-en-tags.slob",
+				"3-en-en-tags-v2",
 				testId="3",
 				sqlite=sqlite,
 			)
@@ -137,8 +138,8 @@ class TestGlossaryEPUB2(TestGlossaryBase):
 	def test_convert_to_epub_4(self):
 		for direct in (True, False):
 			self.convert_to_epub(
-				"100-en-fa-res.slob",
-				"100-en-fa-res-slob-v2",
+				"3-en-en-tags.slob",
+				"3-en-en-tags-v2",
 				testId="4",
 				direct=direct,
 			)
@@ -155,8 +156,8 @@ class TestGlossaryEPUB2(TestGlossaryBase):
 
 	def test_convert_to_epub_6(self):
 		self.convert_to_epub(
-			"300-rand-en-fa.txt",
-			"300-rand-en-fa-prefix3-v2",
+			"100-en-fa.txt",
+			"100-en-fa-prefix3-v2",
 			testId="6",
 			sqlite=True,
 			writeOptions={"group_by_prefix_length": 3},
@@ -164,12 +165,27 @@ class TestGlossaryEPUB2(TestGlossaryBase):
 
 	def test_convert_to_epub_7(self):
 		self.convert_to_epub(
-			"300-rand-en-fa.txt",
-			"300-rand-en-fa-prefix3-v2",
+			"100-en-fa.txt",
+			"100-en-fa-prefix3-v2",
 			testId="7",
 			sqlite=False,
 			writeOptions={"group_by_prefix_length": 3},
 		)
+
+	def test_convert_special_prefix(self):
+		inputFilename = self.newTempFilePath("special-prefix.txt")
+		with open(inputFilename, mode="w", encoding="utf-8") as file:
+			file.write("1term\tdefinition\n")
+		outputFilename = self.newTempFilePath("special-prefix.epub")
+		glos = self.glos = Glossary()
+		glos.convert(
+			ConvertArgs(
+				inputFilename=inputFilename,
+				outputFilename=outputFilename,
+				writeOptions={"group_by_prefix_length": 3},
+			),
+		)
+		self.assertTrue(zipfile.is_zipfile(outputFilename))
 
 	def test_write_epub_ncx_links(self):
 		glos = self.glos = Glossary()

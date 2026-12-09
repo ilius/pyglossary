@@ -18,17 +18,17 @@ class TestGlossaryDSL(TestGlossaryBase):
 		TestGlossaryBase.__init__(self, *args, **kwargs)
 
 		self.dataFileCRC32 |= {
-			"dsl/100-RussianAmericanEnglish-ru-en.dsl": "c24491e0",
-			"dsl/100-RussianAmericanEnglish-ru-en-v3.txt": "43b6d58e",
-			"dsl/001-empty-lines-br.dsl": "6f2fca1a",
-			"dsl/001-empty-lines-br.txt": "74e578ff",
-			"dsl/002-m-tag_multiline-paragraph.dsl": "334079e3",
-			"dsl/002-m-tag_multiline-paragraph-v2.txt": "d5001afd",
-			"dsl/003-ref-target-c.dsl": "9c1396c4",
-			"dsl/003-ref-target-c.txt": "ab41cedf",
-			"dsl/006-include/included.dsl": "10ef1018",
-			"dsl/006-include/main.dsl": "8325d538",
-			"dsl/006-include/main.txt": "d7ed9f2b",
+			"1-RussianAmericanEnglish-ru-en.dsl": "c24491e0",
+			"1-RussianAmericanEnglish-ru-en-v3.txt": "c62db671",
+			"1-empty-lines-br.dsl": "6f2fca1a",
+			"1-empty-lines-br.txt": "74e578ff",
+			"2-m-tag_multiline-paragraph.dsl": "334079e3",
+			"2-m-tag_multiline-paragraph-v2.txt": "d5001afd",
+			"3-ref-target-c.dsl": "9c1396c4",
+			"3-ref-target-c.txt": "b7aed190",
+			"6-dsl-include/included.dsl": "10ef1018",
+			"6-dsl-include/main.dsl": "8325d538",
+			"6-dsl-include/main.txt": "d7ed9f2b",
 		}
 
 	def convert_string_dsl_txt(
@@ -68,23 +68,23 @@ class TestGlossaryDSL(TestGlossaryBase):
 
 		self.assertEqual(txtExpected, txtActual)
 
-	def convert_dsl_txt(self, fname, fname2, **convertArgs):
+	def convert_dsl_txt(self, fname, fname2, sha1sum=None, **convertArgs):
 		self.convert(
-			f"dsl/{fname}.dsl",
+			f"{fname}.dsl",
 			f"{fname}-2.txt",
-			compareText=f"dsl/{fname2}.txt",
+			compareText="" if sha1sum else f"{fname2}.txt",
+			sha1sum=sha1sum,
 			**convertArgs,
 		)
 
 	def test_include(self):
-		dirName = "dsl/006-include"
+		dirName = "6-dsl-include"
 		fname = "main"
 		files = ["included.dsl", "main.dsl"]
 
 		inputDirPath = self.downloadDir(dirName, files)
 		inputFilePath = join(inputDirPath, f"{fname}.dsl")
 		outputFilePath = self.newTempFilePath(f"{fname}-2.txt")
-		expectedOutputFilePath = self.downloadFile(join(dirName, f"{fname}.txt"))
 		self.glos = Glossary()
 		result = self.glos.convert(
 			ConvertArgs(
@@ -95,9 +95,9 @@ class TestGlossaryDSL(TestGlossaryBase):
 		self.assertIsNotNone(result)
 		self.assertEqual(result, outputFilePath)
 
-		self.compareTextFiles(
+		self.compareFileSha1(
 			outputFilePath,
-			expectedOutputFilePath,
+			"d4f33ced87db6290a540e74f68425605ac6eb1ed",
 		)
 
 	def test_companion_file_headers_do_not_overwrite_main_info(self):
@@ -241,30 +241,34 @@ class TestGlossaryDSL(TestGlossaryBase):
 
 	def test_russianAmericanEnglish(self):
 		self.convert_dsl_txt(
-			"100-RussianAmericanEnglish-ru-en",
-			"100-RussianAmericanEnglish-ru-en-v3",
+			"1-RussianAmericanEnglish-ru-en",
+			"1-RussianAmericanEnglish-ru-en-v3",
+			sha1sum="e8bf07de8c1363baa339c1a8c2ddfd48c5638f31",
 		)
 
 	def test_empty_lines_br(self):
 		self.convert_dsl_txt(
-			"001-empty-lines-br",
-			"001-empty-lines-br",
+			"1-empty-lines-br",
+			"1-empty-lines-br",
+			sha1sum="b3b36142f536e577feb92d33348e35278c5d880d",
 		)
 
 	def test_m_tag_multiline_paragraph(self):
 		self.convert_dsl_txt(
-			"002-m-tag_multiline-paragraph",
-			"002-m-tag_multiline-paragraph-v2",
+			"2-m-tag_multiline-paragraph",
+			"2-m-tag_multiline-paragraph-v2",
+			sha1sum="53b0a747aade7523142197f1d2ba8e4474a75992",
 		)
 
 	def test_ref_target_c(self):
 		self.convert_dsl_txt(
-			"003-ref-target-c",
-			"003-ref-target-c",
+			"3-ref-target-c",
+			"3-ref-target-c",
+			sha1sum="8884c7877c0a68906d3321848bcf6df85974b88e",
 		)
 
 	def test_headword_formatting_bashkir_basque(self):
-		# from Bashkir -> Basque dict (001-headword-with-formatting.dsl)
+		# from Bashkir -> Basque dict (1-headword-with-formatting.dsl)
 		dsl = (
 			"{[c slategray]}{to }{[/c]}tell "
 			"{[c slategray]}smb{[/c]} how to do "
@@ -340,7 +344,7 @@ class TestGlossaryDSL(TestGlossaryBase):
 			'<u class="accent">accent</u><br/><sup>sup</sup><br/><sub>sub</sub><br/>'
 			"translationnot trntransnot trs<br/>"
 			"langcomment<br/>"
-			'<a href="bword://ref target">ref target</a>'
+			'<a href="entry://ref target">ref target</a>'
 			'<a href="http://example.com">example.com</a><br/>'
 			'<font color="green">green</font><font color="red">red text</font>'
 			'<p style="padding-left:0.3em;margin:0">default</p>'
@@ -373,12 +377,12 @@ class TestGlossaryDSL(TestGlossaryBase):
 		txt = (
 			"headword\tmain def"
 			'<p style="padding-left:2em;margin:0">'
-			'<a href="bword://first">first</a>'
+			'<a href="entry://first">first</a>'
 			'<p style="padding-left:2em;margin:0">'
-			'<a href="bword://second">second</a>'
+			'<a href="entry://second">second</a>'
 			"<br/>main after"
 			'<p style="padding-left:2em;margin:0">'
-			'<a href="bword://final">final</a>\n'
+			'<a href="entry://final">final</a>\n'
 			"first\ttext one\n"
 			"second\ttext two\n"
 			"final\tfinal text\n"
@@ -447,7 +451,7 @@ class TestGlossaryDSL(TestGlossaryBase):
 	def test_ref_double_ltgt(self):
 		self.convert_string_dsl_txt(
 			"test\n    hello <<world>>",
-			'test\thello <a href="bword://world">world</a>',
+			'test\thello <a href="entry://world">world</a>',
 		)
 
 	def test_ref_double_ltgt_escaped(self):
@@ -490,13 +494,13 @@ class TestGlossaryDSL(TestGlossaryBase):
 	def test_ref_escaped_gt(self):
 		self.convert_string_dsl_txt(
 			"headword\n hello <<a\\>b>>",
-			'headword\thello <a href="bword://a&gt;b">a&gt;b</a>',
+			'headword\thello <a href="entry://a&gt;b">a&gt;b</a>',
 		)
 
 	def test_ref_trailing_backslash(self):
 		self.convert_string_dsl_txt(
 			"headword\n hello <<a\\",
-			'headword\thello <a href="bword://a">a</a>',
+			'headword\thello <a href="entry://a">a</a>',
 		)
 
 	def test_url_unclosed(self):

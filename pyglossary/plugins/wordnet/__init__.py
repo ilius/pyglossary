@@ -47,7 +47,7 @@ website = (
 
 # key is option/argument name, value is instance of Option
 optionsProp: dict[str, Option] = {
-	"word_title": BoolOption(
+	"term_title": BoolOption(
 		comment="Add headwords title to beginning of definition",
 	),
 	"gram_color": StrOption(
