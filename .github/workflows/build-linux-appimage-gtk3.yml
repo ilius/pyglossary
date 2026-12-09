@@ -277,8 +277,12 @@ jobs:
           APPIMAGE_NAME="${APPNAME}-${VERSION}-Linux-${ARCH}.AppImage"
           APPIMAGETOOL="$RUNNER_TEMP/appimagetool-${ARCH}.AppImage"
 
+          # Use the maintained appimagetool release. The AppImageKit one is
+          # marked obsolete and does not recognize ARCH=aarch64, so it falls
+          # back to scanning the AppDir and fails with "More than one
+          # architectures were found" on arm.
           curl --fail --location --silent --show-error \
-            "https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-${ARCH}.AppImage" \
+            "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-${ARCH}.AppImage" \
             --output "$APPIMAGETOOL"
           chmod +x "$APPIMAGETOOL"
 
