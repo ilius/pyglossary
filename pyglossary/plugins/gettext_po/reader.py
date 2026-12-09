@@ -44,7 +44,6 @@ class Reader:
 	def __init__(self, glos: ReaderGlossaryType) -> None:
 		"""Initialize the reader for the given glossary."""
 		self._glos = glos
-		self._alts = glos.alts
 		self.clear()
 
 	def clear(self) -> None:
@@ -100,16 +99,12 @@ class Reader:
 	) -> EntryType:
 		"""Create a glossary entry from a parsed PO message."""
 		defi = "\n".join(filter(None, defis))
-		if self._alts:
-			terms = splitByBar(word)
-			if context:
-				terms = [f"{term} ({context})" for term in terms]
-			if plural:
-				terms += splitByBar(plural)
-			return self._glos.newEntry(terms, defi)
+		terms = splitByBar(word)
 		if context:
-			word = f"{word} ({context})"
-		return self._glos.newEntry(word, defi)
+			terms = [f"{term} ({context})" for term in terms]
+		if plural:
+			terms += splitByBar(plural)
+		return self._glos.newEntry(terms, defi)
 
 	@staticmethod
 	def _unquote(value: str) -> str:

@@ -9,7 +9,7 @@ StarDict writer plugin—suited to programmatic dictionary generation.
 from __future__ import annotations
 
 from os.path import splitext
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from pyglossary.entry import DataEntry, Entry
 from pyglossary.glossary_v2 import Glossary
@@ -37,7 +37,10 @@ class StarDictCreator:
 		self._filename = filename
 		self._defiFormat = defiFormat
 		self._defiFormatB = defiFormat.encode("ascii")
-		glos = self._glos = Glossary(info=info)
+		glos = self._glos = Glossary()
+		if info:
+			for key, value in info.items():
+				glos.setInfo(key, value)
 		w = self._writer = Writer(glos)
 
 		# w._sametypesequence = "h" # generally not needed
@@ -48,22 +51,24 @@ class StarDictCreator:
 		next(gen)
 
 		entryList = self._entryList = SqEntryList(
-			entryToRaw=self.entryToRaw,
-			entryFromRaw=self.entryFromRaw,
+			encodeEntry=self.encodeEntry,
+			decodeEntry=self.decodeEntry,
 			database=tmpDbFile,
 			create=True,
 		)
+		namedSortKey = lookupSortKey("stardict")
+		assert namedSortKey is not None
 		entryList.setSortKey(
-			namedSortKey=lookupSortKey("stardict"),
+			namedSortKey=namedSortKey,
 			sortEncoding="utf-8",
 			writeOptions={},
 		)
 		entryList.sort()
 
-	def entryToRaw(self, entry: EntryType) -> RawEntryType:
+	def encodeEntry(self, entry: EntryType) -> RawEntryType:
 		return [self._defiFormatB, entry.b_defi] + entry.lb_term
 
-	def entryFromRaw(self, rawEntry: RawEntryType) -> EntryType:
+	def decodeEntry(self, rawEntry: RawEntryType) -> EntryType:
 		defiFormat = rawEntry[0].decode("ascii") or self._defiFormat
 		defi = rawEntry[1].decode("utf-8")
 
@@ -90,7 +95,7 @@ class StarDictCreator:
 			self._gen.send(entry)
 
 		try:
-			self._gen.send(None)
+			self._gen.send(cast("EntryType", None))
 		except StopIteration:
 			pass
 

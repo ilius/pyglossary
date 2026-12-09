@@ -8,6 +8,8 @@ from mako.template import Template
 rootDir = dirname(dirname(dirname(abspath(__file__))))
 sys.path.insert(0, rootDir)
 
+import pathlib
+
 from pyglossary.entry_filters import entryFiltersRules
 from pyglossary.ui.base import UIBase
 from pyglossary.ui.config import configDefDict
@@ -65,25 +67,25 @@ def getCommandFlagsMD(name):
 	return f"`--{flag}`"
 
 
-for configParam, default, filterClass in entryFiltersRules:
-	if configParam is None:
+for rule in entryFiltersRules:
+	if rule.configParam is None:
 		continue
-	assert ui.config[configParam] == default
-	assert filterClass.name == configParam
+	assert ui.config[rule.configParam] == rule.default
+	assert rule.filterClass.name == rule.configParam
 
 
 filterRows = []
 seenNames = set()
-for configParam, default, filterClass in entryFiltersRules:
-	if filterClass.name in seenNames:
+for rule in entryFiltersRules:
+	if rule.filterClass.name in seenNames:
 		continue
-	seenNames.add(filterClass.name)
+	seenNames.add(rule.filterClass.name)
 	filterRows.append(
 		(
-			codeValue(filterClass.name),
-			yesNo(bool(default)),
-			getCommandFlagsMD(configParam),
-			filterClass.desc,
+			codeValue(rule.filterClass.name),
+			yesNo(bool(rule.default)),
+			getCommandFlagsMD(rule.configParam),
+			rule.filterClass.desc,
 		),
 	)
 
@@ -102,9 +104,4 @@ entryFiltersTable = "## Entry Filters\n\n" + renderTable(
 text = template.render(
 	entryFiltersTable=entryFiltersTable,
 )
-with open(
-	join(rootDir, "doc", "entry-filters.md"),
-	mode="w",
-	encoding="utf-8",
-) as _file:
-	_file.write(text)
+pathlib.Path(join(rootDir, "doc", "entry-filters.md")).write_text(text, encoding="utf-8")

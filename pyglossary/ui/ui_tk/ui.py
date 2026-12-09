@@ -1,4 +1,3 @@
-# mypy: ignore-errors
 #
 # Copyright © 2026 Saeed Rasooli <saeed.gnu@gmail.com> (ilius)
 #
@@ -26,6 +25,7 @@ from __future__ import annotations
 
 import logging
 import os
+import pathlib
 import tkinter as tk
 from os.path import isdir, isfile, join, splitext
 from tkinter import filedialog, ttk
@@ -593,7 +593,7 @@ class UI(tk.Frame, UIBase):
 			pathI = urlToPath(pathI)
 			self.entryInputConvert.delete(0, "end")
 			self.entryInputConvert.insert(0, pathI)
-		if self.config["ui_autoSetFormat"]:
+		if self.config["ui.auto_set_format"]:
 			formatDesc = self.formatButtonInputConvert.get()
 			if not formatDesc:
 				try:
@@ -616,7 +616,7 @@ class UI(tk.Frame, UIBase):
 			pathO = urlToPath(pathO)
 			self.entryOutputConvert.delete(0, "end")
 			self.entryOutputConvert.insert(0, pathO)
-		if self.config["ui_autoSetFormat"]:
+		if self.config["ui.auto_set_format"]:
 			formatDesc = self.formatButtonOutputConvert.get()
 			if not formatDesc:
 				try:
@@ -636,8 +636,7 @@ class UI(tk.Frame, UIBase):
 	def save_fcd_dir(self) -> None:
 		if not self.fcd_dir:
 			return
-		with open(self.fcd_dir_save_path, mode="w", encoding="utf-8") as fp:
-			fp.write(self.fcd_dir)
+		pathlib.Path(self.fcd_dir_save_path).write_text(self.fcd_dir, encoding="utf-8")
 
 	def _applyBrowsedInput(self, path: str) -> None:
 		if not path:
@@ -773,10 +772,10 @@ class UI(tk.Frame, UIBase):
 			width=700,
 			height=28,
 			appearance="sunken",
-			fillColor=config.get("tk.progressbar.color.fill", "blue"),
-			background=config.get("tk.progressbar.color.background", "gray"),
-			labelColor=config.get("tk.progressbar.color.text", "yellow"),
-			labelFont=config.get("tk.progressbar.font", "Sans"),
+			fillColor=config.get("ui.tk.progressbar.color.fill", "blue"),
+			background=config.get("ui.tk.progressbar.color.background", "gray"),
+			labelColor=config.get("ui.tk.progressbar.color.text", "yellow"),
+			labelFont=config.get("ui.tk.progressbar.font", "Sans"),
 		)
 		pbar.pack(side="left", fill="x", expand=True, padx=10)
 		self.pbar = pbar

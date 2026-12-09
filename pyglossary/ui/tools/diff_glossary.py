@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# mypy: ignore-errors
 """
 CLI tool to compare two glossary files entry by entry.
 

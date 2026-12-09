@@ -65,8 +65,8 @@ class _Builder:
 		return cast("str", self._owner._comma)
 
 	@property
-	def _word_title(self) -> bool:
-		return cast("bool", self._owner._word_title)
+	def _term_title(self) -> bool:
+		return cast("bool", self._owner._term_title)
 
 	def getCommaSep(self, sample: str) -> str:
 		if sample and self._auto_comma:
@@ -105,8 +105,7 @@ class _Builder:
 		result: list[Node] = []
 		for tag in tags:
 			kind = "label" if tag.kind == "lbl" else "usage"
-			result.append(Tag(kind, self._inline_nodes(tag.children)))
-			result.append(Text(" "))
+			result.extend((Tag(kind, self._inline_nodes(tag.children)), Text(" ")))
 		return result
 
 	def _note_nodes(self, note: list[P.Inline]) -> list[Node]:
@@ -356,7 +355,7 @@ class _Builder:
 
 	def build(self, entry: P.Entry) -> list[Node]:
 		result: list[Node] = []
-		if self._word_title:
+		if self._term_title:
 			result.extend(Title(keyword) for keyword in entry.keywords)
 		if entry.pronunciations:
 			separators = [self.getCommaSep(pron) for pron in entry.pronunciations[1:]]

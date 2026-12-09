@@ -10,6 +10,8 @@ from __future__ import annotations
 from io import BytesIO
 from typing import TYPE_CHECKING, cast
 
+from pyglossary.utils.link_utils import ENTRY_SCHEME
+
 from .formatter import Formatter, FormatterOwner, linkTarget
 
 if TYPE_CHECKING:
@@ -94,7 +96,7 @@ class HtmlFormatter(Formatter):
 	def _writeLink(self, link: Link) -> None:
 		target = linkTarget(link)
 		attrib: dict[str, str] = {}
-		if target.startswith("bword://"):
+		if target.startswith(ENTRY_SCHEME):
 			attrib["class"] = "kref"
 		elif "://" in target:
 			attrib["class"] = "external"
@@ -119,7 +121,7 @@ class HtmlFormatter(Formatter):
 		attrib = {"class": self.gramClass}
 		if self._gram_color:
 			attrib["color"] = self._gram_color
-		with self._hf.element("font", attrib=attrib):
+		with self._hf.element("span", attrib=attrib):
 			self._hf.write(grammar.text)
 
 	def _writeInlineElement(self, element: InlineElement) -> None:
@@ -151,7 +153,7 @@ class HtmlFormatter(Formatter):
 			if i > 0:
 				self._hf.write(pronunciation.separators[i - 1])
 			self._hf.write("/")
-			with self._hf.element("font", color=self._pron_color):
+			with self._hf.element("span", color=self._pron_color):
 				self._hf.write(pron)
 			self._hf.write("/")
 		self._writeLineBreak()

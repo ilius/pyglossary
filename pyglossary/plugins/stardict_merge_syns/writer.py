@@ -38,7 +38,9 @@ class Writer(StdWriter):
 	dictzipSynFile = False
 
 	def fixDefi(self, defi: str, defiFormat: str) -> bytes:  # noqa: ARG002, PLR6301
-		return defi.encode("utf-8")
+		from pyglossary.utils.link_utils import to_legacy_links
+
+		return to_legacy_links(defi).encode("utf-8")
 
 	def _finishMergeSynsPart(
 		self,

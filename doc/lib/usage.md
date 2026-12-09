@@ -7,27 +7,7 @@ Here is a basic script that converts any supported glossary format to [Tabfile](
 ```python
 import sys
 from pyglossary import Glossary
-
-# Glossary.init() should be called only once, so make sure you put it
-# in the right place
-Glossary.init()
-
-glos = Glossary()
-glos.convert(
-	inputFilename=sys.argv[1],
-	outputFilename=f"{sys.argv[1]}.txt",
-	# although it can detect format for *.txt, you can still pass outputFormat
-	outputFormat="Tabfile",
-	# you can pass readOptions or writeOptions as a dict
-	# writeOptions={"encoding": "utf-8"},
-)
-```
-
-And if you choose to use `glossary_v2`:
-
-```python
-import sys
-from pyglossary.glossary_v2 import ConvertArgs, Glossary
+from pyglossary.glossary_v2 import ConvertArgs
 
 # Glossary.init() should be called only once, so make sure you put it
 # in the right place
@@ -46,7 +26,7 @@ glos.convert(
 )
 ```
 
-You may look at docstring of `Glossary.convert` for full list of keyword arguments.
+You may look at `ConvertArgs` and the docstring of `Glossary.convert` for the full list of options.
 
 If you need to add entries inside your Python program (rather than converting one glossary into another), then you use `write` instead of `convert`, here is an example:
 
@@ -62,7 +42,7 @@ mydict = {
 	"c": "test3",
 }
 for word, defi in mydict.items():
-	glos.addEntryObj(
+	glos.addEntry(
 		glos.newEntry(
 			word,
 			defi,
@@ -72,14 +52,10 @@ for word, defi in mydict.items():
 
 glos.setInfo("title", "My Test StarDict")
 glos.setInfo("author", "John Doe")
-glos.write("test.ifo", format="Stardict")
+glos.write("test.ifo", formatName="Stardict")
 ```
 
-**Note:** `addEntryObj` is renamed to `addEntry` in `pyglossary.glossary_v2`.
-
-**Note:** Switching to `glossary_v2` is optional and recommended.
-
-And if you need to read a glossary from file into a `Glossary` object in RAM (without immediately converting it), you can use `glos.read(filename, format=inputFormat)`. Be wary of RAM usage in this case.
+And if you need to read a glossary from file into a `Glossary` object in RAM (without immediately converting it), you can use `glos.directRead(filename, formatName=inputFormat)`. Be wary of RAM usage in this case.
 
 If you want to include images, css, js or other files in a glossary that you are creating, you need to add them as **Data Entries**, for example:
 

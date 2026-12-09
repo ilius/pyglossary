@@ -1,0 +1,49 @@
+log_time = false
+cleanup = true
+auto_sqlite = true
+resources = true
+save_info_json = false
+lower = false
+utf8_check = false
+rtl = false
+remove_html = ""
+remove_html_all = false
+extract_inline_html_images = false
+normalize_html = false
+prevent_duplicate_terms = false
+skip_term_regex = ""
+trim_arabic_diacritics = false
+unescape_term_links = false
+
+[ui]
+auto_set_format = true
+
+[ui.cmd.color]
+critical = 196
+error = 1
+warning = 208
+
+[ui.cmd.color.enable]
+unix = true
+windows = false
+
+[ui.cmdi.msg]
+color = -1
+
+[ui.cmdi.prompt.indent]
+str = ">"
+color = 2
+
+[ui.cmdi.prompt.msg]
+color = -1
+
+[ui.slint]
+theme = ""
+
+[ui.tk.progressbar]
+font = "Sans"
+
+[ui.tk.progressbar.color]
+fill = "blue"
+background = "gray"
+text = "yellow"

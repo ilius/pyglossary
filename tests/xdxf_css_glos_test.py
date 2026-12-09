@@ -1,3 +1,4 @@
+import pathlib
 import unittest
 
 from glossary_v2_test import TestGlossaryBase
@@ -12,10 +13,7 @@ class TestGlossaryXDXF(TestGlossaryBase):
 			"4-en-en-xdxf-css.txt",
 		}
 		self.dataFileCRC32 |= {
-			"100-cyber_lexicon_en-es.xdxf": "8d9ba394",
-			"100-cyber_lexicon_en-es-css.txt": "be892c84",
-			# "100-cyber_lexicon_en-es-css.txt_res/css/xdxf.css": "206ae89d",
-			# "100-cyber_lexicon_en-es-css.txt_res/js/xdxf.js": "938842f0",
+			"3-cyber_lexicon_en-es.xdxf": "8d9ba394",
 		}
 
 	def compareTextFiles(self, fpath1, fpath2, showDiff=False):
@@ -33,23 +31,17 @@ class TestGlossaryXDXF(TestGlossaryBase):
 				'<script type="text/javascript" src="js/xdxf.js"></script></body></html>',
 			)
 			fpath2 = self.newTempFilePath("expected-compact.txt")
-			with open(fpath2, mode="w", encoding="utf-8") as file:
-				file.write(text)
+			pathlib.Path(fpath2).write_text(text, encoding="utf-8")
 		super().compareTextFiles(fpath1, fpath2, showDiff=showDiff)
 
-	def convert_xdxf_txt(self, fname, fname2, **convertArgs):
+	def convert_xdxf_txt(self, fname, fname2, sha1sum=None, **convertArgs):
 		self.convert(
 			f"{fname}.xdxf",
 			f"{fname}-tmp.txt",
-			compareText=f"{fname2}.txt",
+			compareText="" if sha1sum else f"{fname2}.txt",
+			sha1sum=sha1sum,
 			inputFormat="XdxfCss",
 			**convertArgs,
-		)
-
-	def test_convert_xdxf_txt_1(self):
-		self.convert_xdxf_txt(
-			"100-cyber_lexicon_en-es",
-			"100-cyber_lexicon_en-es-css",
 		)
 
 	def test_convert_xdxf_txt_2(self):

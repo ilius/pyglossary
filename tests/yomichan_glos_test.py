@@ -11,10 +11,12 @@ from freezegun import freeze_time
 rootDir = dirname(dirname(abspath(__file__)))
 sys.path.insert(0, rootDir)
 
+import pathlib
+
 from glossary_v2_test import TestGlossaryBase
 
 from pyglossary.glossary_v2 import ConvertArgs, Glossary
-from pyglossary.plugins.yomichan.reader import _readSubStructuredContent
+from pyglossary.plugins import yomichan
 
 testTimeEpoch = 1730579400
 testTime = datetime.datetime.fromtimestamp(testTimeEpoch, tz=datetime.UTC)
@@ -37,12 +39,12 @@ class TestGlossaryYomichan(TestGlossaryBase):
 		TestGlossaryBase.__init__(self, *args, **kwargs)
 
 		self.dataFile |= {
-			"02-yomichan-deinflection.zip",
+			"2-yomichan-deinflection.zip",
 			"8-ja-ja-yomichan-term-meta.zip",
 			"8-ja-ja-yomichan-term-meta.txt",
 		}
 		self.dataFileCRC32 |= {
-			"050-JMdict-English-v3.txt": "6068b9a7",
+			"4-JMdict-English-v3.txt": "8569b634",
 		}
 
 	@freeze_time(testTime)
@@ -80,8 +82,7 @@ class TestGlossaryYomichan(TestGlossaryBase):
 
 	def writeOptionsFixturePath(self) -> str:
 		path = join(self.tempDir, "6-ja-en.txt")
-		with open(path, mode="w", encoding="utf-8") as file:
-			file.write(writeOptionsFixture)
+		pathlib.Path(path).write_text(writeOptionsFixture, encoding="utf-8")
 		return path
 
 	def readTermBanks(self, filename: str) -> list[list[list]]:
@@ -201,7 +202,7 @@ class TestGlossaryYomichan(TestGlossaryBase):
 
 	def test_convert_txt_yomichan_1(self):
 		self.convert_to_yomichan(
-			"050-JMdict-English-v3.txt",
+			"4-JMdict-English-v3.txt",
 			testId="1",
 			# sha1sum="e54bc12755924586c306831b54a44a3dfd45cf7b",  # FIXME
 		)
@@ -215,8 +216,8 @@ class TestGlossaryYomichan(TestGlossaryBase):
 
 	def test_convert_yomichan_txt_1(self):
 		self.convert(
-			"02-yomichan-deinflection.zip",
-			"02-yomichan-deinflection.txt",
+			"2-yomichan-deinflection.zip",
+			"2-yomichan-deinflection.txt",
 			sha1sum="2d4ca22a2bb93ba1830478dd68f0c75b8309f56f",
 			inputFormat="Yomichan",
 		)
@@ -253,7 +254,7 @@ class TestGlossaryYomichan(TestGlossaryBase):
 			"。",
 		]
 		self.assertEqual(
-			_readSubStructuredContent(content),
+			yomichan.reader._readSubStructuredContent(content),
 			'盛る<span class="bracket paren_close" style="">）</span>'
 			'竹製の蓋<span class="furigana furigana_paren" style="">'
 			'<span class="furigana_reading" style="">ふた</span></span>'

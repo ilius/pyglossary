@@ -7,7 +7,7 @@ QuickDic read and write paths when building sorted indexes.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 if TYPE_CHECKING:
 	from typing import Literal
@@ -50,8 +50,8 @@ class Comparator:
 			return cn
 		cn = self._comparator.compare(n1, n2)
 		if cn != 0 or self.version < 7:
-			return cn
-		return self._comparator.compare(s1, s2)
+			return cast("Literal[0, 1, -1]", cn)
+		return cast("Literal[0, 1, -1]", self._comparator.compare(s1, s2))
 
 	def _compare_without_dash(
 		self,
@@ -62,7 +62,7 @@ class Comparator:
 			return 0
 		s1 = self._without_dash(a)
 		s2 = self._without_dash(b)
-		return self._comparator.compare(s1, s2)
+		return cast("Literal[0, 1, -1]", self._comparator.compare(s1, s2))
 
 	@staticmethod
 	def _without_dash(a: str) -> str:

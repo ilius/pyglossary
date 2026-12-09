@@ -15,7 +15,7 @@ from functools import cache, lru_cache
 from io import BufferedIOBase
 from struct import calcsize, pack, unpack
 from threading import RLock
-from typing import TYPE_CHECKING, NamedTuple, cast
+from typing import TYPE_CHECKING, NamedTuple
 
 from ._blob import KeydItemDict
 from ._collate import TERTIARY
@@ -26,7 +26,7 @@ from ._types import Ref
 if TYPE_CHECKING:
 	from io import IOBase
 
-__all__ = ["BinMemWriter", "RefList", "Store"]
+__all__ = ["Bin", "BinMemWriter", "ItemList", "RefList", "Store"]
 
 
 class BinMemWriter:
@@ -100,7 +100,8 @@ class ItemList[T]:
 	def pos(self, i: int) -> int:
 		with self.lock:
 			self.reader.seek(self.pos_offset + self.pos_size * i)
-			return unpack(self.pos_spec, self.reader.read(self.pos_size))[0]
+			value: int = unpack(self.pos_spec, self.reader.read(self.pos_size))[0]
+			return value
 
 	def read(self, pos: int) -> T:
 		with self.lock:
@@ -141,7 +142,7 @@ class RefList(ItemList[Ref]):
 	) -> Ref:
 		if i >= len(self) or i < 0:
 			raise IndexError("index out of range")
-		return cast("Ref", self.read(self.pos(i)))
+		return self.read(self.pos(i))
 
 	def _read_item(self) -> Ref:
 		key = self.reader.read_text()
@@ -222,7 +223,7 @@ class Store(ItemList[StoreItem]):
 	) -> StoreItem:
 		if i >= len(self) or i < 0:
 			raise IndexError("index out of range")
-		return cast("StoreItem", self.read(self.pos(i)))
+		return self.read(self.pos(i))
 
 	def _read_item(self) -> StoreItem:
 		bin_item_count = self.reader.read_int()

@@ -88,6 +88,7 @@ if TYPE_CHECKING:
 		EntryListType,
 		EntryType,
 		RawEntryType,
+		WriterType,
 	)
 	from .stubs.ui_types import UIType
 
@@ -133,7 +134,7 @@ class GlossaryCommon(GlossaryInfo, GlossaryProgress):  # noqa: PLR0904
 
 	addEntryObj is renamed to addEntry in glossary_v2.py
 
-	These methods do not exist in glossary_v2.py (but still exist in glossary.py)
+	These methods do not exist in glossary_v2.py
 
 		- read():
 			you can use directRead() then iterate over glossary
@@ -142,7 +143,7 @@ class GlossaryCommon(GlossaryInfo, GlossaryProgress):  # noqa: PLR0904
 			you have to sort entries yourself (when adding or after directRead)
 
 		- updateIter():
-			no longer needed, and doesn't do anything in glossary.py
+			no longer needed
 
 	"""
 
@@ -181,49 +182,30 @@ class GlossaryCommon(GlossaryInfo, GlossaryProgress):  # noqa: PLR0904
 		self.initVars()
 		self._data.clear()
 
-	def _newInMemorySqEntryList(self) -> SqEntryList:
+	def newSqEntryList(self, database: str) -> SqEntryList:
 		return SqEntryList(
-			entryToRaw=self._entryToRaw,
-			entryFromRaw=self._entryFromRaw,
-			database=":memory:",
+			encodeEntry=self._encodeEntry,
+			decodeEntry=self._decodeEntry,
+			database=database,
 			create=True,
 		)
 
 	def __init__(
 		self,
-		info: dict[str, str] | None = None,
 		ui: UIType | None = None,  # noqa: F821
 	) -> None:
-		"""
-		info: dict instance, or None
-		no need to copy dict instance before passing here
-		we will not reference to it.
-		"""
 		GlossaryInfo.__init__(self)
 		GlossaryProgress.__init__(self, ui=ui)
 		self._config: ConfigType = {}
 		self._data: EntryListType = EntryList(
-			entryToRaw=self._entryToRaw,
-			entryFromRaw=self._entryFromRaw,
+			encodeEntry=self._encodeEntry,
+			decodeEntry=self._decodeEntry,
 		)
 		self._sqlite = False
 		self._cleanupPathList: set[str] = set()
 		self._readOptions: dict[str, Any] | None = None
 
 		self.initVars()
-
-		if info:
-			if not isinstance(info, dict):
-				raise TypeError(
-					"Glossary: `info` has invalid type, dict or OrderedDict expected",
-				)
-			warnings.warn(
-				"info= argument is deprecated. Use glos.setInfo(key, value)",
-				category=DeprecationWarning,
-				stacklevel=2,
-			)
-			for key, value in info.items():
-				self.setInfo(key, value)
 
 	def addCleanupPath(self, path: str) -> None:
 		self._cleanupPathList.add(path)
@@ -251,19 +233,19 @@ class GlossaryCommon(GlossaryInfo, GlossaryProgress):  # noqa: PLR0904
 				log.error(f"no such file or directory: {cleanupPath}")
 		self._cleanupPathList = set()
 
-	def _dataEntryToRaw(self, entry: DataEntry) -> RawEntryType:
+	def _encodeDataEntry(self, entry: DataEntry) -> RawEntryType:
 		b_fpath = b""
 		if self.tmpDataDir:
 			b_fpath = entry.save(self.tmpDataDir).encode("utf-8")
 		return (b"b", b_fpath, entry.getFileName().encode("utf-8"))
 
-	def _entryToRaw(self, entry: EntryType) -> RawEntryType:
+	def _encodeEntry(self, entry: EntryType) -> RawEntryType:
 		"""
 		Return a tuple (word, defi) or (word, defi, defiFormat)
 		where both word and defi might be string or list of strings.
 		"""
 		if entry.isData():
-			return self._dataEntryToRaw(cast("DataEntry", entry))
+			return self._encodeDataEntry(cast("DataEntry", entry))
 
 		defiFormat = entry.defiFormat
 		if defiFormat is None or defiFormat == self._defaultDefiFormat:
@@ -271,7 +253,7 @@ class GlossaryCommon(GlossaryInfo, GlossaryProgress):  # noqa: PLR0904
 
 		return [defiFormat.encode("ascii"), entry.b_defi] + entry.lb_term
 
-	def _entryFromRaw(self, rawEntry: RawEntryType) -> EntryType:
+	def _decodeEntry(self, rawEntry: RawEntryType) -> EntryType:
 		defiFormat = rawEntry[0].decode("ascii") or self._defaultDefiFormat
 		defi = rawEntry[1].decode("utf-8")
 
@@ -307,14 +289,13 @@ class GlossaryCommon(GlossaryInfo, GlossaryProgress):  # noqa: PLR0904
 
 		glosArg = self
 
-		for configParam, default, filterClass in entryFiltersRules:
-			args = []
-			value = default if configParam is None else config.get(configParam, default)
-			if not value:
+		for rule in entryFiltersRules:
+			value = rule.default
+			if rule.configParam:
+				value = config.get(rule.configParam, rule.default)
+			if not rule.isEnabled(value):
 				continue
-			if not isinstance(default, bool):
-				args = [value]
-			entryFilters.append(filterClass(glosArg, *tuple(args)))
+			entryFilters.append(rule.create(glosArg, value))
 
 		if log.level <= core.TRACE:
 			try:
@@ -571,10 +552,6 @@ class GlossaryCommon(GlossaryInfo, GlossaryProgress):  # noqa: PLR0904
 		self._config = config
 
 	@property
-	def alts(self) -> bool:
-		return self._config.get("enable_alts", True)
-
-	@property
 	def filename(self) -> str:
 		return self._filename
 
@@ -765,26 +742,15 @@ class GlossaryCommon(GlossaryInfo, GlossaryProgress):  # noqa: PLR0904
 		)
 		return True
 
-	# these keyword arguments are also used by `directRead`
-	# so renaming them would be a breaking change
 	def _read(
 		self,
 		filename: str,
-		format: str | None = None,  # to be removed in 6.0.0 # noqa: A002
 		formatName: str = "",
 		direct: bool = False,
 		**options: Any,
 	) -> None:
-		if format:
-			warnings.warn(
-				"format= argument is deprecated and will be removed in 6.0.0"
-				f". Use formatName={format}",
-				category=DeprecationWarning,
-				stacklevel=3,
-			)
-
-		formatName = formatName or format or ""
-		del format
+		if "format" in options:
+			raise TypeError("format= is not supported, use formatName=")
 
 		filenameAbs = os.path.abspath(filename)
 
@@ -849,12 +815,11 @@ class GlossaryCommon(GlossaryInfo, GlossaryProgress):  # noqa: PLR0904
 		core.trace(log, f"Loaded {len(self._data)} entries")
 		showMemoryUsage()
 
-	# TODO: add WriterType with Protocol
 	def _createWriter(
 		self,
 		formatName: str,
 		options: dict[str, Any],
-	) -> Any:
+	) -> WriterType:
 		validOptions = PluginHandler.formatsWriteOptions.get(formatName)
 		if validOptions is None:
 			raise WriteError(f"No write support for {formatName!r} format")
@@ -869,7 +834,7 @@ class GlossaryCommon(GlossaryInfo, GlossaryProgress):  # noqa: PLR0904
 		writerClass = PluginHandler.plugins[formatName].writerClass
 		if writerClass is None:
 			raise WriteError("_createWriter: writerClass is None")
-		writer = writerClass(self)
+		writer = cast("WriterType", writerClass(self))
 		for name, value in options.items():
 			setattr(writer, f"_{name}", value)
 		return writer
@@ -877,7 +842,6 @@ class GlossaryCommon(GlossaryInfo, GlossaryProgress):  # noqa: PLR0904
 	def write(
 		self,
 		filename: str,
-		format: str | None = None,  # to be removed in 6.0.0 # noqa: A002
 		formatName: str = "",
 		sort: bool = False,
 		**options: Any,
@@ -898,19 +862,10 @@ class GlossaryCommon(GlossaryInfo, GlossaryProgress):  # noqa: PLR0904
 		if not isinstance(filename, str):
 			raise TypeError("filename must be str")
 
-		if format is not None:
-			warnings.warn(
-				"format= argument is deprecated and will be removed in 6.0.0"
-				f". Use formatName={format}",
-				category=DeprecationWarning,
-				stacklevel=2,
-			)
-
-		formatArg: str | None = formatName or format
-		del format
-		if formatArg is not None and not isinstance(formatArg, str):
+		if not isinstance(formatName, str):
 			raise TypeError("formatName must be str")
-		formatName = formatArg or ""
+		if "format" in options:
+			raise TypeError("format= is not supported, use formatName=")
 
 		sort = self._writeCheckPluginSort(formatName, sort, **options)
 
@@ -942,7 +897,7 @@ class GlossaryCommon(GlossaryInfo, GlossaryProgress):  # noqa: PLR0904
 
 	def _writeEntries(
 		self,
-		writerList: list[Any],
+		writerList: list[WriterType],
 		filename: str,
 		options: dict[str, Any],
 	) -> None:
@@ -976,7 +931,7 @@ class GlossaryCommon(GlossaryInfo, GlossaryProgress):  # noqa: PLR0904
 
 	@staticmethod
 	def _openWriter(
-		writer: Any,
+		writer: WriterType,
 		filename: str,
 	) -> None:
 		try:
@@ -1060,19 +1015,9 @@ class GlossaryCommon(GlossaryInfo, GlossaryProgress):  # noqa: PLR0904
 			log.info(f"Removing and re-creating {sq_fpath!r}")
 			os.remove(sq_fpath)
 
-		self._data = SqEntryList(
-			entryToRaw=self._entryToRaw,
-			entryFromRaw=self._entryFromRaw,
-			database=sq_fpath,
-			create=True,
-		)
+		self._data = self.newSqEntryList(sq_fpath)
 		self._cleanupPathList.add(sq_fpath)
 
-		if not self.alts:
-			log.warning(
-				"SQLite mode only works with enable_alts=True, force-enabling it.",
-			)
-		self._config["enable_alts"] = True
 		self._sqlite = True
 
 	@staticmethod
@@ -1166,8 +1111,8 @@ class GlossaryCommon(GlossaryInfo, GlossaryProgress):  # noqa: PLR0904
 			self._switchToSQLite(
 				inputFilename=args.inputFilename,
 			)
-		elif not os.getenv("NO_SQLITE"):
-			self._data = self._newInMemorySqEntryList()
+		else:
+			self._data = self.newSqEntryList(":memory:")
 
 		self._data.setSortKey(
 			namedSortKey=namedSortKey,

@@ -206,11 +206,11 @@ class WordNet:
 		self,
 		wordnetdir: str,
 		gram_color: str,
-		word_title: bool = False,
+		term_title: bool = False,
 	) -> None:
 		self.wordnetdir = wordnetdir
 		self.gram_color = gram_color
-		self.word_title = word_title
+		self.term_title = term_title
 		self.collector: dict[str, list[str]] = defaultdict(list)
 
 	@staticmethod
@@ -262,12 +262,13 @@ class WordNet:
 
 	def _pointerDescription(self, synset: SynSet, symbol: str) -> str:
 		try:
-			return getattr(PointerSymbols, synset.ss_type)[symbol]
+			desc: str = getattr(PointerSymbols, synset.ss_type)[symbol]
 		except KeyError:
 			log.warning(
 				f"unknown pointer symbol {symbol} for {synset.ss_type} ",
 			)
 			return symbol
+		return desc
 
 	@staticmethod
 	def _readSynset(
@@ -354,7 +355,7 @@ class WordNet:
 		sys.stdout.flush()
 
 	def renderArticle(self, title: str, article: str) -> str:
-		title_html = self.title_template % html.escape(title) if self.word_title else ""
+		title_html = self.title_template % html.escape(title) if self.term_title else ""
 		return title_html + self.article_template % article
 
 	def process(self) -> Iterator[tuple[str, str]]:
@@ -383,7 +384,7 @@ class Reader:
 
 	useByteProgress = False
 	_gram_color: str = "green"
-	_word_title: bool = False
+	_term_title: bool = False
 
 	def __init__(self, glos: ReaderGlossaryType) -> None:
 		self._glos = glos
@@ -424,7 +425,7 @@ class Reader:
 		self.wordnet = WordNet(
 			filename,
 			gram_color=self._gram_color,
-			word_title=self._word_title,
+			term_title=self._term_title,
 		)
 		log.info("Running wordnet.prepare()")
 		self.wordnet.prepare()

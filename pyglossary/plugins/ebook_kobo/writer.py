@@ -27,7 +27,9 @@ e-reader dictionary slots.
 from __future__ import annotations
 
 import html
+import os
 import re
+import tempfile
 import unicodedata
 from gzip import compress, decompress
 from operator import itemgetter
@@ -35,8 +37,8 @@ from pathlib import Path
 from pickle import dumps, loads
 from typing import TYPE_CHECKING
 
-from pyglossary.core import exc_note, log, pip, trace
-from pyglossary.utils.os_utils import indir
+from pyglossary.core import cacheDir, exc_note, log, pip, trace
+from pyglossary.utils.os_utils import indir, rmtree
 
 if TYPE_CHECKING:
 	from collections.abc import Generator
@@ -92,6 +94,8 @@ class Writer:
 
 	WORDS_FILE_NAME = "words"
 
+	compressions = ("zip",)
+
 	depends = {
 		"jaconv": "jaconv",
 		"marisa_trie": "marisa-trie",
@@ -104,7 +108,10 @@ class Writer:
 	def __init__(self, glos: WriterGlossaryType) -> None:
 		self._glos = glos
 		self._filename = ""
+		self._tmpDir = ""
 		self._terms: list[str] = []
+		self._data: list[tuple[str, bytes]] = []
+		self._data_entry_count = 0
 		self._img_pattern = re.compile(
 			'<img src="([^<>"]*?)"( [^<>]*?)?>',
 			re.DOTALL,
@@ -195,25 +202,21 @@ class Writer:
 			)
 		return rows
 
-	def _collect_data(
-		self,
-	) -> Generator[None, EntryType, tuple[list[str], list[tuple[str, bytes]], int]]:
-		dataEntryCount = 0
-		allTerms: list[str] = []
+	def _collect_data(self) -> Generator[None, EntryType, None]:
+		self._data_entry_count = 0
+		self._terms = []
 		# TODO: switch to SQLite, like StarDict writer
-		data: list[tuple[str, bytes]] = []
+		self._data = []
 
 		while True:
 			entry = yield
 			if entry is None:
 				break
 			if entry.isData():
-				dataEntryCount += 1
+				self._data_entry_count += 1
 				continue
-			allTerms += entry.l_term
-			data += self._entry_to_data(entry)
-
-		return allTerms, data, dataEntryCount
+			self._terms += entry.l_term
+			self._data += self._entry_to_data(entry)
 
 	@staticmethod
 	def _write_group(
@@ -272,13 +275,16 @@ class Writer:
 	def write_groups(self) -> Generator[None, EntryType, None]:
 		htmlHeader = '<?xml version="1.0" encoding="utf-8"?><html>\n'
 
-		allTerms, data, dataEntryCount = yield from self._collect_data()
+		yield from self._collect_data()
+		data = self._data
+		dataEntryCount = self._data_entry_count
 
 		log.info("Kobo: sorting entries...")
 		data.sort(key=itemgetter(0))
 
 		log.info("Kobo: writing entries...")
 		self._write_data_groups(data, htmlHeader)
+		self._data = []
 		del data
 
 		if dataEntryCount > 0:
@@ -287,8 +293,6 @@ class Writer:
 				" and replaced '<img ...' tags in definitions with placeholders",
 			)
 
-		self._terms = allTerms
-
 	def open(self, filename: str) -> None:
 		try:
 			import marisa_trie  # noqa: F401
@@ -296,15 +300,28 @@ class Writer:
 			exc_note(e, f"Run `{pip} install marisa-trie` to install")
 			raise
 		self._filename = filename
+		self._tmpDir = tempfile.mkdtemp(dir=cacheDir)
 
 	def write(self) -> Generator[None, EntryType, None]:
-		with indir(self._filename, create=True):
+		with indir(self._tmpDir, create=False):
 			yield from self.write_groups()
 
 	def finish(self) -> None:
 		import marisa_trie
 
-		with indir(self._filename, create=False):
-			trie = marisa_trie.Trie(self._terms)
-			trie.save(self.WORDS_FILE_NAME)
+		from pyglossary.repro_zipfile import ReproducibleZipFile
+
+		try:
+			with indir(self._tmpDir, create=False):
+				trie = marisa_trie.Trie(self._terms)
+				trie.save(self.WORDS_FILE_NAME)
+
+			with ReproducibleZipFile(self._filename, mode="w") as zipFile:
+				with indir(self._tmpDir, create=False):
+					for fname in sorted(os.listdir(".")):
+						zipFile.write(fname)
+		finally:
+			if self._tmpDir:
+				rmtree(self._tmpDir)
+				self._tmpDir = ""
 		self._filename = ""

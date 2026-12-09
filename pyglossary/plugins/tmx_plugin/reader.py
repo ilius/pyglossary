@@ -53,10 +53,7 @@ class Reader:
 		self._filename = filename
 		self._glos.setDefaultDefiFormat("h")
 
-		self._file = cast(
-			"io.IOBase",
-			compressionOpen(self._filename, mode="rb"),
-		)
+		self._file = compressionOpen(self._filename, mode="rb")
 
 		if self._file.seekable():
 			self._file.seek(0, 2)
@@ -85,7 +82,7 @@ class Reader:
 				self._file.seek(0)
 			else:
 				self._file.close()
-				self._file = compressionOpen(self._filename, mode="rb")
+		self._file = compressionOpen(self._filename, mode="rb")
 
 	def countResourceFiles(self) -> int:
 		return 0

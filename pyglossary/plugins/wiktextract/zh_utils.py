@@ -102,7 +102,7 @@ def _exampleText(example: dict[str, Any], tags: Sequence[str]) -> str:
 	writingSystem = _firstTag(tags, WRITTING_SYSTEMS)
 	writingSystemText = WRITTING_SYSTEMS.get(writingSystem, "")
 
-	text = example.get("text", "")
+	text: str = example.get("text", "")
 	if not (langText or writingSystemText):
 		return text
 	separator = ", " if langText and writingSystemText else ""

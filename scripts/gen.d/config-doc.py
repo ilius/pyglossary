@@ -11,6 +11,8 @@ myDir = dirname(abspath(__file__))
 rootDir = dirname(dirname(myDir))
 sys.path.insert(0, rootDir)
 
+import pathlib
+
 from pyglossary.ui.base import UIBase
 from pyglossary.ui.config import configDefDict
 
@@ -25,22 +27,22 @@ template = Template(
 ${"Configuration Files"}
 ${"-------------------"}
 
-The default configuration values are stored in `config.json <./../config.json/>`_
+The default configuration values are stored in `config.toml <./../config.toml/>`_
 file in source/installation directory.
 
 The user configuration file - if exists - will override default configuration
 values. The location of this file depends on the operating system:
 
-- Linux or BSD: ``~/.pyglossary/config.json``
-- Mac: ``~/Library/Preferences/PyGlossary/config.json``
-- Windows: ``C:\\Users\\USERNAME\\AppData\\Roaming\\PyGlossary\\config.json``
-- Flatpak: ``~/.var/app/io.github.ilius.pyglossary/.pyglossary/config.json``
-  (the host user's ``~/.pyglossary/config.json`` is not used inside the sandbox)
+- Linux or BSD: ``~/.config/pyglossary/config.toml``
+- Mac: ``~/Library/Preferences/PyGlossary/config.toml``
+- Windows: ``C:\\Users\\USERNAME\\AppData\\Roaming\\PyGlossary\\config.toml``
+- Flatpak: ``~/.var/app/io.github.ilius.pyglossary/config/pyglossary/config.toml``
+  (the host user's ``~/.config/pyglossary/config.toml`` is not used inside the sandbox)
 
 ${"Using as library"}
 ${"----------------"}
 
-When you use PyGlossary as a library, neither of ``config.json`` files are
+When you use PyGlossary as a library, neither of ``config.toml`` files are
 loaded. So if you want to change the config, you should set ``glos.config``
 property (which you can do only once for each instance of ``Glossary``).
 For example:
@@ -69,7 +71,7 @@ def renderTable(rows):
 	"""rows[0] must be headers."""
 	lines = [".. list-table::", "   :header-rows: 1", ""]
 	cellIndent = "       "
-	for _rowI, row in enumerate(rows):
+	for row in rows:
 		for colI, cell in enumerate(row):
 			prefix = "   * -" if colI == 0 else "     -"
 			cellLines = cell.split("\n")
@@ -82,7 +84,7 @@ def renderTable(rows):
 
 
 def getCommandFlagsMD(name, opt):
-	if name.startswith("color.enable.cmd."):
+	if name.startswith("ui.cmd.color.enable."):
 		return "``--no-color``"
 
 	if not opt.hasFlag:
@@ -103,7 +105,9 @@ def optionComment(name, opt):
 
 	comment = re_flag.sub("\\1``\\2``", comment)
 
-	if name.startswith("color.cmd."):
+	if name.startswith("ui.cmd.color.") and not name.startswith(
+		"ui.cmd.color.enable.",
+	):
 		comment = f"| {comment}\n| See `term-colors.md <./term-colors.md/>`_"
 
 	return comment  # noqa: RET504
@@ -119,7 +123,9 @@ def defaultOptionValue(name, _opt, images):
 	value = ui.config[name]
 	valueMD = jsonCodeValue(value)
 
-	if name.startswith("color.cmd."):
+	if name.startswith("ui.cmd.color.") and not name.startswith(
+		"ui.cmd.color.enable.",
+	):
 		hex_ = termColors[str(value)].lstrip("#")
 		imageI = f"image{len(images)}"
 		images.append(
@@ -172,5 +178,4 @@ text += "\n"
 for image in images:
 	text += "\n" + image
 
-with open(join(rootDir, "doc", "config.rst"), mode="w", encoding="utf-8") as _file:
-	_file.write(text)
+pathlib.Path(join(rootDir, "doc", "config.rst")).write_text(text, encoding="utf-8")

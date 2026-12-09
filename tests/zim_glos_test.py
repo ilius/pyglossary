@@ -134,7 +134,7 @@ class TestGlossaryZimWrite(TestGlossaryBase):
 			writeOptions={
 				"compress": False,
 				"indexing": False,
-				"word_title": True,
+				"term_title": True,
 			},
 		)
 		archive = Archive(outputFilename)
@@ -164,7 +164,7 @@ class TestGlossaryZimWrite(TestGlossaryBase):
 	def test_convert_bword_links_percent_encoded_and_fragment(self):
 		inputFilename = self.newTempFilePath("zim-bword-links.txt")
 		with open(inputFilename, mode="w", encoding="utf-8") as file:
-			file.write('a\t<a href="bword://ABO%20system#sec-1">x</a>\n')
+			file.write('a\t<a href="entry://ABO%20system#sec-1">x</a>\n')
 			file.write("ABO system\tdefinition\n")
 		outputFilename = self.newTempFilePath("zim-bword-links.zim")
 		glos = self.glos = Glossary()
@@ -225,7 +225,7 @@ class TestGlossaryZimWrite(TestGlossaryBase):
 		]
 		expected = sorted(terms)
 		for seed in range(3):
-			shuffled = terms[:]
+			shuffled = terms.copy()
 			random.Random(seed).shuffle(shuffled)
 			self.assertNotEqual(shuffled, expected)
 
@@ -276,22 +276,18 @@ class TestGlossaryZimWrite(TestGlossaryBase):
 				msg=f"{sqlite=}",
 			)
 
-		os.environ["NO_SQLITE"] = "1"
-		try:
-			outputName = f"{fname}-sort-key-nosqlite.txt"
-			self.convert(
-				f"{fname}.txt",
-				outputName,
-				sort=True,
-				sortKeyName="zim",
-				sqlite=False,
-			)
-			self.assertEqual(
-				self._readTxtHeadwords(join(self.tempDir, outputName)),
-				expected,
-			)
-		finally:
-			del os.environ["NO_SQLITE"]
+		outputName = f"{fname}-sort-key-nosqlite.txt"
+		self.convert(
+			f"{fname}.txt",
+			outputName,
+			sort=True,
+			sortKeyName="zim",
+			sqlite=False,
+		)
+		self.assertEqual(
+			self._readTxtHeadwords(join(self.tempDir, outputName)),
+			expected,
+		)
 
 	def test_convert_txt_zim_txt_matches_zim_sort_key(self):
 		# This fixture has no duplicate headwords or alternate terms.

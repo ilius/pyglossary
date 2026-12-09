@@ -24,7 +24,7 @@ To update, modify plugins/wiktextract/__init__.py file, then run ./scripts/gen
 
 | Name | Default | Type | Comment |
 | ---- | ------- | ---- | ------- |
-| word_title | `False` | bool | Add headwords title to beginning of definition |
+| term_title | `False` | bool | Add headwords title to beginning of definition |
 | gram_color | `green` | str | Grammar color |
 | example_padding | `10px 20px` | str | Padding for examples (css value) |
 | audio | `True` | bool | Enable audio |

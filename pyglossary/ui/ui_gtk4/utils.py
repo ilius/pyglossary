@@ -1,4 +1,3 @@
-# mypy: ignore-errors
 #
 # Copyright © 2025 Saeed Rasooli <saeed.gnu@gmail.com> (ilius)
 #
@@ -45,6 +44,9 @@ __all__ = [
 	"getWorkAreaSize",
 	"gtk_event_iteration_loop",
 	"hasLightTheme",
+	"imageFromFile",
+	"imageFromIconName",
+	"newButtonImageBox",
 	"pack",
 	"rgba_parse",
 	"showConfirmation",

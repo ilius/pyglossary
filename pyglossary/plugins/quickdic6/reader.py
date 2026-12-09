@@ -155,7 +155,6 @@ class Reader:
 		)
 
 	def _extract_synonyms_from_indices(self) -> None:
-		self._text_tokens: dict[int, str] = {}
 		self._synonyms: dict[tuple[int, int], set[str]] = {}
 		assert self._dic is not None
 		for index in self._dic.indices:

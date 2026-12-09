@@ -16,11 +16,13 @@ import re
 import string
 import struct
 import zlib
-from typing import Any, BinaryIO
+from typing import Any, BinaryIO, cast
 
 from pyglossary.core import log
 from pyglossary.plugin_lib.pureSalsa20 import Salsa20
 from pyglossary.plugin_lib.ripemd128 import ripemd128
+
+__all__ = ["MDictWriter", "ParameterError", "encrypt_key"]
 
 HAVE_CRYPTO = True
 
@@ -62,7 +64,8 @@ def _mdx_compress(data: bytes, compression_type: int = 2) -> bytes:
 		)  # balanced compression ratio (0=no, 9=max compression)
 	if actual_compression_type == 1:  # lzo (should not reach here due to fallback above)
 		if HAVE_LZO:
-			return header + lzo.compress(data)[5:]  # python-lzo adds a 5-byte header
+			compressed: bytes = lzo.compress(data)[5:]  # python-lzo adds a 5-byte header
+			return header + compressed
 		# This should not happen due to fallback above, but just in case
 		return header + zlib.compress(data, level=6)
 	raise ParameterError("Unknown compression type")
@@ -71,10 +74,10 @@ def _mdx_compress(data: bytes, compression_type: int = 2) -> bytes:
 def _fast_encrypt(data: bytes, key: bytes) -> bytes:
 	"""Fast encryption algorithm used in MDX."""
 	b = bytearray(data)
-	key = bytearray(key)
+	key_b = bytearray(key)
 	previous = 0x36
 	for i in range(len(b)):
-		t = b[i] ^ previous ^ (i & 0xFF) ^ key[i % len(key)]
+		t = b[i] ^ previous ^ (i & 0xFF) ^ key_b[i % len(key_b)]
 		previous = b[i] = ((t >> 4) | (t << 4)) & 0xFF
 	return bytes(b)
 
@@ -161,6 +164,7 @@ class _OffsetTableEntry:
 			and self.record_pos > 0
 		):
 			# Extended format - need to read from file
+			assert self.record_size is not None
 			with open(self.record_null, "rb") as f:
 				f.seek(self.record_pos)
 				return f.read(self.record_size - 1) + b"\0"
@@ -217,7 +221,7 @@ class MDictWriter:
 		self._encrypt_index = encrypt_index
 		self._encrypt = encrypt_key is not None
 		self._encrypt_key = encrypt_key
-		if register_by not in ["email", "device_id", None]:
+		if register_by not in {"email", "device_id", None}:
 			raise ParameterError("Unknown register_by type")
 		self._register_by = register_by
 		self._user_email = user_email
@@ -229,7 +233,7 @@ class MDictWriter:
 
 		self._setup_encoding(encoding, is_mdd)
 
-		if version not in ["2.0", "1.2"]:
+		if version not in {"2.0", "1.2"}:
 			raise ParameterError("Unknown version")
 		self._version = version
 
@@ -240,11 +244,11 @@ class MDictWriter:
 		"""Set up encoding parameters."""
 		if not is_mdd:
 			encoding = encoding.lower()
-			if encoding in ["utf8", "utf-8"]:
+			if encoding in {"utf8", "utf-8"}:
 				self._python_encoding = "utf_8"
 				self._encoding = "UTF-8"
 				self._encoding_length = 1
-			elif encoding in ["utf16", "utf-16"]:
+			elif encoding in {"utf16", "utf-16"}:
 				self._python_encoding = "utf_16_le"
 				self._encoding = "UTF-16"
 				self._encoding_length = 2
@@ -300,7 +304,7 @@ class MDictWriter:
 		else:
 			# Other dict format or empty
 			self._input_is_simple = False
-			self._build_offset_table(d)
+			self._build_offset_table(cast("list[dict[str, Any]]", d))
 
 	def _build_blocks(self) -> None:
 		"""Build key and record blocks along with their indexes."""
@@ -402,7 +406,9 @@ class MDictWriter:
 				flush = False  # nothing to flush yet
 			elif ind == len(self._offset_table):
 				flush = True  # always flush the last block
-			elif cur_size + block_type._len_block_entry(t) > self._block_size:
+			elif t is not None and (
+				cur_size + block_type._len_block_entry(t) > self._block_size
+			):
 				flush = True  # block would be too large
 			else:
 				flush = False
@@ -463,6 +469,7 @@ class MDictWriter:
 			)
 			preamble_checksum = struct.pack(b">L", zlib.adler32(preamble))
 			if self._encrypt:
+				assert self._encrypt_key is not None
 				preamble = _salsa_encrypt(preamble, self._encrypt_key)
 			outfile.write(preamble)
 			outfile.write(preamble_checksum)
@@ -475,6 +482,7 @@ class MDictWriter:
 				keyblocks_total_size,
 			)
 			if self._encrypt:
+				assert self._encrypt_key is not None
 				preamble = _salsa_encrypt(preamble, self._encrypt_key)
 			outfile.write(preamble)
 
@@ -507,18 +515,20 @@ class MDictWriter:
 		"""Write the XML header."""
 		encrypted = 0
 		if self._encrypt_index:
-			encrypted = encrypted | 2
+			encrypted |= 2
 		if self._encrypt:
-			encrypted = encrypted | 1
+			encrypted |= 1
 
 		if self._encrypt and self._register_by == "email":
 			register_by_str = "EMail"
+			assert self._encrypt_key is not None
 			if self._user_email is not None:
 				regcode = encrypt_key(self._encrypt_key, email=self._user_email)
 			else:
 				regcode = ""
 		elif self._encrypt and self._register_by == "device_id":
 			register_by_str = "DeviceID"
+			assert self._encrypt_key is not None
 			if self._user_device_id is not None:
 				regcode = encrypt_key(self._encrypt_key, device_id=self._user_device_id)
 			else:
@@ -609,12 +619,14 @@ class _MdxBlock:
 		"""Build compressed block data."""
 		decomp_data = b"".join(type(self)._block_entry(t, version) for t in offset_table)
 		self._decomp_size = len(decomp_data)
-		self._comp_data = _mdx_compress(decomp_data, compression_type)
-		self._comp_size = len(self._comp_data)
+		comp_data = _mdx_compress(decomp_data, compression_type)
+		self._comp_data: bytes | None = comp_data
+		self._comp_size = len(comp_data)
 		self._version = version
 
 	def get_block(self) -> bytes:
 		"""Return the compressed block data."""
+		assert self._comp_data is not None
 		return self._comp_data
 
 	def get_index_entry(self) -> bytes:

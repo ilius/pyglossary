@@ -189,11 +189,13 @@ def uint64ToBytes(n: int) -> bytes:
 
 
 def uint32FromBytes(bs: bytes) -> int:
-	return struct.unpack(">I", bs)[0]
+	value: int = struct.unpack(">I", bs)[0]
+	return value
 
 
 def uint64FromBytes(bs: bytes) -> int:
-	return struct.unpack(">Q", bs)[0]
+	value: int = struct.unpack(">Q", bs)[0]
+	return value
 
 
 def uintFromBytes(bs: bytes) -> int:

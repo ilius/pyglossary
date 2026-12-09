@@ -14,7 +14,7 @@ from __future__ import annotations
 import logging
 import os
 from os.path import join
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 if TYPE_CHECKING:
 	import io
@@ -80,8 +80,8 @@ def compressionOpen(
 			raise RuntimeError(f"no compression found for {ext=}")
 		file = openFunc(filename, **kwargs)
 		file.compression = ext
-		return file
-	return open(filename, **kwargs)  # noqa: SIM115
+		return cast("io.IOBase", file)
+	return cast("io.IOBase", open(filename, **kwargs))  # noqa: SIM115
 
 
 def zipFileOrDir(filename: str) -> None:

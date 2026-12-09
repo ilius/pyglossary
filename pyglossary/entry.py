@@ -11,9 +11,9 @@ from __future__ import annotations
 
 import logging
 import os
+import pathlib
 import re
 import shutil
-import warnings
 from os.path import dirname, getsize
 from typing import TYPE_CHECKING
 
@@ -62,8 +62,7 @@ class DataEntry(BaseEntry):  # noqa: PLR0904
 	) -> None:
 		if data is not None and tmpPath:
 			os.makedirs(dirname(tmpPath), mode=0o755, exist_ok=True)
-			with open(tmpPath, "wb") as toFile:
-				toFile.write(data)
+			pathlib.Path(tmpPath).write_bytes(data)
 			data = b""
 
 		self._fname = fname
@@ -110,8 +109,7 @@ class DataEntry(BaseEntry):  # noqa: PLR0904
 				shutil.move(self._tmpPath, fpath)
 				self._tmpPath = fpath
 			else:
-				with open(fpath, "wb") as toFile:
-					toFile.write(self._data or b"")  # NESTED 4
+				pathlib.Path(fpath).write_bytes(self._data or b"")  # NESTED 4
 		except FileNotFoundError as e:
 			log.error(f"error in DataEntry.save: {e}")
 		except Exception:
@@ -165,7 +163,7 @@ class DataEntry(BaseEntry):  # noqa: PLR0904
 	def strip(self) -> None:
 		pass
 
-	def replaceInWord(self, source: str, target: str) -> None:
+	def replaceInTerm(self, source: str, target: str) -> None:
 		pass
 
 	def replaceInDefi(self, source: str, target: str) -> None:
@@ -242,7 +240,6 @@ class Entry(BaseEntry):  # noqa: PLR0904
 		defi: str = "",
 		defiFormat: str = "m",
 		byteProgress: tuple[int, int] | None = None,
-		word: MultiStr | None = None,
 	) -> None:
 		"""
 		Create a new Entry.
@@ -254,16 +251,6 @@ class Entry(BaseEntry):  # noqa: PLR0904
 			"h": html
 			"x": xdxf.
 		"""
-		if word is not None:
-			if term is not None:
-				raise ValueError("both term and word arguments passed")
-			warnings.warn(
-				"word argument is deprecated, use term argument",
-				category=DeprecationWarning,
-				stacklevel=3,
-			)
-			term = word
-
 		# memory optimization:
 		if isinstance(term, list | tuple):
 			if len(term) == 1:
@@ -407,7 +394,7 @@ class Entry(BaseEntry):  # noqa: PLR0904
 		self.editFuncDefi(str.strip)
 		self.editFuncDefi(self._stripTrailingBR)
 
-	def replaceInWord(self, source: str, target: str) -> None:
+	def replaceInTerm(self, source: str, target: str) -> None:
 		"""Replace string `source` with `target` in all terms."""
 		if isinstance(self._term, str):
 			self._term = self._term.replace(source, target)
@@ -421,7 +408,7 @@ class Entry(BaseEntry):  # noqa: PLR0904
 
 	def replace(self, source: str, target: str) -> None:
 		"""Replace string `source` with `target` in all terms and definitions."""
-		self.replaceInWord(source, target)
+		self.replaceInTerm(source, target)
 		self.replaceInDefi(source, target)
 
 	def removeEmptyAndDuplicateAltTerms(self) -> None:

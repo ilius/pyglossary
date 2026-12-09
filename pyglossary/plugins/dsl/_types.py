@@ -34,9 +34,6 @@ class TransformerType(typing.Protocol):
 	resFileSet: set[str]
 	exampleColor: str
 
-	def __init__(self) -> None:
-		pass
-
 	def end(self) -> bool: ...
 
 	def move(self, chars: int) -> None: ...
@@ -66,7 +63,6 @@ class TitleTransformerType(TransformerType, typing.Protocol):
 	"""Title Transformer Type."""
 
 	title: str
-	outputAlt: str
 
 	def addText2(self, st: str) -> None: ...
 

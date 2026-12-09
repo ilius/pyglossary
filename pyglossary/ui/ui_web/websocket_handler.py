@@ -31,7 +31,6 @@ conversion) and streams progress/log events back over WebSocket.
 
 from __future__ import annotations
 
-# mypy: ignore-errors
 import errno
 import json
 import logging

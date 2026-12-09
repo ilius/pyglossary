@@ -8,7 +8,7 @@ import html
 import unicodedata
 from collections import defaultdict
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from pyglossary.compress import compressionOpen
 from pyglossary.core import log
@@ -224,7 +224,7 @@ class Reader:
 		field_parser = FieldParser()
 
 		with compressionOpen(self._filename, mode="rt", encoding="utf-8") as fp:
-			lines = fp.readlines()
+			lines = cast("list[str]", fp.readlines())
 
 		dictionary = self._fill_dictionary(field_parser, from_lang, inverse_langs, lines)
 		translations_to_source_words = self._translations_buckets(dictionary)

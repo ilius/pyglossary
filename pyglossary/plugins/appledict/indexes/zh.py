@@ -124,7 +124,8 @@ def find_pinyin(content: str) -> str | None:
 		pinyin = next(children)  # type: ignore # noqa: PGH003
 	except StopIteration:
 		return None
-	return pinyin.text
+	text: str = pinyin.text
+	return text
 
 
 languages["zh"] = zh

@@ -34,7 +34,7 @@ def _load_beautifulsoup() -> None:
 			import BeautifulSoup  # type: ignore
 		except ImportError:
 			return
-	version: str = BeautifulSoup.__version__  # type: ignore
+	version: str = BeautifulSoup.__version__
 	if int(version.split(".", maxsplit=1)[0]) < 4:
 		raise ImportError(
 			"BeautifulSoup is too old, required at least version 4, "

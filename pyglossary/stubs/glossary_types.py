@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from collections.abc import (
 	Callable,
+	Generator,
 	Iterator,
 	Sequence,
 )
@@ -28,6 +29,7 @@ __all__ = [
 	"RawEntryType",
 	"ReaderGlossaryType",
 	"WriterGlossaryType",
+	"WriterType",
 ]
 
 type MultiStr = str | list[str]
@@ -102,10 +104,6 @@ class EntryType(Protocol):  # noqa: PLR0904
 
 	def strip(self) -> None: ...
 
-	def replaceInWord(self, source: str, target: str) -> None: ...
-
-	def replaceInDefi(self, source: str, target: str) -> None: ...
-
 	def replace(self, source: str, target: str) -> None: ...
 
 	def byteProgress(self) -> tuple[int, int] | None: ...
@@ -123,8 +121,8 @@ class EntryListType(Protocol):
 
 	def __init__(
 		self,
-		entryToRaw: Callable[[EntryType], RawEntryType],
-		entryFromRaw: Callable[[RawEntryType], EntryType],
+		encodeEntry: Callable[[EntryType], RawEntryType],
+		decodeEntry: Callable[[RawEntryType], EntryType],
 	) -> None: ...
 
 	def append(self, entry: EntryType) -> None: ...
@@ -134,8 +132,6 @@ class EntryListType(Protocol):
 	def __len__(self) -> int: ...
 
 	def __iter__(self) -> Iterator[EntryType]: ...
-
-	def hasSortKey(self) -> bool: ...
 
 	def setSortKey(
 		self,
@@ -198,8 +194,7 @@ class ReaderGlossaryType(GlossaryInfoCommonType, Protocol):
 
 	def titleTag(self, sample: str) -> str: ...
 
-	@property
-	def alts(self) -> bool: ...
+	def detectLangsFromName(self) -> None: ...
 
 	@property
 	def tmpDataDir(self) -> str: ...
@@ -214,8 +209,6 @@ class WriterGlossaryType(GlossaryInfoCommonType, Protocol):
 
 	@property
 	def filename(self) -> str: ...
-
-	def __iter__(self) -> Iterator[EntryType]: ...
 
 	def collectDefiFormat(
 		self,
@@ -256,3 +249,15 @@ class WriterGlossaryType(GlossaryInfoCommonType, Protocol):
 	def removeHtmlTagsAll(self) -> None: ...
 
 	def getConfig(self, name: str, default: Any) -> Any: ...
+
+
+class WriterType(Protocol):
+	"""Writer type for use in Glossary class."""
+
+	def __init__(self, glos: WriterGlossaryType) -> None: ...
+
+	def open(self, filename: str) -> None: ...
+
+	def write(self) -> Generator[None, EntryType | None, None]: ...
+
+	def finish(self) -> None: ...

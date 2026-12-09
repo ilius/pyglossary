@@ -11,6 +11,8 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from xml.sax.saxutils import escape, quoteattr
 
+from pyglossary.utils.link_utils import ENTRY_SCHEME
+
 from .formatter import Formatter, FormatterOwner, linkTarget
 
 if TYPE_CHECKING:
@@ -34,7 +36,6 @@ if TYPE_CHECKING:
 __all__ = ["XdxfFormatter"]
 
 _INLINE_TAGS = frozenset({"b", "i", "u", "sub", "sup", "tt", "big", "small", "span"})
-_BWORD_PREFIX = "bword://"
 
 
 class XdxfFormatter(Formatter):
@@ -85,8 +86,8 @@ class XdxfFormatter(Formatter):
 
 	def _writeLink(self, link: Link) -> None:
 		target = linkTarget(link)
-		if target.startswith(_BWORD_PREFIX):
-			keyword = target[len(_BWORD_PREFIX) :]
+		if target.startswith(ENTRY_SCHEME):
+			keyword = target[len(ENTRY_SCHEME) :]
 			self._write(f"<kref k={quoteattr(keyword)}>")
 			self._writeNodes(link.children)
 			self._write("</kref>")

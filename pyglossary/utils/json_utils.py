@@ -34,4 +34,5 @@ def dataToPrettyJson(
 
 
 def jsonToData[AnyStr: (bytes, str)](st: AnyStr) -> JsonEncodable:
-	return json.loads(st)
+	data: JsonEncodable = json.loads(st)
+	return data

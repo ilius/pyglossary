@@ -45,7 +45,7 @@ class TestSlintCompileCache(unittest.TestCase):
 		)
 		self.assertNotIn("unsendable", proc.stderr)
 
-	def test_repeated_loads_then_worker_gc(self):
+	def test_repeated_loads_then_worker_gc(self) -> None:
 		# opening/closing dialogs, then a GC on the conversion thread
 		self.assertCleanRun("""
 		for name in ("dialogs.slint", "main_window.slint"):
@@ -56,7 +56,7 @@ class TestSlintCompileCache(unittest.TestCase):
 		gcOnWorker()
 		""")
 
-	def test_clear_cache_then_main_gc_then_worker_gc(self):
+	def test_clear_cache_then_main_gc_then_worker_gc(self) -> None:
 		# the UI._shutdown sequence
 		self.assertCleanRun("""
 		utils.load_slint("dialogs.slint")

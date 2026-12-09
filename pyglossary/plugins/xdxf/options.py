@@ -31,7 +31,7 @@ optionsProp: dict[str, Option] = {
 		maxim=10000,
 		step=10,
 	),
-	"word_title": BoolOption(
+	"term_title": BoolOption(
 		comment="Add headwords title to beginning of definition",
 	),
 	"pron_color": StrOption(

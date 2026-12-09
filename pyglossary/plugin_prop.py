@@ -27,7 +27,6 @@ and instantiate the correct plugin for a file extension or format name.
 from __future__ import annotations
 
 import logging
-import warnings
 from typing import TYPE_CHECKING
 
 from . import core
@@ -102,9 +101,9 @@ class PluginProp:  # noqa: PLR0904
 
 	def __init__(self) -> None:
 		self._mod: Any
-		self._Reader: Any
+		self._Reader: type | None
 		self._ReaderLoaded: bool
-		self._Writer: Any
+		self._Writer: type | None
 		self._WriterLoaded: bool
 
 		self._moduleName: str
@@ -121,18 +120,18 @@ class PluginProp:  # noqa: PLR0904
 		self._sortKeyName: str | None
 		self._canRead: bool
 		self._canWrite: bool
-		self._readOptions: dict[str, Any]
-		self._writeOptions: dict[str, Any]
-		self._readCompressions: list[str]
-		self._readDepends: dict[str, str]
-		self._writeDepends: dict[str, str]
+		self._readOptions: dict[str, Any] | None
+		self._writeOptions: dict[str, Any] | None
+		self._readCompressions: list[str] | None
+		self._readDepends: dict[str, str] | None
+		self._writeDepends: dict[str, str] | None
 
 	@classmethod
 	def fromDict(
-		cls: type,
+		cls: type[PluginProp],
 		attrs: dict[str, Any],
 		modulePath: str,
-	) -> None:
+	) -> PluginProp:
 		self = cls()
 		self._mod = None
 		self._Reader = None
@@ -167,7 +166,7 @@ class PluginProp:  # noqa: PLR0904
 		return self
 
 	@classmethod
-	def fromModule(cls: type, mod: Any) -> PluginProp:
+	def fromModule(cls: type[PluginProp], mod: Any) -> PluginProp:
 		self = cls()
 		self._mod = mod
 		self._Reader = None
@@ -184,15 +183,7 @@ class PluginProp:  # noqa: PLR0904
 
 		self._enable = getattr(mod, "enable", True)
 		self._lname = mod.lname
-		if hasattr(mod, "name"):
-			self._name = mod.name
-		else:
-			self._name = mod.format
-			warnings.warn(
-				"`format` variable in plugin is deprecated, rename it to `name`",
-				category=DeprecationWarning,
-				stacklevel=2,
-			)
+		self._name = mod.name
 		self._description = mod.description
 		self._extensions = list(mod.extensions)
 		self._extensionCreate = getattr(mod, "extensionCreate", "")
@@ -305,7 +296,7 @@ class PluginProp:  # noqa: PLR0904
 	def readerClass(self) -> type | None:
 		if self._ReaderLoaded:
 			return self._Reader
-		cls = getattr(self.module, "Reader", None)
+		cls: type | None = getattr(self.module, "Reader", None)
 		self._Reader = cls
 		self._ReaderLoaded = True
 		if cls is not None and core.isDebug():
@@ -316,7 +307,7 @@ class PluginProp:  # noqa: PLR0904
 	def writerClass(self) -> type | None:
 		if self._WriterLoaded:
 			return self._Writer
-		cls = getattr(self.module, "Writer", None)
+		cls: type | None = getattr(self.module, "Writer", None)
 		self._Writer = cls
 		self._WriterLoaded = True
 		if cls is not None and core.isDebug():

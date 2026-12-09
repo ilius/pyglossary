@@ -42,7 +42,8 @@ __all__ = [
 
 
 def read_byte(fp: IO[bytes]) -> int:
-	return struct.unpack(">b", fp.read(1))[0]
+	value: int = struct.unpack(">b", fp.read(1))[0]
+	return value
 
 
 def read_bool(fp: IO[bytes]) -> bool:
@@ -50,19 +51,23 @@ def read_bool(fp: IO[bytes]) -> bool:
 
 
 def read_short(fp: IO[bytes]) -> int:
-	return struct.unpack(">h", fp.read(2))[0]
+	value: int = struct.unpack(">h", fp.read(2))[0]
+	return value
 
 
 def read_int(fp: IO[bytes]) -> int:
-	return struct.unpack(">i", fp.read(4))[0]
+	value: int = struct.unpack(">i", fp.read(4))[0]
+	return value
 
 
 def read_long(fp: IO[bytes]) -> int:
-	return struct.unpack(">q", fp.read(8))[0]
+	value: int = struct.unpack(">q", fp.read(8))[0]
+	return value
 
 
 def read_float(fp: IO[bytes]) -> float:
-	return struct.unpack(">f", fp.read(4))[0]
+	value: float = struct.unpack(">f", fp.read(4))[0]
+	return value
 
 
 def read_string(fp: IO[bytes]) -> str:

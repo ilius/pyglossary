@@ -436,13 +436,14 @@ class Reader:
 			log.error(f"Data file is corrupted. Word {b_term!r}")
 			return None
 
-		term: str | list[str] = b_term.decode("utf-8", errors=unicode_errors)
+		term_str = b_term.decode("utf-8", errors=unicode_errors)
+		term: str | list[str] = term_str
 		try:
 			alts = self._synDict[entryIndex]
 		except KeyError:  # synDict is dict
 			pass
 		else:
-			term = [term] + alts
+			term = [term_str, *alts]
 
 		defi, defiFormat = self.renderRawDefiList(
 			rawDefiList,

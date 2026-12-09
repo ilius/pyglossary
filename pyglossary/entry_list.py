@@ -48,16 +48,16 @@ class EntryList:
 
 	def __init__(
 		self,
-		entryToRaw: Callable[[EntryType], RawEntryType],
-		entryFromRaw: Callable[[RawEntryType], EntryType],
+		encodeEntry: Callable[[EntryType], RawEntryType],
+		decodeEntry: Callable[[RawEntryType], EntryType],
 	) -> None:
 		self._l: list[RawEntryType] = []
-		self._entryToRaw = entryToRaw
-		self._entryFromRaw = entryFromRaw
+		self._encodeEntry = encodeEntry
+		self._decodeEntry = decodeEntry
 		self._sortKey: Callable[[RawEntryType], Any] | None = None
 
 	def append(self, entry: EntryType) -> None:
-		self._l.append(self._entryToRaw(entry))
+		self._l.append(self._encodeEntry(entry))
 
 	def clear(self) -> None:
 		self._l.clear()
@@ -66,9 +66,9 @@ class EntryList:
 		return len(self._l)
 
 	def __iter__(self) -> Iterator[EntryType]:
-		entryFromRaw = self._entryFromRaw
+		decodeEntry = self._decodeEntry
 		for rawEntry in self._l:
-			yield entryFromRaw(rawEntry)
+			yield decodeEntry(rawEntry)
 
 	def hasSortKey(self) -> bool:
 		return bool(self._sortKey)

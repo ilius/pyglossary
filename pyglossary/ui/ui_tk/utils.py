@@ -1,4 +1,3 @@
-# mypy: ignore-errors
 #
 # Copyright © 2026 Saeed Rasooli <saeed.gnu@gmail.com> (ilius)
 #
@@ -37,6 +36,7 @@ __all__ = [
 	"decodeGeometry",
 	"encodeGeometry",
 	"encodeLocation",
+	"getThemeColors",
 	"newButton",
 	"newLabelWithImage",
 	"newReadOnlyText",

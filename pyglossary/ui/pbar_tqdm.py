@@ -1,5 +1,3 @@
-# mypy: ignore-errors
-
 """
 ``tqdm``-based progress bar adapter for glossary conversion.
 

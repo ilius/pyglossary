@@ -211,11 +211,11 @@ def getRunner(
 			except ImportError as e:  # noqa: PERF203
 				log.error(str(e))
 			else:
-				return uiClass(**uiArgs).run
+				return cast("Callable[..., Any] | None", uiClass(**uiArgs).run)
 		log.error(
 			"no user interface module found! "
 			f'try "{sys.argv[0]} -h" to see command line usage',
 		)
 		return None
 
-	return ui_loaders[ui_type]()(**uiArgs).run
+	return cast("Callable[..., Any] | None", ui_loaders[ui_type]()(**uiArgs).run)

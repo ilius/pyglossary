@@ -14,8 +14,7 @@ from typing import TYPE_CHECKING, cast
 
 if TYPE_CHECKING:
 	from collections.abc import Generator
-
-	from lxml import builder
+	from typing import Any
 
 	from pyglossary.stubs.glossary_types import EntryType, WriterGlossaryType
 
@@ -67,7 +66,7 @@ class Writer:
 
 	def writeInfo(
 		self,
-		maker: builder.ElementMaker,
+		maker: Any,
 		pretty: bool,
 	) -> None:
 		from lxml import etree as ET
@@ -107,7 +106,7 @@ class Writer:
 
 	def writeDataEntry(
 		self,
-		maker: builder.ElementMaker,  # noqa: ARG002
+		maker: Any,  # noqa: ARG002
 		entry: EntryType,
 	) -> None:
 		entry.save(self._resDir)
@@ -122,7 +121,7 @@ class Writer:
 		# )
 
 	def write(self) -> Generator[None, EntryType, None]:
-		from lxml import builder
+		from lxml import builder  # type: ignore[attr-defined]
 		from lxml import etree as ET
 
 		file = self._file

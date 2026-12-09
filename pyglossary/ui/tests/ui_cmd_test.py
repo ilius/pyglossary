@@ -1,4 +1,3 @@
-# mypy: ignore-errors
 """
 Integration-style tests for :mod:`pyglossary.ui.ui_cmd`.
 

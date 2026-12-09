@@ -143,7 +143,7 @@ class Reader:
 		linksDict: dict[str, str] = {}
 		term = ""
 		entryCount = 0
-		for b_term, b_defi in mdx.items():
+		for b_term, b_defi in mdx.items():  # type: ignore[no-untyped-call]
 			term = b_term.decode("utf-8")
 			defi = b_defi.decode("utf-8").strip()
 			if defi.startswith("@@@LINK="):
@@ -178,7 +178,7 @@ class Reader:
 	def _fixInternalLink(self, match: re.Match[str]) -> str:
 		quote = match.group("q")
 		target = self._decodeLinkTarget(match.group("target"))
-		return f"href={quote}bword://{target}{quote}"
+		return f"href={quote}entry://{target}{quote}"
 
 	def fixDefi(self, defi: str) -> str:
 		defi = self._re_internal_link.sub(self._fixInternalLink, defi)
@@ -217,7 +217,7 @@ class Reader:
 
 		glos = self._glos
 		linksDict = self._linksDict
-		for b_term, b_defi in mdx.items():
+		for b_term, b_defi in mdx.items():  # type: ignore[no-untyped-call]
 			term = b_term.decode("utf-8")
 			defi = b_defi.decode("utf-8").strip()
 			if defi.startswith("@@@LINK="):
@@ -253,7 +253,7 @@ class Reader:
 	def _iterMddEntries(self) -> Iterator[EntryType]:
 		for mdd in self._mdd:
 			try:
-				for b_fname, b_data in mdd.items():
+				for b_fname, b_data in mdd.items():  # type: ignore[no-untyped-call]
 					fname = toStr(b_fname)
 					fname = fname.replace("\\", os.sep).lstrip(os.sep)
 					yield self._glos.newDataEntry(fname, b_data)

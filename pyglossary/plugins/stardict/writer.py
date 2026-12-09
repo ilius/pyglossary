@@ -33,7 +33,7 @@ from pyglossary.utils.text_utils import uint32ToBytes, uint64ToBytes
 
 if TYPE_CHECKING:
 	import io
-	from collections.abc import Callable, Generator
+	from collections.abc import Callable, Generator, Sequence
 
 	from pyglossary.langs import Lang
 	from pyglossary.plugins.stardict.sd_types import T_SdList
@@ -234,6 +234,9 @@ class Writer:
 			pass  # "Directory not empty" or "Permission denied"
 
 	def fixDefi(self, defi: str, defiFormat: str) -> bytes:
+		from pyglossary.utils.link_utils import to_legacy_links
+
+		defi = to_legacy_links(defi)
 		# for StarDict 3.0:
 		if self._stardict_client and defiFormat == "h":
 			defi = self._p_pattern.sub("\\2<br>", defi)
@@ -339,7 +342,7 @@ class Writer:
 
 	def _writeMultipartMain(
 		self,
-		makeDictBlock: Callable[[EntryType], tuple[bytes, tuple[bytes, ...]]],
+		makeDictBlock: Callable[[EntryType], tuple[bytes, Sequence[bytes]]],
 	) -> Generator[None, EntryType, None]:
 		dictMarkToBytes = self.dictMarkToBytesFunc()
 		dictMarkMax = self.dictMarkMax()
@@ -388,7 +391,7 @@ class Writer:
 
 	def _writeMultipart(
 		self,
-		makeDictBlock: Callable[[EntryType], tuple[bytes, tuple[bytes, ...]]],
+		makeDictBlock: Callable[[EntryType], tuple[bytes, Sequence[bytes]]],
 	) -> Generator[None, EntryType, None]:
 		try:
 			yield from self._writeMultipartMain(makeDictBlock)
@@ -429,7 +432,7 @@ class Writer:
 	def _generalDictBlock(
 		self,
 		entry: EntryType,
-	) -> tuple[bytes, tuple[bytes, ...]]:
+	) -> tuple[bytes, Sequence[bytes]]:
 		defiFormat = entry.detectDefiFormat("m")  # call no more than once
 		b_defi = self.fixDefi(entry.defi, defiFormat)
 		return defiFormat.encode("ascii") + b_defi + b"\x00", entry.lb_term

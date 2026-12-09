@@ -1,4 +1,3 @@
-# mypy: ignore-errors
 #
 # Copyright © 2025 Saeed Rasooli <saeed.gnu@gmail.com> (ilius)
 #
@@ -662,7 +661,7 @@ progressbar, progressbar progress, progressbar trough
 			ext = ext.rstrip("/")
 			if not ext:
 				ext = plugin.ext
-		if ext and ext[0] not in (".", "-"):
+		if ext and ext[0] not in {".", "-"}:
 			ext = "." + ext
 		inPath = self.inputFileBox.get_text()
 		stem = splitext(basename(inPath))[0] if inPath else ""
@@ -696,7 +695,7 @@ progressbar, progressbar progress, progressbar trough
 			inPath = urlToPath(inPath)
 			entry.set_text(inPath)
 
-		if self.config["ui_autoSetFormat"] and not inFormat:
+		if self.config["ui.auto_set_format"] and not inFormat:
 			try:
 				inputArgs = Glossary.detectInputFormat(inPath)
 			except Error:
@@ -723,7 +722,7 @@ progressbar, progressbar progress, progressbar trough
 			outPath = urlToPath(outPath)
 			entry.set_text(outPath)
 
-		if self.config["ui_autoSetFormat"] and not outFormat:
+		if self.config["ui.auto_set_format"] and not outFormat:
 			try:
 				outputArgs = Glossary.detectOutputFormat(
 					filename=outPath,

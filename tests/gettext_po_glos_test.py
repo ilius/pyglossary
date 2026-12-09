@@ -7,6 +7,8 @@ from os.path import abspath, dirname, isdir, isfile, join
 rootDir = dirname(dirname(abspath(__file__)))
 sys.path.insert(0, rootDir)
 
+import pathlib
+
 from glossary_v2_test import (
 	ConvertArgs,
 	Glossary,
@@ -35,40 +37,44 @@ class TestGlossaryGetttestPo(TestGlossaryBase):
 			"4-en-en.po.txt",
 			"5-en-en-context-plural.po",
 			"5-en-en-context-plural.po.txt",
-			"5-en-en-context-plural-no-alts.po.txt",
 		}
 		self.dataFileCRC32 |= {
-			"100-en-fa.po": "694de186",
-			"100-en-fa.po.txt": "f0c3ea53",
+			"100-en-fa.po": "98a80e5f",
+			"100-en-fa.po.txt": "c4dfb907",
 		}
 
 		os.environ["CALC_FILE_SIZE"] = "1"
 
-	def convert_txt_po(self, fname, fname2, **convertArgs):
+	def convert_txt_po(self, fname, fname2, sha1sum=None, **convertArgs):
 		self.convert(
 			f"{fname}.txt",
 			f"{fname}-2.po",
-			compareText=f"{fname2}.po",
+			compareText="" if sha1sum else f"{fname2}.po",
+			sha1sum=sha1sum,
 			**convertArgs,
 		)
 
-	def convert_po_txt(self, fname, fname2, **convertArgs):
+	def convert_po_txt(self, fname, fname2, sha1sum=None, **convertArgs):
 		self.convert(
 			f"{fname}.po",
 			f"{fname}-2.txt",
-			compareText=f"{fname2}.txt",
+			compareText="" if sha1sum else f"{fname2}.txt",
+			sha1sum=sha1sum,
 			**convertArgs,
 		)
 
 	def test_convert_txt_po_1(self):
-		self.convert_txt_po("100-en-fa", "100-en-fa")
+		self.convert_txt_po(
+			"100-en-fa", "100-en-fa", sha1sum="5249ba46c8ecc49402a91dd4b630663529bfdbd9"
+		)
 
 	# TODO
 	def test_convert_po_txt_1(self):
 		self.convert_po_txt(
-			"100-en-fa",
+			"6-en-fa",
 			"100-en-fa.po",
 			infoOverride={"input_file_size": None},
+			sha1sum="f4ab0d9cea0fda45d57974766841a8476e35d6c5",
 		)
 
 	def test_convert_po_txt_local(self):
@@ -78,11 +84,10 @@ class TestGlossaryGetttestPo(TestGlossaryBase):
 			infoOverride={"input_file_size": None},
 		)
 
-	def test_convert_po_txt_no_alts(self):
+	def test_convert_po_txt(self):
 		self.convert_po_txt(
 			"4-en-en",
 			"4-en-en.po",
-			config={"enable_alts": False},
 			infoOverride={"input_file_size": None},
 		)
 
@@ -93,20 +98,13 @@ class TestGlossaryGetttestPo(TestGlossaryBase):
 			infoOverride={"input_file_size": None},
 		)
 
-	def test_convert_po_txt_context_plural_no_alts(self):
-		self.convert_po_txt(
-			"5-en-en-context-plural",
-			"5-en-en-context-plural-no-alts.po",
-			config={"enable_alts": False},
-			infoOverride={"input_file_size": None},
-		)
-
 	def test_reader_unterminated_quote(self):
 		from pyglossary.plugins.gettext_po.reader import Reader
 
 		inputFilename = self.newTempFilePath("4-en-en-unterminated.po")
-		with open(inputFilename, mode="w", encoding="utf-8") as file:
-			file.write('msgid "unterminated\nmsgstr "value"\n')
+		pathlib.Path(inputFilename).write_text(
+			'msgid "unterminated\nmsgstr "value"\n', encoding="utf-8"
+		)
 
 		reader = Reader(Glossary())
 		reader.open(inputFilename)
@@ -174,8 +172,9 @@ class TestGlossaryGetttestPo(TestGlossaryBase):
 			inputFilename,
 		)
 		os.makedirs(join(f"{inputFilename}_res", "sub"))
-		with open(join(f"{inputFilename}_res", "sub", "image.png"), "wb") as file:
-			file.write(b"image")
+		pathlib.Path(join(f"{inputFilename}_res", "sub", "image.png")).write_bytes(
+			b"image"
+		)
 
 		outputFilename = self.newTempFilePath("4-en-en-res-out.po")
 		glos = self.glos = Glossary(ui=DummyUI())

@@ -16,7 +16,7 @@ writeFormat = appledict_bin_writer.name
 
 
 class TestGlossaryAppleDictBinWriter(TestGlossaryBase):
-	def setUp(self):
+	def setUp(self) -> None:
 		super().setUp()
 		self.pluginAdded = writeFormat not in Glossary.plugins
 		if self.pluginAdded:
@@ -28,13 +28,13 @@ class TestGlossaryAppleDictBinWriter(TestGlossaryBase):
 				writeFormat
 			].getWriteOptions()
 
-	def tearDown(self):
+	def tearDown(self) -> None:
 		if self.pluginAdded:
 			Glossary.plugins.pop(writeFormat, None)
 			Glossary.formatsWriteOptions.pop(writeFormat, None)
 		super().tearDown()
 
-	def test_convert_txt_to_appledict_bin(self):
+	def test_convert_txt_to_appledict_bin(self) -> None:
 		inputFilePath = join(testLocalDataDir, "21-en-en-appledict-src.txt")
 		outputDirPath = self.newTempFilePath("21-en-en-appledict-src.dictionary")
 		self.glos = Glossary()
@@ -69,7 +69,7 @@ class TestGlossaryAppleDictBinWriter(TestGlossaryBase):
 		for term in ("plain", "green", "margins", "xhtml", "links"):
 			self.assertIn(f"{term}\t", text)
 
-	def test_convert_appledict_to_appledict_bin_resources(self):
+	def test_convert_appledict_to_appledict_bin_resources(self) -> None:
 		inputDirPath = join(testLocalDataDir, "6-en-en-appledict")
 		outputDirPath = self.newTempFilePath("6-en-en-appledict-bin.dictionary")
 		self.glos = Glossary()

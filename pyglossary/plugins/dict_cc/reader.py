@@ -56,7 +56,10 @@ class Reader:
 		self._cur.execute(
 			"select count(distinct term1)+count(distinct term2) from main_ft",
 		)
-		return self._cur.fetchone()[0]
+		row = self._cur.fetchone()
+		assert row is not None
+		value: int = row[0]
+		return value
 
 	@staticmethod
 	def makeList(
@@ -121,7 +124,7 @@ class Reader:
 			hf.write(repr(trans) + " ")
 		else:
 			with hf.element("big"):
-				with hf.element("a", href=f"bword://{trans}"):
+				with hf.element("a", href=f"entry://{trans}"):
 					hf.write("⏎")
 
 	def iterRows(

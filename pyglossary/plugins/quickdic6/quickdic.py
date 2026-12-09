@@ -74,7 +74,7 @@ class QuickDic:
 	def _insert_synonyms(
 		tokens: list[TokenType],
 		comparator: Comparator,
-		synonyms: dict[str, str],
+		synonyms: dict[str, list[str]],
 	) -> None:
 		if not synonyms:
 			return
@@ -142,7 +142,7 @@ class QuickDic:
 		long_name: str,
 		iso: str,
 		normalizer_rules: str,
-		synonyms: dict[str, str] | None = None,
+		synonyms: dict[str, list[str]] | None = None,
 	) -> None:
 		swap_flag = False
 		comparator = Comparator(iso, normalizer_rules, self.version)

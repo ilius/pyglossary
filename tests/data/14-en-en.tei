@@ -34,9 +34,9 @@
           <cit type="trans">
             <quote>desert</quote><quote>forsake</quote>
             <gramGrp><pos>v</pos></gramGrp><usg>formal</usg>
-            <note>Stronger than <ref target="bword://leave">leave</ref>.</note>
+            <note>Stronger than <ref target="entry://leave">leave</ref>.</note>
           </cit>
-          <ref target="bword://abandonment">abandonment</ref>
+          <ref target="entry://abandonment">abandonment</ref>
           <xr><ref target="https://example.com/abandon">external</ref></xr>
         </sense>
         <sense>
@@ -92,7 +92,7 @@
         <sense>
           <def>a young person</def>
           <cit type="trans"><quote>youngster</quote></cit>
-          <ref target="bword://adult">adult</ref>
+          <ref target="entry://adult">adult</ref>
         </sense>
         <sense><def>a son or daughter</def><cit type="trans"><quote>offspring</quote></cit></sense>
       </entry>
@@ -102,7 +102,7 @@
         <sense>
           <def>standards for judging something</def><def>a standard</def>
           <cit type="trans"><quote>standards</quote><quote>tests</quote></cit>
-          <note type="hint">The singular is <ref target="bword://criterion">criterion</ref>.</note>
+          <note type="hint">The singular is <ref target="entry://criterion">criterion</ref>.</note>
         </sense>
       </entry>
       <entry>
@@ -112,7 +112,7 @@
           <def>a domesticated mammal</def>
           <cit type="trans"><quote>canine</quote></cit>
           <cit type="example"><quote>The dog barked.</quote><usg>informal</usg></cit>
-          <xr><ref target="bword://puppy">puppy</ref></xr>
+          <xr><ref target="entry://puppy">puppy</ref></xr>
         </sense>
         <sense><def>an unpleasant person</def><cit type="trans"><quote>scoundrel</quote></cit><usg>archaic</usg><note type="pos">noun</note><note type="gram">dated</note><note type="status">dated</note><note type="editor">Use with care.</note></sense>
       </entry>

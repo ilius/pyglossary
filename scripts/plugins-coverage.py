@@ -133,7 +133,7 @@ def collectRows(
 			continue
 		if not plugin.enable:
 			continue
-		if plugin.lname in (
+		if plugin.lname in {
 			"html_dir",
 			"almaany",
 			"makindo_medical",
@@ -142,7 +142,7 @@ def collectRows(
 			"wordset",
 			"anki_apkg",
 			"dikt_json",
-		):
+		}:
 			continue
 
 		testFiles = findTestFiles(plugin, knownStems)

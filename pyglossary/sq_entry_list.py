@@ -49,16 +49,16 @@ class SqEntryList:
 
 	def __init__(  # noqa: PLR0913
 		self,
-		entryToRaw: Callable[[EntryType], RawEntryType],
-		entryFromRaw: Callable[[RawEntryType], EntryType],
+		encodeEntry: Callable[[EntryType], RawEntryType],
+		decodeEntry: Callable[[RawEntryType], EntryType],
 		database: str,
 		create: bool = True,
 	) -> None:
 		"""sqliteSortKey[i] == (name, type, valueFunc)."""
 		import sqlite3
 
-		self._entryToRaw = entryToRaw
-		self._entryFromRaw = entryFromRaw
+		self._encodeEntry = encodeEntry
+		self._decodeEntry = decodeEntry
 		self._database = database
 
 		self._con: sqlite3.Connection | None = sqlite3.connect(database)
@@ -120,10 +120,10 @@ class SqEntryList:
 		return self._len
 
 	def _encode(self, entry: EntryType) -> bytes:
-		return b"\x00".join(self._entryToRaw(entry))
+		return b"\x00".join(self._encodeEntry(entry))
 
 	def _decode(self, data: bytes) -> EntryType:
-		return self._entryFromRaw(data.split(b"\x00"))
+		return self._decodeEntry(data.split(b"\x00"))
 
 	def append(self, entry: EntryType) -> None:
 		self._cur.execute(  # type: ignore

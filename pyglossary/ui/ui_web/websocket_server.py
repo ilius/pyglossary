@@ -31,7 +31,6 @@ control and log streaming.
 
 from __future__ import annotations
 
-# mypy: ignore-errors
 import json
 import secrets
 import sys

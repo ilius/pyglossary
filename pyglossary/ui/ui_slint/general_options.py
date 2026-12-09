@@ -29,9 +29,8 @@ class GeneralOptionsDialog:
 	configParamDefaults: dict[str, bool] = {
 		"save_info_json": False,
 		"lower": False,
-		"skip_resources": False,
+		"resources": True,
 		"rtl": False,
-		"enable_alts": True,
 		"cleanup": True,
 		"remove_html_all": True,
 		"extract_inline_html_images": False,

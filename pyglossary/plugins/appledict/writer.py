@@ -28,6 +28,7 @@ against the Jing RELAX NG schema when enabled.
 from __future__ import annotations
 
 import os
+import pathlib
 import pkgutil
 import shutil
 import sys
@@ -217,7 +218,7 @@ def _format_default_prefs(default_prefs: dict[str, Any] | None) -> str:
 	).strip()
 
 
-def _write_css(fname: str, css_file: str) -> None:
+def _write_css(fname: str, css_file: str | None) -> None:
 	with open(fname, mode="wb") as toFile:
 		if css_file:
 			with open(css_file, mode="rb") as fromFile:
@@ -233,15 +234,16 @@ def _write_css(fname: str, css_file: str) -> None:
 
 
 def _write_makefile(fname: str, fileNameBase: str) -> None:
-	with open(fname, mode="w", encoding="utf-8") as toFile:
-		toFile.write(
-			toStr(
-				pkgutil.get_data(
-					__name__,
-					"templates/Makefile",
-				),
-			).format(dict_name=fileNameBase),
-		)
+	data = pkgutil.get_data(
+		__name__,
+		"templates/Makefile",
+	)
+	if data is None:
+		raise RuntimeError("failed to load templates/Makefile")
+	pathlib.Path(fname).write_text(
+		toStr(data).format(dict_name=fileNameBase),
+		encoding="utf-8",
+	)
 
 
 def _write_plist(  # noqa: PLR0913
@@ -256,35 +258,36 @@ def _write_plist(  # noqa: PLR0913
 ) -> None:
 	# if DCSDictionaryXSL provided but DCSDictionaryDefaultPrefs <dict/> not
 	# present in Info.plist, Dictionary.app will crash.
-	with open(fname, mode="w", encoding="utf-8") as toFile:
-		frontMatterReferenceID = (
-			"<key>DCSDictionaryFrontMatterReferenceID</key>\n"
-			"\t<string>front_back_matter</string>"
-			if front_back_matter
-			else ""
-		)
-		bundle_id = glos.getInfo("CFBundleIdentifier")
-		if not bundle_id:
-			bundle_id = fileNameBase.replace(" ", "")
-		toFile.write(
-			toStr(
-				pkgutil.get_data(
-					__name__,
-					"templates/Info.plist",
-				),
-			).format(
-				# identifier must be unique
-				CFBundleIdentifier=bundle_id,
-				CFBundleDisplayName=glos.getInfo("name"),
-				CFBundleName=fileNameBase,
-				DCSDictionaryCopyright=copyright_,
-				DCSDictionaryManufacturerName=glos.author,
-				DCSDictionaryXSL=basename(xsl) if xsl else "",
-				DCSDictionaryDefaultPrefs=_format_default_prefs(default_prefs),
-				DCSDictionaryPrefsHTML=basename(prefs_html) if prefs_html else "",
-				DCSDictionaryFrontMatterReferenceID=frontMatterReferenceID,
-			),
-		)
+	frontMatterReferenceID = (
+		"<key>DCSDictionaryFrontMatterReferenceID</key>\n"
+		"\t<string>front_back_matter</string>"
+		if front_back_matter
+		else ""
+	)
+	bundle_id = glos.getInfo("CFBundleIdentifier")
+	if not bundle_id:
+		bundle_id = fileNameBase.replace(" ", "")
+	data = pkgutil.get_data(
+		__name__,
+		"templates/Info.plist",
+	)
+	if data is None:
+		raise RuntimeError("failed to load templates/Info.plist")
+	pathlib.Path(fname).write_text(
+		toStr(data).format(
+			# identifier must be unique
+			CFBundleIdentifier=bundle_id,
+			CFBundleDisplayName=glos.getInfo("name"),
+			CFBundleName=fileNameBase,
+			DCSDictionaryCopyright=copyright_,
+			DCSDictionaryManufacturerName=glos.author,
+			DCSDictionaryXSL=basename(xsl) if xsl else "",
+			DCSDictionaryDefaultPrefs=_format_default_prefs(default_prefs),
+			DCSDictionaryPrefsHTML=basename(prefs_html) if prefs_html else "",
+			DCSDictionaryFrontMatterReferenceID=frontMatterReferenceID,
+		),
+		encoding="utf-8",
+	)
 
 
 class Writer:
@@ -307,12 +310,12 @@ class Writer:
 
 	_clean_html: bool = True
 	_css: str = ""
-	_xsl: str = ""
+	_xsl_path: str = ""
 	_default_prefs: dict[str, Any] | None = None
 	_prefs_html: str = ""
 	_front_back_matter: str = ""
 	_jing: bool = False
-	_indexes: str = ""  # FIXME: rename to indexes_lang?
+	_index_lang: str = ""
 
 	def __init__(self, glos: WriterGlossaryType) -> None:
 		self._glos = glos
@@ -331,12 +334,12 @@ class Writer:
 
 		glos = self._glos
 		css: str | None = self._css
-		xsl: str | None = self._xsl
+		xsl: str | None = self._xsl_path
 		default_prefs = self._default_prefs
 		prefs_html: str | None = self._prefs_html
 		front_back_matter: str | None = self._front_back_matter
 		jing = self._jing
-		indexes = self._indexes
+		index_lang = self._index_lang
 
 		xdxf_to_html = XdxfTransformer(encoding="utf-8")
 
@@ -352,7 +355,7 @@ class Writer:
 		front_back_matter = _abspath_or_None(front_back_matter)
 
 		generate_id = id_generator()
-		generate_indexes = indexes_generator(indexes)
+		generate_indexes = indexes_generator(index_lang)
 
 		myResDir = join(dirname, "OtherResources")
 		if not isdir(myResDir):

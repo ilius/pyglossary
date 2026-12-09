@@ -7,6 +7,8 @@ from os.path import abspath, dirname, join
 rootDir = dirname(dirname(abspath(__file__)))
 sys.path.insert(0, rootDir)
 
+import pathlib
+
 from glossary_v2_test import TestGlossaryBase
 
 from pyglossary.glossary_v2 import ConvertArgs, Glossary
@@ -18,17 +20,17 @@ class TestGlossaryDSL(TestGlossaryBase):
 		TestGlossaryBase.__init__(self, *args, **kwargs)
 
 		self.dataFileCRC32 |= {
-			"dsl/100-RussianAmericanEnglish-ru-en.dsl": "c24491e0",
-			"dsl/100-RussianAmericanEnglish-ru-en-v3.txt": "43b6d58e",
-			"dsl/001-empty-lines-br.dsl": "6f2fca1a",
-			"dsl/001-empty-lines-br.txt": "74e578ff",
-			"dsl/002-m-tag_multiline-paragraph.dsl": "334079e3",
-			"dsl/002-m-tag_multiline-paragraph-v2.txt": "d5001afd",
-			"dsl/003-ref-target-c.dsl": "9c1396c4",
-			"dsl/003-ref-target-c.txt": "ab41cedf",
-			"dsl/006-include/included.dsl": "10ef1018",
-			"dsl/006-include/main.dsl": "8325d538",
-			"dsl/006-include/main.txt": "d7ed9f2b",
+			"1-RussianAmericanEnglish-ru-en.dsl": "c24491e0",
+			"1-RussianAmericanEnglish-ru-en-v3.txt": "c62db671",
+			"1-empty-lines-br.dsl": "6f2fca1a",
+			"1-empty-lines-br.txt": "74e578ff",
+			"2-m-tag_multiline-paragraph.dsl": "334079e3",
+			"2-m-tag_multiline-paragraph-v2.txt": "d5001afd",
+			"3-ref-target-c.dsl": "9c1396c4",
+			"3-ref-target-c.txt": "b7aed190",
+			"6-dsl-include/included.dsl": "10ef1018",
+			"6-dsl-include/main.dsl": "8325d538",
+			"6-dsl-include/main.txt": "d7ed9f2b",
 		}
 
 	def convert_string_dsl_txt(
@@ -40,8 +42,7 @@ class TestGlossaryDSL(TestGlossaryBase):
 	):
 		dsl_fname = self.newTempFilePath("string.dsl")
 		txt_fname = self.newTempFilePath("string.txt")
-		with open(dsl_fname, "w", encoding="utf-8") as file:
-			file.write(dsl)
+		pathlib.Path(dsl_fname).write_text(dsl, encoding="utf-8")
 
 		glos = self.glos = Glossary()
 		# glos.config = config
@@ -68,23 +69,23 @@ class TestGlossaryDSL(TestGlossaryBase):
 
 		self.assertEqual(txtExpected, txtActual)
 
-	def convert_dsl_txt(self, fname, fname2, **convertArgs):
+	def convert_dsl_txt(self, fname, fname2, sha1sum=None, **convertArgs):
 		self.convert(
-			f"dsl/{fname}.dsl",
+			f"{fname}.dsl",
 			f"{fname}-2.txt",
-			compareText=f"dsl/{fname2}.txt",
+			compareText="" if sha1sum else f"{fname2}.txt",
+			sha1sum=sha1sum,
 			**convertArgs,
 		)
 
 	def test_include(self):
-		dirName = "dsl/006-include"
+		dirName = "6-dsl-include"
 		fname = "main"
 		files = ["included.dsl", "main.dsl"]
 
 		inputDirPath = self.downloadDir(dirName, files)
 		inputFilePath = join(inputDirPath, f"{fname}.dsl")
 		outputFilePath = self.newTempFilePath(f"{fname}-2.txt")
-		expectedOutputFilePath = self.downloadFile(join(dirName, f"{fname}.txt"))
 		self.glos = Glossary()
 		result = self.glos.convert(
 			ConvertArgs(
@@ -95,9 +96,9 @@ class TestGlossaryDSL(TestGlossaryBase):
 		self.assertIsNotNone(result)
 		self.assertEqual(result, outputFilePath)
 
-		self.compareTextFiles(
+		self.compareFileSha1(
 			outputFilePath,
-			expectedOutputFilePath,
+			"d4f33ced87db6290a540e74f68425605ac6eb1ed",
 		)
 
 	def test_companion_file_headers_do_not_overwrite_main_info(self):
@@ -111,8 +112,7 @@ class TestGlossaryDSL(TestGlossaryBase):
 			'#CONTENTS_LANGUAGE "German"\n\nabbr\n\tabbreviation\n',
 		}
 		for name, text in files.items():
-			with open(join(self.tempDir, name), "w", encoding="utf-8") as file:
-				file.write(text)
+			pathlib.Path(join(self.tempDir, name)).write_text(text, encoding="utf-8")
 		glos = self.glos = Glossary()
 		glos.directRead(join(self.tempDir, "main.dsl"))
 		terms = [entry.s_term for entry in glos]
@@ -127,23 +127,27 @@ class TestGlossaryDSL(TestGlossaryBase):
 		os.makedirs(join(dictDir, "sub"))
 		os.makedirs(outsideDir)
 		outsideDsl = join(outsideDir, "secret.dsl")
-		with open(outsideDsl, "w", encoding="utf-8") as file:
-			file.write('#NAME "secret"\n\nsecret term\n\tsecret def\n')
-		with open(join(dictDir, "sub", "ok.dsl"), "w", encoding="utf-8") as file:
-			file.write('#NAME "ok"\n\nok term\n\tok def\n')
-		with open(join(dictDir, "sub", "mid.dsl"), "w", encoding="utf-8") as file:
-			file.write('#INCLUDE "../../outside/secret.dsl"\n\nmid term\n\tmid def\n')
+		pathlib.Path(outsideDsl).write_text(
+			'#NAME "secret"\n\nsecret term\n\tsecret def\n', encoding="utf-8"
+		)
+		pathlib.Path(join(dictDir, "sub", "ok.dsl")).write_text(
+			'#NAME "ok"\n\nok term\n\tok def\n', encoding="utf-8"
+		)
+		pathlib.Path(join(dictDir, "sub", "mid.dsl")).write_text(
+			'#INCLUDE "../../outside/secret.dsl"\n\nmid term\n\tmid def\n',
+			encoding="utf-8",
+		)
 		main = join(dictDir, "main.dsl")
-		with open(main, "w", encoding="utf-8") as file:
-			file.write(
-				'#NAME "main"\n#INDEX_LANGUAGE "English"\n'
-				'#CONTENTS_LANGUAGE "English"\n'
-				'#INCLUDE "../outside/secret.dsl"\n'
-				f'#INCLUDE "{outsideDsl}"\n'
-				'#INCLUDE "sub/ok.dsl"\n'
-				'#INCLUDE "sub/mid.dsl"\n\n'
-				"main term\n\tmain def\n"
-			)
+		pathlib.Path(main).write_text(
+			'#NAME "main"\n#INDEX_LANGUAGE "English"\n'
+			'#CONTENTS_LANGUAGE "English"\n'
+			'#INCLUDE "../outside/secret.dsl"\n'
+			f'#INCLUDE "{outsideDsl}"\n'
+			'#INCLUDE "sub/ok.dsl"\n'
+			'#INCLUDE "sub/mid.dsl"\n\n'
+			"main term\n\tmain def\n",
+			encoding="utf-8",
+		)
 
 		glos = self.glos = Glossary()
 		glos.directRead(main)
@@ -155,12 +159,10 @@ class TestGlossaryDSL(TestGlossaryBase):
 
 	def test_resource_outside_dict_dir_is_not_read(self):
 		secretPath = join(self.tempDir, "secret.txt")
-		with open(secretPath, "w", encoding="utf-8") as file:
-			file.write("TOP SECRET")
+		pathlib.Path(secretPath).write_text("TOP SECRET", encoding="utf-8")
 		dictDir = join(self.tempDir, "dict")
 		os.makedirs(join(dictDir, "sub"))
-		with open(join(dictDir, "sub", "ok.png"), "wb") as file:
-			file.write(b"\x89PNG-ok")
+		pathlib.Path(join(dictDir, "sub", "ok.png")).write_bytes(b"\x89PNG-ok")
 		try:
 			os.symlink(secretPath, join(dictDir, "link.png"))
 		except (OSError, NotImplementedError):
@@ -175,8 +177,7 @@ class TestGlossaryDSL(TestGlossaryBase):
 			"\t[s]link.png[/s]\n"
 			"\t[s]sub/ok.png[/s]\n"
 		)
-		with open(dslPath, "w", encoding="utf-8") as file:
-			file.write(dsl)
+		pathlib.Path(dslPath).write_text(dsl, encoding="utf-8")
 
 		reader = Reader(Glossary())
 		reader.open(dslPath)
@@ -197,8 +198,7 @@ class TestGlossaryDSL(TestGlossaryBase):
 			"hello\n"
 			"\t[s]img/photo.png[/s]\n"
 		)
-		with open(dslPath, "w", encoding="utf-8") as file:
-			file.write(dsl)
+		pathlib.Path(dslPath).write_text(dsl, encoding="utf-8")
 		with zipfile.ZipFile(dslPath + ".files.zip", mode="w") as zf:
 			zf.writestr("img/photo.png", b"\x89PNG-zipped")
 
@@ -223,8 +223,7 @@ class TestGlossaryDSL(TestGlossaryBase):
 			"hello\n"
 			"\t[s]missing.png[/s]\n"
 		)
-		with open(dslPath, "w", encoding="utf-8") as file:
-			file.write(dsl)
+		pathlib.Path(dslPath).write_text(dsl, encoding="utf-8")
 
 		reader = Reader(Glossary())
 		reader.open(dslPath)
@@ -241,30 +240,34 @@ class TestGlossaryDSL(TestGlossaryBase):
 
 	def test_russianAmericanEnglish(self):
 		self.convert_dsl_txt(
-			"100-RussianAmericanEnglish-ru-en",
-			"100-RussianAmericanEnglish-ru-en-v3",
+			"1-RussianAmericanEnglish-ru-en",
+			"1-RussianAmericanEnglish-ru-en-v3",
+			sha1sum="e8bf07de8c1363baa339c1a8c2ddfd48c5638f31",
 		)
 
 	def test_empty_lines_br(self):
 		self.convert_dsl_txt(
-			"001-empty-lines-br",
-			"001-empty-lines-br",
+			"1-empty-lines-br",
+			"1-empty-lines-br",
+			sha1sum="b3b36142f536e577feb92d33348e35278c5d880d",
 		)
 
 	def test_m_tag_multiline_paragraph(self):
 		self.convert_dsl_txt(
-			"002-m-tag_multiline-paragraph",
-			"002-m-tag_multiline-paragraph-v2",
+			"2-m-tag_multiline-paragraph",
+			"2-m-tag_multiline-paragraph-v2",
+			sha1sum="53b0a747aade7523142197f1d2ba8e4474a75992",
 		)
 
 	def test_ref_target_c(self):
 		self.convert_dsl_txt(
-			"003-ref-target-c",
-			"003-ref-target-c",
+			"3-ref-target-c",
+			"3-ref-target-c",
+			sha1sum="8884c7877c0a68906d3321848bcf6df85974b88e",
 		)
 
 	def test_headword_formatting_bashkir_basque(self):
-		# from Bashkir -> Basque dict (001-headword-with-formatting.dsl)
+		# from Bashkir -> Basque dict (1-headword-with-formatting.dsl)
 		dsl = (
 			"{[c slategray]}{to }{[/c]}tell "
 			"{[c slategray]}smb{[/c]} how to do "
@@ -340,7 +343,7 @@ class TestGlossaryDSL(TestGlossaryBase):
 			'<u class="accent">accent</u><br/><sup>sup</sup><br/><sub>sub</sub><br/>'
 			"translationnot trntransnot trs<br/>"
 			"langcomment<br/>"
-			'<a href="bword://ref target">ref target</a>'
+			'<a href="entry://ref target">ref target</a>'
 			'<a href="http://example.com">example.com</a><br/>'
 			'<font color="green">green</font><font color="red">red text</font>'
 			'<p style="padding-left:0.3em;margin:0">default</p>'
@@ -373,12 +376,12 @@ class TestGlossaryDSL(TestGlossaryBase):
 		txt = (
 			"headword\tmain def"
 			'<p style="padding-left:2em;margin:0">'
-			'<a href="bword://first">first</a>'
+			'<a href="entry://first">first</a>'
 			'<p style="padding-left:2em;margin:0">'
-			'<a href="bword://second">second</a>'
+			'<a href="entry://second">second</a>'
 			"<br/>main after"
 			'<p style="padding-left:2em;margin:0">'
-			'<a href="bword://final">final</a>\n'
+			'<a href="entry://final">final</a>\n'
 			"first\ttext one\n"
 			"second\ttext two\n"
 			"final\tfinal text\n"
@@ -435,7 +438,7 @@ class TestGlossaryDSL(TestGlossaryBase):
 	def test_headword_special_chars_tilde(self):
 		self.convert_string_dsl_txt(
 			"R&D\n    ~ manager, see [ref]AT&T[/ref]",
-			'R&D\tR&amp;D manager, see <a href="bword://AT&amp;T">AT&amp;T</a>',
+			'R&D\tR&amp;D manager, see <a href="entry://AT&amp;T">AT&amp;T</a>',
 		)
 
 	def test_headword_special_chars_paran(self):
@@ -471,7 +474,7 @@ class TestGlossaryDSL(TestGlossaryBase):
 	def test_ref_double_ltgt(self):
 		self.convert_string_dsl_txt(
 			"test\n    hello <<world>>",
-			'test\thello <a href="bword://world">world</a>',
+			'test\thello <a href="entry://world">world</a>',
 		)
 
 	def test_ref_double_ltgt_escaped(self):
@@ -514,13 +517,13 @@ class TestGlossaryDSL(TestGlossaryBase):
 	def test_ref_escaped_gt(self):
 		self.convert_string_dsl_txt(
 			"headword\n hello <<a\\>b>>",
-			'headword\thello <a href="bword://a&gt;b">a&gt;b</a>',
+			'headword\thello <a href="entry://a&gt;b">a&gt;b</a>',
 		)
 
 	def test_ref_trailing_backslash(self):
 		self.convert_string_dsl_txt(
 			"headword\n hello <<a\\",
-			'headword\thello <a href="bword://a">a</a>',
+			'headword\thello <a href="entry://a">a</a>',
 		)
 
 	def test_url_unclosed(self):
@@ -605,8 +608,7 @@ class TestGlossaryDSL(TestGlossaryBase):
 			"\t[s][/s]\n"
 			"\t[s].[/s]\n"
 		)
-		with open(dslPath, "w", encoding="utf-8") as file:
-			file.write(dsl)
+		pathlib.Path(dslPath).write_text(dsl, encoding="utf-8")
 
 		reader = Reader(Glossary())
 		reader.open(dslPath)
@@ -625,8 +627,7 @@ class TestGlossaryDSL(TestGlossaryBase):
 
 	def test_detect_encoding_failure(self):
 		dslPath = join(self.tempDir, "bad.dsl")
-		with open(dslPath, "wb") as file:
-			file.write(b"\xff\xfe\x00")
+		pathlib.Path(dslPath).write_bytes(b"\xff\xfe\x00")
 
 		reader = Reader(Glossary())
 		with self.assertRaises(ValueError):
@@ -650,20 +651,16 @@ class TestGlossaryDSL(TestGlossaryBase):
 		)
 
 	def test_abbrev_file_with_resource(self):
-		with open(join(self.tempDir, "main.dsl"), "w", encoding="utf-8") as file:
-			file.write(
-				'#NAME "main"\n#INDEX_LANGUAGE "English"\n'
-				'#CONTENTS_LANGUAGE "English"\n\n'
-				"term\n\t[p]abbr[/p] def\n"
-			)
-		with open(
-			join(self.tempDir, "main_abrv.dsl"),
-			"w",
+		pathlib.Path(join(self.tempDir, "main.dsl")).write_text(
+			'#NAME "main"\n#INDEX_LANGUAGE "English"\n'
+			'#CONTENTS_LANGUAGE "English"\n\n'
+			"term\n\t[p]abbr[/p] def\n",
 			encoding="utf-8",
-		) as file:
-			file.write('#NAME "abbr"\n\nabbr\n\t[s]x.wav[/s]\n')
-		with open(join(self.tempDir, "x.wav"), "wb") as file:
-			file.write(b"RIFF")
+		)
+		pathlib.Path(join(self.tempDir, "main_abrv.dsl")).write_text(
+			'#NAME "abbr"\n\nabbr\n\t[s]x.wav[/s]\n', encoding="utf-8"
+		)
+		pathlib.Path(join(self.tempDir, "x.wav")).write_bytes(b"RIFF")
 
 		glos = self.glos = Glossary()
 		glos.directRead(join(self.tempDir, "main.dsl"))

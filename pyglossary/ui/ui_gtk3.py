@@ -1,4 +1,3 @@
-# mypy: ignore-errors
 #
 # Copyright © 2025 Saeed Rasooli <saeed.gnu@gmail.com> (ilius)
 #
@@ -1084,9 +1083,8 @@ class GeneralOptionsDialog(gtk.Dialog):
 		self.configParamDefaults = {
 			"save_info_json": False,
 			"lower": False,
-			"skip_resources": False,
+			"resources": True,
 			"rtl": False,
-			"enable_alts": True,
 			"cleanup": True,
 			"remove_html_all": True,
 			"extract_inline_html_images": False,
@@ -1631,7 +1629,7 @@ class MainWindow(gtk.Dialog):
 			ext = ext.rstrip("/")
 			if not ext:
 				ext = plugin.ext
-		if ext and ext[0] not in (".", "-"):
+		if ext and ext[0] not in {".", "-"}:
 			ext = "." + ext
 		inPath = self.convertInputEntry.get_text()
 		stem = splitext(basename(inPath))[0] if inPath else ""
@@ -1809,7 +1807,7 @@ class MainWindow(gtk.Dialog):
 			inPath = urlToPath(inPath)
 			self.convertInputEntry.set_text(inPath)
 
-		if self.config["ui_autoSetFormat"] and not inFormat:
+		if self.config["ui.auto_set_format"] and not inFormat:
 			try:
 				inputArgs = Glossary.detectInputFormat(inPath)
 			except Error:
@@ -1836,7 +1834,7 @@ class MainWindow(gtk.Dialog):
 			outPath = urlToPath(outPath)
 			self.convertOutputEntry.set_text(outPath)
 
-		if self.config["ui_autoSetFormat"] and not outFormat:
+		if self.config["ui.auto_set_format"] and not outFormat:
 			try:
 				outputArgs = Glossary.detectOutputFormat(
 					filename=outPath,

@@ -77,7 +77,7 @@ class Writer:
 	_escape_defi: bool = False
 	_dark: bool = True
 	_css: str = ""
-	_word_title: bool = True
+	_term_title: bool = True
 
 	@staticmethod
 	def stripFullHtmlError(entry: EntryType, error: str) -> None:
@@ -340,7 +340,7 @@ class Writer:
 
 		entryId = f"entry{entryIndex}"
 
-		if self._word_title:
+		if self._term_title:
 			terms = [html.escape(term) for term in entry.l_term]
 			title = self._glos.wordTitleStr(
 				termSep.join(terms),
@@ -366,7 +366,7 @@ class Writer:
 	@staticmethod
 	def _replaceBword(text: str) -> str:
 		return text.replace(
-			' href="bword://',
+			' href="entry://',
 			' href="#',
 		)
 
