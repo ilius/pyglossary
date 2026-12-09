@@ -1,6 +1,5 @@
 import os
 import sys
-import tempfile
 import unittest
 import zipfile
 from os.path import abspath, dirname, join
@@ -39,9 +38,8 @@ class TestGlossaryDSL(TestGlossaryBase):
 		removeInfo: bool = True,
 		**convertArgs,
 	):
-		prefix = join(self.tempDir, "")
-		dsl_fname = tempfile.mktemp(suffix=".dsl", prefix=prefix)
-		txt_fname = tempfile.mktemp(suffix=".txt", prefix=prefix)
+		dsl_fname = self.newTempFilePath("string.dsl")
+		txt_fname = self.newTempFilePath("string.txt")
 		with open(dsl_fname, "w", encoding="utf-8") as file:
 			file.write(dsl)
 
