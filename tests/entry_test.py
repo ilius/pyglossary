@@ -15,9 +15,6 @@ from pyglossary.entry_merge import (
 
 
 class TestEntryBasic(unittest.TestCase):
-	def test_exc_deprecated_0(self):
-		Entry(word="word", defi="defi")
-
 	def test_exc_1(self):
 		try:
 			Entry(b"word", "defi")

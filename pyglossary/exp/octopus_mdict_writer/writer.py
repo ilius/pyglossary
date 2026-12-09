@@ -34,7 +34,7 @@ class Writer:
 		self._data_entries: dict[str, bytes] = {}  # Binary data entries for MDD
 		# Regex patterns for link processing (similar to reader)
 		self._re_internal_link = re.compile(
-			r'href=(?P<q>["\'])(?:bword://|entry://)(?P<target>.*?)(?P=q)',
+			r'href=(?P<q>["\'])entry://(?P<target>.*?)(?P=q)',
 		)
 		self._re_audio_link = re.compile(
 			r'<audio[^>]*controls[^>]*src=["\']([^"\']+)["\'][^>]*></audio>'
@@ -67,7 +67,7 @@ class Writer:
 
 	def fixDefi(self, defi: str) -> str:
 		"""Process definition for MDX compatibility."""
-		# Convert bword:// links back to entry:// format
+		# Convert entry:// links back to entry:// format
 		defi = self._re_internal_link.sub(self._fixInternalLink, defi)
 
 		# Convert relative paths back to file:// format
@@ -96,9 +96,9 @@ class Writer:
 				break
 			if entry.isData():
 				# Collect data entries for MDD file
-				# PyGlossary data entries have s_word (filename) and data (bytes)
-				if hasattr(entry, "s_word") and hasattr(entry, "data"):
-					self._data_entries[entry.s_word] = entry.data
+				# PyGlossary data entries have s_term (filename) and data (bytes)
+				if hasattr(entry, "s_term") and hasattr(entry, "data"):
+					self._data_entries[entry.s_term] = entry.data
 				continue
 
 			# Get all terms (aliases)

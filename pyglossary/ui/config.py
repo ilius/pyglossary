@@ -20,12 +20,12 @@
 Default UI configuration schema and option metadata.
 
 ``configDefDict`` describes user-editable settings (paths, window geometry,
-logging) consumed by ``UIBase`` and serialized to JSON config files.
+logging) consumed by ``UIBase`` and serialized to TOML config files.
 """
 
 from __future__ import annotations
 
-from pyglossary.entry_filters import EntryFilter, entryFiltersRules
+from pyglossary.entry_filters import EntryFilterType, entryFiltersRules
 from pyglossary.option import (
 	BoolOption,
 	IntOption,
@@ -36,14 +36,14 @@ from pyglossary.option import (
 __all__ = ["configDefDict"]
 
 _entryFilterConfigDict = {
-	configParam: (filterClass, default)
-	for configParam, default, filterClass in entryFiltersRules
-	if configParam
+	rule.configParam: (rule.filterClass, rule.default)
+	for rule in entryFiltersRules
+	if rule.configParam
 }
 
 
 def getEntryFilterOption(name: str) -> Option:
-	filterClass: type[EntryFilter]
+	filterClass: type[EntryFilterType]
 	filterClass, default = _entryFilterConfigDict[name]
 	optClass: type[Option]
 	if isinstance(default, bool):
@@ -77,18 +77,7 @@ configDefDict: dict[str, Option] = {
 			"is needed. Can override with --no-sqlite"
 		),
 	),
-	"enable_alts": BoolOption(
-		hasFlag=True,
-		customFlag="alts",
-		comment="Enable alternates (forced on in SQLite mode)",
-		falseComment="Disable alternates",
-	),
-	# TODO: version 6.0: replace with "resources"
-	# 	comment="Use resources (images, audio, etc)"
-	"skip_resources": BoolOption(
-		hasFlag=True,
-		comment="Skip resources (images, audio, css, etc)",
-	),
+	"resources": getEntryFilterOption("resources"),
 	"save_info_json": BoolOption(
 		hasFlag=True,
 		customFlag="info",
@@ -103,57 +92,56 @@ configDefDict: dict[str, Option] = {
 		"extract_inline_html_images",
 	),
 	"normalize_html": getEntryFilterOption("normalize_html"),
-	"skip_duplicate_headword": getEntryFilterOption("skip_duplicate_headword"),
 	"prevent_duplicate_terms": getEntryFilterOption("prevent_duplicate_terms"),
 	"skip_term_regex": getEntryFilterOption("skip_term_regex"),
 	"trim_arabic_diacritics": getEntryFilterOption("trim_arabic_diacritics"),
-	"unescape_word_links": getEntryFilterOption("unescape_word_links"),
-	"color.enable.cmd.unix": BoolOption(
+	"unescape_term_links": getEntryFilterOption("unescape_term_links"),
+	"ui.cmd.color.enable.unix": BoolOption(
 		hasFlag=False,
 		comment="Enable colors in Linux/Unix command line",
 	),
-	"color.enable.cmd.windows": BoolOption(
+	"ui.cmd.color.enable.windows": BoolOption(
 		hasFlag=False,
 		comment="Enable colors in Windows command line",
 	),
-	"color.cmd.critical": IntOption(
+	"ui.cmd.color.critical": IntOption(
 		hasFlag=False,
 		comment="Color code for critical errors in command line",
 		minim=0,
 		maxim=256,
 	),
-	"color.cmd.error": IntOption(
+	"ui.cmd.color.error": IntOption(
 		hasFlag=False,
 		comment="Color code for errors in command line",
 		minim=0,
 		maxim=256,
 	),
-	"color.cmd.warning": IntOption(
+	"ui.cmd.color.warning": IntOption(
 		hasFlag=False,
 		comment="Color code for warnings in command line",
 		minim=0,
 		maxim=256,
 	),
 	# interactive command line interface:
-	"cmdi.prompt.indent.str": StrOption(hasFlag=False),
-	"cmdi.prompt.indent.color": IntOption(
+	"ui.cmdi.prompt.indent.str": StrOption(hasFlag=False),
+	"ui.cmdi.prompt.indent.color": IntOption(
 		hasFlag=False,
 		minim=0,
 		maxim=256,
 	),
-	"cmdi.prompt.msg.color": IntOption(
+	"ui.cmdi.prompt.msg.color": IntOption(
 		hasFlag=False,
 		minim=0,
 		maxim=256,
 	),
-	"cmdi.msg.color": IntOption(
+	"ui.cmdi.msg.color": IntOption(
 		hasFlag=False,
 		minim=0,
 		maxim=256,
 	),
 	# general GUI options
-	"ui_autoSetFormat": BoolOption(hasFlag=False),
-	"slint.theme": StrOption(
+	"ui.auto_set_format": BoolOption(hasFlag=False),
+	"ui.slint.theme": StrOption(
 		hasFlag=False,
 		values=[
 			"",
@@ -174,19 +162,19 @@ configDefDict: dict[str, Option] = {
 		" (applied on next launch)",
 	),
 	# Tkinter
-	"tk.progressbar.color.fill": StrOption(
+	"ui.tk.progressbar.color.fill": StrOption(
 		hasFlag=False,
 		comment="Tkinter: progressbar fill color",
 	),
-	"tk.progressbar.color.background": StrOption(
+	"ui.tk.progressbar.color.background": StrOption(
 		hasFlag=False,
 		comment="Tkinter: progressbar background color",
 	),
-	"tk.progressbar.color.text": StrOption(
+	"ui.tk.progressbar.color.text": StrOption(
 		hasFlag=False,
 		comment="Tkinter: progressbar text color",
 	),
-	"tk.progressbar.font": StrOption(
+	"ui.tk.progressbar.font": StrOption(
 		hasFlag=False,
 		comment='Tkinter: progressbar text font. Example: "Sans", "Sans 15"',
 	),

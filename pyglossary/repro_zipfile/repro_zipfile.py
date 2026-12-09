@@ -1,4 +1,4 @@
-# mypy: ignore-errors
+from __future__ import annotations
 
 """
 Reproducible ZIP archive implementation.
@@ -11,7 +11,13 @@ import os
 import shutil
 import time
 from copy import copy
+from typing import TYPE_CHECKING
 from zipfile import ZipFile, ZipInfo
+
+if TYPE_CHECKING:
+	from typing import Any
+
+	from _typeshed import SizedBuffer
 
 try:
 	from zipfile import _MASK_COMPRESS_OPTION_1  # type: ignore[attr-defined]
@@ -22,7 +28,7 @@ __all__ = ["ReproducibleZipFile", "__version__"]
 __version__ = "0.3.1"
 
 
-def date_time() -> time.struct_time | tuple[int, int, int, int, int, int]:
+def date_time() -> tuple[int, int, int, int, int, int]:
 	"""
 	Returns date_time value used to force overwrite on all ZipInfo objects. Defaults to
 	1980-01-01 00:00:00. You can set this with the environment variable
@@ -30,7 +36,8 @@ def date_time() -> time.struct_time | tuple[int, int, int, int, int, int]:
 	"""
 	source_date_epoch = os.environ.get("SOURCE_DATE_EPOCH", None)
 	if source_date_epoch is not None:
-		return time.gmtime(int(source_date_epoch))
+		tm = time.gmtime(int(source_date_epoch))
+		return (tm.tm_year, tm.tm_mon, tm.tm_mday, tm.tm_hour, tm.tm_min, tm.tm_sec)
 	return (1980, 1, 1, 0, 0, 0)
 
 
@@ -63,6 +70,10 @@ def dir_mode() -> int:
 
 
 class ReproducibleZipFile(ZipFile):
+	_writing: bool
+	_strict_timestamps: bool
+	_lock: Any
+
 	"""
 		Open a ZIP file, where file can be a path to a file (a string),
 		a file-like object or a path-like object.
@@ -81,9 +92,9 @@ class ReproducibleZipFile(ZipFile):
 	# See LICENSE file for full license agreement and notice of copyright
 	def write(
 		self,
-		filename: str,
-		arcname: str | None = None,
-		compress_type: str | None = None,
+		filename: str | os.PathLike[str],
+		arcname: str | os.PathLike[str] | None = None,
+		compress_type: int | None = None,
 		compresslevel: int | None = None,
 	) -> None:
 		"""Put the bytes from filename into the archive under the name arcname."""
@@ -120,9 +131,9 @@ class ReproducibleZipFile(ZipFile):
 				zinfo.compress_type = self.compression
 
 			if compresslevel is not None:
-				zinfo._compresslevel = compresslevel
+				setattr(zinfo, "_compresslevel", compresslevel)  # noqa: B010
 			else:
-				zinfo._compresslevel = self.compresslevel
+				setattr(zinfo, "_compresslevel", self.compresslevel)  # noqa: B010
 
 			with open(filename, "rb") as src, self.open(zinfo, "w") as dest:
 				shutil.copyfileobj(src, dest, 1024 * 8)
@@ -134,8 +145,8 @@ class ReproducibleZipFile(ZipFile):
 	def writestr(
 		self,
 		zinfo_or_arcname: ZipInfo | str,
-		data: str | bytes,
-		compress_type: str | None = None,
+		data: SizedBuffer | str,
+		compress_type: int | None = None,
 		compresslevel: int | None = None,
 	) -> None:
 		"""
@@ -151,7 +162,7 @@ class ReproducibleZipFile(ZipFile):
 				filename=zinfo_or_arcname, date_time=time.localtime(time.time())[:6]
 			)
 			zinfo.compress_type = self.compression
-			zinfo._compresslevel = self.compresslevel
+			setattr(zinfo, "_compresslevel", self.compresslevel)  # noqa: B010
 			if zinfo.filename.endswith("/"):
 				zinfo.external_attr = 0o40775 << 16  # drwxrwxr-x
 				zinfo.external_attr |= 0x10  # MS-DOS directory flag
@@ -182,7 +193,7 @@ class ReproducibleZipFile(ZipFile):
 			zinfo.compress_type = compress_type
 
 		if compresslevel is not None:
-			zinfo._compresslevel = compresslevel
+			setattr(zinfo, "_compresslevel", compresslevel)  # noqa: B010
 
 		zinfo.file_size = len(data)  # Uncompressed size
 		with self._lock:

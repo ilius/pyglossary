@@ -110,18 +110,19 @@ class Reader:
 	) -> str:
 		from lxml.html import tostring
 
-		return tostring(
+		data: bytes = tostring(
 			cast("HtmlElement", elem),
 			encoding="utf-8",
 			method="html",
-		).decode("utf-8")
+		)
+		return data.decode("utf-8")
 
 	def fixLink(self, a: Element) -> Element:
 		href = a.attrib.get("href", "")
 
 		if href.startswith("x-dictionary:d:"):
 			term = href[len("x-dictionary:d:") :]
-			a.attrib["href"] = href = f"bword://{term}"
+			a.attrib["href"] = href = f"entry://{term}"
 
 		elif href.startswith("x-dictionary:r:"):
 			# https://github.com/ilius/pyglossary/issues/343
@@ -130,15 +131,15 @@ class Reader:
 			id_ = href[id_i:id_j]
 			title = self._titleById.get(id_)
 			if title:
-				a.attrib["href"] = href = f"bword://{title}"
+				a.attrib["href"] = href = f"entry://{title}"
 			else:
 				title = a.attrib.get("title")
 				if title:
-					a.attrib["href"] = href = f"bword://{title}"
+					a.attrib["href"] = href = f"entry://{title}"
 		elif href.startswith(("http://", "https://")):
 			pass
 		else:
-			a.attrib["href"] = f"bword://{href}"
+			a.attrib["href"] = f"entry://{href}"
 		return a
 
 	@staticmethod
@@ -326,7 +327,7 @@ class Reader:
 			# if attr == "id" or attr.endswith("title"):
 			del entryElem.attrib[attr]
 
-		for a_link in entryElem.xpath("//a"):
+		for a_link in cast("list[Element]", entryElem.xpath("//a")):
 			self.fixLink(a_link)
 
 		defi = self.tostring(entryElem)
@@ -383,10 +384,17 @@ class Reader:
 		namespaces: dict[str, str] = {
 			key: value for key, value in entryRoot.nsmap.items() if key and value
 		}
-		entryElems = entryRoot.xpath("/d:entry", namespaces=namespaces)
+		entryElems = cast(
+			"list[Element]",
+			entryRoot.xpath("/d:entry", namespaces=namespaces),
+		)
 		if not entryElems:
 			return None
-		term = entryElems[0].xpath("./@d:title", namespaces=namespaces)[0]
+		title_list = cast(
+			"list[str]",
+			entryElems[0].xpath("./@d:title", namespaces=namespaces),
+		)
+		term = title_list[0]
 
 		# 2. add alts
 		keyTextFieldOrder = self._properties.key_text_variable_fields
@@ -651,7 +659,7 @@ class Reader:
 			fname = "style.css"
 		if relPath:
 			fname = relPath + "/" + fname
-		if os.path == "\\":
+		if os.sep == "\\":
 			fname = fname.replace("\\", "/")
 		return fname
 

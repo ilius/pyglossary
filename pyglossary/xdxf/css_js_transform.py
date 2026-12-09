@@ -16,6 +16,8 @@ from typing import TYPE_CHECKING, cast
 
 from lxml.etree import _Element  # noqa: PLC2701
 
+from pyglossary.utils.link_utils import ENTRY_SCHEME, strip_entry_links
+
 if TYPE_CHECKING:
 	from pyglossary.stubs.lxml_types import Element, T_htmlfile
 
@@ -154,9 +156,9 @@ class XdxfTransformer:
 		stringSep = " "
 		with hf.element(  # noqa: PLR1702
 			"div",
-			attrib={"class": elem.tag},
+			attrib={"class": cast("str", elem.tag)},
 		):
-			for child in elem.xpath("child::node()"):
+			for child in cast("list[str | Element]", elem.xpath("child::node()")):
 				if isinstance(child, str):
 					# if not child.strip():
 					# 	continue
@@ -164,18 +166,19 @@ class XdxfTransformer:
 					continue
 
 				assert isinstance(child, _Element)
+				tag = cast("str", child.tag)
 
-				if child.tag == "iref":
+				if tag == "iref":
 					with hf.element("div"):
 						self._write_iref(hf, child)  # NESTED 5
 					continue
 
-				if child.tag == "ex_orig":
-					with hf.element("span", attrib={"class": child.tag}):
+				if tag == "ex_orig":
+					with hf.element("span", attrib={"class": tag}):
 						self.writeChildrenOf(hf, child, stringSep=stringSep)
 					continue
-				if child.tag == "ex_tran":
-					ex_tran_list: list[Element] = elem.xpath("./ex_tran")
+				if tag == "ex_tran":
+					ex_tran_list = cast("list[Element]", elem.xpath("./ex_tran"))
 					# assert isinstance(ex_tran_list, list)
 					if ex_tran_list.index(child) == 0:
 						# when several translations, make HTML unordered list of them
@@ -198,7 +201,7 @@ class XdxfTransformer:
 			self.writeChildrenOf(hf, child)
 
 	def _write_ex_transl(self, hf: T_htmlfile, child: Element) -> None:
-		with hf.element("span", attrib={"class": child.tag}):
+		with hf.element("span", attrib={"class": cast("str", child.tag)}):
 			self.writeChildrenOf(hf, child)
 
 	def _write_iref(self, hf: T_htmlfile, child: Element) -> None:
@@ -243,7 +246,7 @@ class XdxfTransformer:
 			return
 		index = parent.index(child)
 		if index == 0:
-			with hf.element("div", attrib={"class": child.tag}):
+			with hf.element("div", attrib={"class": cast("str", child.tag)}):
 				self.writeChildrenOf(hf, child)
 		# TODO Lenny: show other forms in a collapsible list
 		# else:
@@ -254,28 +257,30 @@ class XdxfTransformer:
 	def _write_mrkd(self, hf: T_htmlfile, child: Element) -> None:  # noqa: PLR6301
 		if not child.text:
 			return
-		with hf.element("span", attrib={"class": child.tag}):
+		with hf.element("span", attrib={"class": cast("str", child.tag)}):
 			hf.write(child.text)
 
 	def _write_kref(self, hf: T_htmlfile, child: Element) -> None:
 		if not child.text:
 			log.warning(f"kref with no text: {self.tostring(child)}")
 			return
+
 		with hf.element(
 			"a",
 			attrib={
 				"class": "kref",
-				"href": f"bword://{child.attrib.get('k', child.text)}",
+				"href": ENTRY_SCHEME
+				+ strip_entry_links(child.attrib.get("k", child.text)),
 			},
 		):
 			hf.write(child.text)
 
 	def _write_sr(self, hf: T_htmlfile, child: Element) -> None:
-		with hf.element("div", attrib={"class": child.tag}):
+		with hf.element("div", attrib={"class": cast("str", child.tag)}):
 			self.writeChildrenOf(hf, child)
 
 	def _write_pos(self, hf: T_htmlfile, child: Element) -> None:
-		with hf.element("span", attrib={"class": child.tag}):
+		with hf.element("span", attrib={"class": cast("str", child.tag)}):
 			self.writeChildrenOf(hf, child)
 
 	def _write_abr(self, hf: T_htmlfile, child: Element) -> None:
@@ -283,20 +288,20 @@ class XdxfTransformer:
 			self.writeChildrenOf(hf, child)
 
 	def _write_abbr(self, hf: T_htmlfile, child: Element) -> None:  # noqa: PLR6301
-		with hf.element("span", attrib={"class": child.tag}):
+		with hf.element("span", attrib={"class": cast("str", child.tag)}):
 			self.writeChildrenOf(hf, child)
 
 	def _write_dtrn(self, hf: T_htmlfile, child: Element) -> None:
 		self.writeChildrenOf(hf, child, sep=" ")
 
 	def _write_co(self, hf: T_htmlfile, child: Element) -> None:
-		with hf.element("span", attrib={"class": child.tag}):
+		with hf.element("span", attrib={"class": cast("str", child.tag)}):
 			hf.write("(")
 			self.writeChildrenOf(hf, child, sep=" ")
 			hf.write(")")
 
 	def _write_basic_format(self, hf: T_htmlfile, child: Element) -> None:
-		with hf.element(child.tag):
+		with hf.element(cast("str", child.tag)):
 			self.writeChildrenOf(hf, child)
 			# if child.text is not None:
 			# 	hf.write(child.text.strip("\n"))
@@ -327,7 +332,7 @@ class XdxfTransformer:
 				self.writeChildrenOf(hf, child)
 			return
 		color = child.attrib.get("c", "green")
-		with hf.element("font", color=color):
+		with hf.element("span", color=color):
 			self.writeChildrenOf(hf, child)
 
 	def _write_rref(self, _hf: T_htmlfile, child: Element) -> None:
@@ -367,7 +372,7 @@ class XdxfTransformer:
 				self.writeChildrenOf(hf, elem)
 
 	def _write_deftext(self, hf: T_htmlfile, child: Element) -> None:
-		with hf.element("span", attrib={"class": child.tag}):
+		with hf.element("span", attrib={"class": cast("str", child.tag)}):
 			self.writeChildrenOf(hf, child, stringSep=" ", sep=" ")
 
 	def _write_span(self, hf: T_htmlfile, child: Element) -> None:
@@ -375,7 +380,7 @@ class XdxfTransformer:
 			self.writeChildrenOf(hf, child)
 
 	def _write_gr(self, hf: T_htmlfile, child: Element) -> None:
-		with hf.element("div", attrib={"class": child.tag}):
+		with hf.element("div", attrib={"class": cast("str", child.tag)}):
 			self.writeChildrenOf(hf, child)
 
 	def _write_categ(self, hf: T_htmlfile, child: Element) -> None:
@@ -389,7 +394,7 @@ class XdxfTransformer:
 			hf.write(")")
 
 	def _write_img(self, hf: T_htmlfile, child: Element) -> None:  # noqa: PLR6301
-		with hf.element("img", attrib=dict(child.attrib)):
+		with hf.element("img", attrib=dict(cast("dict[str, str]", child.attrib))):
 			pass
 
 	def _write_etm(self, hf: T_htmlfile, child: Element) -> None:  # noqa: PLR6301
@@ -405,7 +410,8 @@ class XdxfTransformer:
 		prev: str | Element | None,
 		stringSep: str | None = None,  # noqa: ARG002
 	) -> None:
-		func = self._childTagWriteMapping.get(child.tag, None)
+		tag = cast("str", child.tag)
+		func = self._childTagWriteMapping.get(tag, None)
 		if func is not None:
 			func(hf, child)
 			return
@@ -419,7 +425,7 @@ class XdxfTransformer:
 						self.writeChildrenOf(hf, child)
 				return
 
-		log.warning(f"unknown tag {child.tag}")
+		log.warning(f"unknown tag {tag}")
 		self.writeChildrenOf(hf, child)
 
 	def writeChild(  # noqa: PLR0913
@@ -467,7 +473,7 @@ class XdxfTransformer:
 		stringSep: str | None = None,
 	) -> None:
 		prev = None
-		for child in elem.xpath("child::node()"):
+		for child in cast("list[str | Element]", elem.xpath("child::node()")):
 			if sep and prev is not None and self.shouldAddSep(child, prev):
 				hf.write(sep)
 			self.writeChild(hf, child, elem, prev, stringSep=stringSep)
@@ -484,8 +490,7 @@ class XdxfTransformer:
 			for chunk in chain(
 				(elem.text,),
 				chain.from_iterable(
-					(tostring(child, with_tail=False), child.tail)
-					for child in elem.getchildren()
+					(tostring(child, with_tail=False), child.tail) for child in elem
 				),
 				(elem.tail,),
 			)

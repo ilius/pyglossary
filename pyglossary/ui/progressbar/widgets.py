@@ -1,4 +1,3 @@
-# mypy: ignore-errors
 #
 # progressbar  - Text progress bar library for Python.
 # Copyright (c) 2005 Nilton Volpato
@@ -42,7 +41,6 @@ else:
 
 class UnknownLength:
     """Unknown Length."""
-
 
 
 def format_updatable(updatable, pbar):

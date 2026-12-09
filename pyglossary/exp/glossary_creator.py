@@ -25,11 +25,11 @@ from pyglossary.glossary_utils import WriteError
 from pyglossary.glossary_v2 import Glossary
 from pyglossary.plugin_handler import PluginHandler
 from pyglossary.sort_keys import defaultSortKeyName, lookupSortKey
-from pyglossary.sq_entry_list import SqEntryList
 
 if TYPE_CHECKING:
 	from pyglossary.entry_base import MultiStr
 	from pyglossary.plugin_prop import PluginProp
+	from pyglossary.sq_entry_list import SqEntryList
 	from pyglossary.stubs.glossary_types import EntryType
 
 
@@ -138,12 +138,7 @@ class GlossaryCreator:
 		else:
 			database = ":memory:"
 
-		entryList = SqEntryList(
-			entryToRaw=self._glos._entryToRaw,
-			entryFromRaw=self._glos._entryFromRaw,
-			database=database,
-			create=True,
-		)
+		entryList = self._glos.newSqEntryList(database)
 		entryList.setSortKey(
 			namedSortKey=namedSortKey,
 			sortEncoding=encoding,
@@ -208,7 +203,6 @@ class GlossaryCreator:
 		self._entryList.sort()
 		if self._sqlite:
 			self._glos._sqlite = True
-			self._glos._config["enable_alts"] = True
 
 		writer = self._glos._createWriter(self._formatName, options)
 		writer.open(self._filename)

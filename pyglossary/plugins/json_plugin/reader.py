@@ -27,7 +27,7 @@ from pyglossary.compress import (
 from pyglossary.core import log
 from pyglossary.utils.io_utils import nullTextIO
 from pyglossary.utils.os_utils import countFilesRecursive, listFilesRecursiveRelPath
-from pyglossary.utils.text_utils import splitByBar, unescapeBar
+from pyglossary.utils.text_utils import splitByBar
 
 if TYPE_CHECKING:
 	import io
@@ -226,7 +226,7 @@ class Reader:
 
 	def _makeEntry(self, term: str, defi: str) -> EntryType:
 		byteProgress = (self._bytesConsumed, self._fileSize) if self._fileSize else None
-		word: str | list[str] = splitByBar(term) if self._glos.alts else unescapeBar(term)
+		word: str | list[str] = splitByBar(term)
 		return self._glos.newEntry(word, defi, byteProgress=byteProgress)
 
 	def __iter__(self) -> Iterator[EntryType]:

@@ -2,5 +2,5 @@
 ##sourceLang	English
 ##targetLang	English
 Article	<html><body><img src="./logo.png">article</body></html>
-Plain redirect	Redirect: <a href="bword://Plain text">Plain text</a>
+Plain redirect	Redirect: <a href="entry://Plain text">Plain text</a>
 Plain text	plain body

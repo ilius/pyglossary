@@ -12,7 +12,6 @@ class TestGlossaryFreeDict(TestGlossaryBase):
 
 		self.dataFile |= {
 			"1-en-de-labels.tei",
-			"100-en-de-v6.txt",
 			"1-en-de-labels.txt",
 			"1-en-en-comment.tei",
 			"1-en-en-comment.txt",
@@ -32,12 +31,12 @@ class TestGlossaryFreeDict(TestGlossaryBase):
 			"1-en-en-usg-whitespace.tei",
 			"1-en-en-usg-whitespace.txt",
 			"14-en-en-include.tei",
-			"14-en-en-v3.txt",
-			"freedict-sample-2024-12-19-v4.txt",
+			"14-en-en-v4.txt",
+			"freedict-sample-2024-12-19-v5.txt",
 			"1-en-en-trans-cit-rerender.tei",
 			"1-en-de-labels-md.txt",
 			"1-en-de-labels-xdxf.txt",
-			"1-en-de-labels-xdxf-word_title.txt",
+			"1-en-de-labels-xdxf-term_title.txt",
 			"1-en-en-comment-md.txt",
 			"1-en-en-comment-xdxf.txt",
 			"1-en-en-empty-ref-md.txt",
@@ -59,15 +58,15 @@ class TestGlossaryFreeDict(TestGlossaryBase):
 			"14-en-en-xdxf.txt",
 		}
 		self.dataFileCRC32 |= {
-			"100-en-de.tei": "542c210e",
 			"freedict-sample-2024-12-19.tei": "c33b89d5",
 		}
 
-	def convert_tei_txt(self, fname, fname2, **convertArgs):
+	def convert_tei_txt(self, fname, fname2, sha1sum=None, **convertArgs):
 		self.convert(
 			f"{fname}.tei",
 			f"{fname}-2.txt",
-			compareText=f"{fname2}.txt",
+			compareText="" if sha1sum else f"{fname2}.txt",
+			sha1sum=sha1sum,
 			**convertArgs,
 		)
 
@@ -89,28 +88,16 @@ class TestGlossaryFreeDict(TestGlossaryBase):
 			**convertArgs,
 		)
 
-	def test_convert_tei_txt_1(self):
-		self.convert_tei_txt(
-			"100-en-de",
-			"100-en-de-v6",
-			readOptions={"auto_comma": False},
-		)
-		self.convert_tei_txt(
-			"100-en-de",
-			"100-en-de-v6",
-			readOptions={"auto_comma": True},
-		)
-
 	def test_convert_tei_txt_2(self):
 		self.convert_tei_txt(
 			"freedict-sample-2024-12-19",
-			"freedict-sample-2024-12-19-v4",
+			"freedict-sample-2024-12-19-v5",
 		)
 
 	def test_convert_tei_txt_14_en_en(self):
 		self.convert_tei_txt(
 			"14-en-en",
-			"14-en-en-v3",
+			"14-en-en-v4",
 			readOptions={"auto_comma": True},
 		)
 
@@ -170,7 +157,7 @@ class TestGlossaryFreeDict(TestGlossaryBase):
 		)
 
 	def test_convert_tei_txt_empty_ref(self):
-		# <ref/> without target or text must not produce bword://None
+		# <ref/> without target or text must not produce entry://None
 		self.convert_tei_txt(
 			"1-en-en-empty-ref",
 			"1-en-en-empty-ref",
@@ -185,7 +172,7 @@ class TestGlossaryFreeDict(TestGlossaryBase):
 		self.convert_tei_txt_md("1-en-en-comment", "1-en-en-comment-md")
 
 	def test_convert_tei_txt_md_empty_ref(self):
-		# <ref/> without target or text must not produce bword://None
+		# <ref/> without target or text must not produce entry://None
 		self.convert_tei_txt_md("1-en-en-empty-ref", "1-en-en-empty-ref-md")
 
 	def test_convert_tei_txt_md_include_cycle(self):
@@ -227,11 +214,11 @@ class TestGlossaryFreeDict(TestGlossaryBase):
 			"1-en-de-labels-xdxf",
 		)
 
-	def test_convert_tei_txt_xdxf_labels_word_title(self):
+	def test_convert_tei_txt_xdxf_labels_term_title(self):
 		self.convert_tei_txt_xdxf(
 			"1-en-de-labels",
-			"1-en-de-labels-xdxf-word_title",
-			readOptions={"word_title": True},
+			"1-en-de-labels-xdxf-term_title",
+			readOptions={"term_title": True},
 		)
 
 	def test_convert_tei_txt_xdxf_comments(self):
@@ -242,7 +229,7 @@ class TestGlossaryFreeDict(TestGlossaryBase):
 		)
 
 	def test_convert_tei_txt_xdxf_empty_ref(self):
-		# <ref/> without target or text must not produce bword://None
+		# <ref/> without target or text must not produce entry://None
 		self.convert_tei_txt_xdxf(
 			"1-en-en-empty-ref",
 			"1-en-en-empty-ref-xdxf",

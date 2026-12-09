@@ -119,7 +119,7 @@ each quote, then its notes, then recursively renders nested example citations.
 Order is fixed by the layout layer; formatters only map the resulting neutral
 nodes. For an entry the order is:
 
-1. Headword titles (only with `word_title`).
+1. Headword titles (only with `term_title`).
 2. Pronunciation, then a line break.
 3. Entry-level usage and label badges.
 4. Entry-level grammar groups, one line each.
@@ -145,8 +145,8 @@ A single item is written inline; two or more items become a list.
 | ------------ | ---------- | -------------- | ---------- |
 | Text | written as-is | written as-is, non-breaking spaces become spaces | XML-escaped |
 | Line break | `<br>` | newline | `<br/>` |
-| Link with target | `<a href>`; `bword://` links get `class="kref"`, other schemes get `class="external"` | `[text](url)` | `<kref k="...">` for `bword://`, otherwise `<iref href="...">` |
-| Link without target | `bword://` + link text | `bword://` + link text | `bword://` + link text |
+| Link with target | `<a href>`; `entry://` links get `class="kref"`, other schemes get `class="external"` | `[text](url)` | `<kref k="...">` for `entry://`, otherwise `<iref href="...">` |
+| Link without target | `entry://` + link text | `entry://` + link text | `entry://` + link text |
 | Usage/label badge | `<span class="usage|label">[text]</span>` with a colored background | `**[text]**` | `<c class="usage|label" c="color">[text]</c>` |
 | Grammar word | `<font class="grammar">text</font>` | `*text*` | `<gr>text</gr>` |
 | Definition | `<span class="def">...</span>` | transparent span | `<span class="def">...</span>` |
@@ -187,7 +187,7 @@ The TEI header is applied to the glossary:
 | `description` | paragraphs under `sourceDesc` and `projectDesc`, with `<ref>` converted to an HTML link |
 | `website` | `Home: <ref|ptr target="...">` entries removed from the description |
 | `input_file_size` | size of the top-level input file |
-| `definition_has_headwords` | set when `word_title` is enabled |
+| `definition_has_headwords` | set when `term_title` is enabled |
 
 An `<extent>` ending in ` headwords` supplies the entry count used for progress
 reporting.

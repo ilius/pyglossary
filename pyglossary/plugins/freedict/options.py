@@ -37,7 +37,7 @@ optionsProp: dict[str, Option] = {
 		values=[", ", "، "],
 		comment="Comma sign (following space) to use as separator",
 	),
-	"word_title": BoolOption(
+	"term_title": BoolOption(
 		comment="Add headwords title to beginning of definition",
 	),
 	"pron_color": StrOption(

@@ -49,7 +49,8 @@ def _readIntPair(buffer: io.BufferedIOBase) -> tuple[int, int]:
 
 
 def readInt(buffer: io.BufferedIOBase) -> int:
-	return unpack("i", buffer.read(4))[0]
+	value: int = unpack("i", buffer.read(4))[0]
+	return value
 
 
 def read_x_bytes_as_term(buffer: io.BufferedIOBase, x: int) -> str:

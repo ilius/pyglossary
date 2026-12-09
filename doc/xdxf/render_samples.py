@@ -223,7 +223,7 @@ def _apply_matrix(m: _Matrix, x: float, y: float) -> tuple[float, float]:
 	return (a * x + c * y + e, b * x + d * y + f)
 
 
-def _svg_content_bbox(svg_path: Path) -> tuple[float, float, float, float]:
+def _svg_content_bbox(svg_path: Path) -> tuple[float, float, float, float]:  # noqa: PLR0915
 	"""Return the bounding box of all drawn content, in SVG user units."""
 	root = ET.parse(svg_path).getroot()
 	ids = {el.get("id"): el for el in root.iter() if el.get("id")}
@@ -231,7 +231,7 @@ def _svg_content_bbox(svg_path: Path) -> tuple[float, float, float, float]:
 	minX = minY = inf
 	maxX = maxY = -inf
 
-	def visit(el: ET._Element, m: _Matrix) -> None:
+	def visit(el: ET._Element, m: _Matrix) -> None:  # noqa: PLR0915
 		nonlocal minX, minY, maxX, maxY
 		tag = el.tag.split("}")[-1]
 		m = _mul_matrix(m, _parse_matrix(el.get("transform")))

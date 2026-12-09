@@ -29,7 +29,7 @@ override_dh_auto_install:
 		-type f \( -name 'test.py' -o -name '*_test.py' \) -delete
 
 	install -d debian/$(PACKAGE)/usr/share/pyglossary
-	cp -a about AUTHORS _license-dialog config.json help LICENSE plugins-meta res \
+	cp -a about AUTHORS _license-dialog config.toml help LICENSE plugins-meta res \
 		debian/$(PACKAGE)/usr/share/pyglossary/
 
 	install -Dm755 debian/pyglossary debian/$(PACKAGE)/usr/bin/pyglossary

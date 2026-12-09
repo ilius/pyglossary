@@ -1,7 +1,8 @@
 run-with-docker.sh
 scripts/docker-deb-setup.sh
 scripts/get-unlisted-formats.sh
-scripts/mypy-deps.sh
+scripts/mypy
+scripts/mypy-deps
 scripts/test-cover-html.sh
 scripts/test-deps.sh
 scripts/test-glossary.sh

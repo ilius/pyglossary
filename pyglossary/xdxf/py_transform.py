@@ -23,6 +23,7 @@ This module is used in plugins.
 from __future__ import annotations
 
 import logging
+import string
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, cast
 from urllib.parse import quote
@@ -31,6 +32,7 @@ from xml.sax.saxutils import escape, quoteattr
 from lxml import etree as ET
 
 from pyglossary.langs import langDict
+from pyglossary.utils.link_utils import ENTRY_SCHEME, strip_entry_links
 
 if TYPE_CHECKING:
 	from collections.abc import Iterator
@@ -107,7 +109,7 @@ _OPEN_HTML = {
 	"br": "<br/>",
 }
 
-_HREF_SAFE = "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~"
+_HREF_SAFE = string.punctuation
 
 
 def _urlencode(value: str) -> str:
@@ -226,7 +228,7 @@ def _iter_events(
 	element), ``_TextEvent`` (with the text) and ``_EndEvent`` (with the tag).
 	"""
 	yield _StartEvent(
-		tag=elem.tag,
+		tag=cast("str", elem.tag),
 		attrs=cast("dict[str, str]", elem.attrib),
 		elem=elem,
 	)
@@ -236,7 +238,7 @@ def _iter_events(
 		yield from _iter_events(child)
 		if child.tail:
 			yield _TextEvent(text=child.tail)
-	yield _EndEvent(tag=elem.tag)
+	yield _EndEvent(tag=cast("str", elem.tag))
 
 
 class XdxfTransformer:
@@ -327,7 +329,7 @@ class XdxfTransformer:
 			nestedCount=nestedCount,
 			hasDeftext=any(c.tag == "deftext" for c in elem),
 			listTag="ul" if nestedCount == 2 else "ol",
-			attrStr=self._langAttrs(elem.attrib),
+			attrStr=self._langAttrs(cast("dict[str, str]", elem.attrib)),
 			parentTag=parent.tag if parent else "",
 			parentInList=parent is not None and parent.childDefsInList,
 		)
@@ -440,10 +442,11 @@ class XdxfTransformer:
 			if item.tag == "kref":
 				if not buf:
 					log.warning("kref with no text")
-				href = attrs.get("k", buf)
+
+				href = strip_entry_links(attrs.get("k", buf))
 				self._out.append(
 					'<a class="kref" href='
-					f"{quoteattr('bword://' + _urlencode(href))}{langAttrs}>"
+					f"{quoteattr(ENTRY_SCHEME + _urlencode(href))}{langAttrs}>"
 					f"{escape(buf)}</a>"
 				)
 			else:

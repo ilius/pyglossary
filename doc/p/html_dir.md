@@ -33,4 +33,4 @@ To update, modify plugins/html_dir/__init__.py file, then run ./scripts/gen
 | escape_defi | `False` | bool | Escape definitions |
 | dark | `True` | bool | Use dark style |
 | css |  | str | Path to css file |
-| word_title | `True` | bool | Add headwords title to beginning of definition |
+| term_title | `True` | bool | Add headwords title to beginning of definition |

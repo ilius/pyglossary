@@ -75,7 +75,7 @@ class Reader:
 	_xsl: bool = False
 	_auto_rtl: bool = True
 	_example_padding: int = 10
-	_word_title: bool = False
+	_term_title: bool = False
 	_pron_color: str = "gray"
 	_gram_color: str = "green"
 
@@ -119,12 +119,9 @@ class Reader:
 		self._filename = filename
 		self._setDefaultDefiFormat()
 
-		cfile = self._file = cast(
-			"io.IOBase",
-			compressionOpen(
-				self._filename,
-				mode="rb",
-			),
+		cfile = self._file = compressionOpen(
+			self._filename,
+			mode="rb",
 		)
 
 		self._readInfo(cfile)
@@ -170,7 +167,9 @@ class Reader:
 		self._glos.setInfo(key, elem.text)
 
 	def _setLangFromElement(self, elem: Element, attr: str) -> None:
-		for key, value in elem.attrib.items():
+		for raw_key, raw_value in elem.attrib.items():
+			key = raw_key.decode() if isinstance(raw_key, bytes) else raw_key
+			value = raw_value.decode() if isinstance(raw_value, bytes) else raw_value
 			if key.endswith("}lang"):
 				setattr(self._glos, attr, value.split("-")[0])
 				break
@@ -203,7 +202,7 @@ class Reader:
 			article.tail = None
 			terms = [toStr(w) for w in self.titles(article)]
 			if self._htmlTr:
-				if not self._word_title:
+				if not self._term_title:
 					for titleElement in article.findall("k"):
 						article.remove(titleElement)
 				defi = self._htmlTr.transform(article)

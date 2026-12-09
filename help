@@ -73,13 +73,13 @@ PyGlossary is a tool for working with dictionary databases (glossaries)
 
 <b>Full Convert Usage</b>:
     ${CMD} <u>INPUT_FILE</u> <u>OUTPUT_FILE</u> [-v<u>N</u>] [--read-format=<u>FORMAT</u>] [--write-format=<u>FORMAT</u>]
-        [--direct|--indirect] [--sqlite|--no-sqlite] [--alts|--no-alts]
+        [--direct|--indirect] [--sqlite|--no-sqlite]
         [--sort|--no-sort] [--sort-key=<u>NAME</u>] [--sort-encoding=<u>ENCODING</u>]
         [--utf8-check|--no-utf8-check] [--lower|--no-lower]
-        [--skip-resources] [--skip-duplicate-headword]
+        [--resources|--no-resources]
         [--skip-term-regex=<u>REGEX</u>] [--trim-arabic-diacritics]
         [--rtl] [--remove-html=<u>TAGS</u>] [--remove-html-all] [--normalize-html]
-        [--extract-inline-html-images] [--md-to-html] [--unescape-word-links]
+        [--extract-inline-html-images] [--md-to-html] [--unescape-term-links]
         [-r <u>READ_OPTIONS</u>] [-w <u>WRITE_OPTIONS</u>]
         [--json-read-options=<u>JSON</u>] [--json-write-options=<u>JSON</u>]
         [--source-lang=<u>LANGUAGE</u>] [--target-lang=<u>LANGUAGE</u>]
@@ -110,14 +110,13 @@ PyGlossary is a tool for working with dictionary databases (glossaries)
     in RAM, so memory usage stays low even for very large glossaries. Depending on your
     storage, it may also reduce conversion time.
     SQLite mode is only used when sorting is needed; it has no effect on direct conversions.
-    It is enabled automatically when sorting is needed, unless auto_sqlite in config.json
+    It is enabled automatically when sorting is needed, unless auto_sqlite in config.toml
     is false.
     Use --sqlite to force it on, or --no-sqlite to turn it off. With --no-sqlite, sorting
     uses an in-memory SQLite database, so all entries still occupy RAM.
     --sqlite and --direct cannot be used together.
-    The temporary SQLite file is stored in ~/.cache/pyglossary/ then deleted after
+    The temporary SQLite file is stored in $$XDG_CACHE_HOME/pyglossary/ (~/.cache/pyglossary/) then deleted after
     conversion, unless you pass --no-cleanup flag.
-    Alternates are forced on in SQLite mode (--no-alts is ignored).
 
 
 <b>Read and write options</b>:
@@ -143,9 +142,8 @@ PyGlossary is a tool for working with dictionary databases (glossaries)
     These flags transform or skip entries during conversion:
         --utf8-check / --no-utf8-check   fix Unicode in terms and definitions
         --lower / --no-lower             lowercase terms
-        --skip-resources                 skip resource/data entries (images, audio, css, etc)
+        --resources / --no-resources     use or skip resource/data entries (images, audio, css, etc)
         --prevent-duplicate-terms        rename first term when an entry's term list repeats an earlier one
-        --skip-duplicate-headword        skip entries with a duplicate headword
         --skip-term-regex=REGEX          skip entries whose term fully matches REGEX
         --trim-arabic-diacritics         trim Arabic diacritics from headword
         --rtl                            wrap definition in a right-to-left div
@@ -154,7 +152,7 @@ PyGlossary is a tool for working with dictionary databases (glossaries)
         --extract-inline-html-images     extract inline images (base64 and SVG) from HTML definitions
         --normalize-html                 normalize HTML tags in definition (WIP)
         --md-to-html                     treat plaintext definitions as markdown and convert them to HTML
-        --unescape-word-links            unescape Term/Entry links in definitions
+        --unescape-term-links            unescape term/entry links in definitions
     --skip-term-regex examples:
         ${CMD} input.txt output.txt --skip-term-regex='skip'
         ${CMD} input.txt output.txt --skip-term-regex='skip-.*'
@@ -164,7 +162,6 @@ PyGlossary is a tool for working with dictionary databases (glossaries)
 
 <b>Other conversion options</b>:
     --info                   save a .info JSON file alongside output file(s)
-    --alts / --no-alts       enable or disable alternate terms (always on in SQLite mode)
     --cleanup / --no-cleanup delete or keep cache/temporary files after conversion
 
 

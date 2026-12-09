@@ -54,7 +54,10 @@ class Reader:
 		if self._cur is None:
 			raise ValueError("cur is None")
 		self._cur.execute("select count(*) * 2 from main_ft")
-		return self._cur.fetchone()[0]
+		row = self._cur.fetchone()
+		assert row is not None
+		value: int = row[0]
+		return value
 
 	def iterRows(
 		self,

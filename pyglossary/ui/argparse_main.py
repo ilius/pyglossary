@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 
 	from pyglossary.stubs.config_types import ConfigType
 
-__all__ = ["UIAction", "configFromArgs", "defineFlags", "validateFlags"]
+__all__ = ["configFromArgs", "defineFlags", "validateFlags"]
 
 
 class UIAction(argparse.Action):
@@ -66,7 +66,7 @@ class UIAction(argparse.Action):
 
 def defineFlags(parser: argparse.ArgumentParser, config: ConfigType) -> None:
 	osType = "windows" if os.sep == "\\" else "unix"
-	colorConf = f"color.enable.cmd.{osType}"
+	colorConf = f"ui.cmd.color.enable.{osType}"
 	defaultHasColor = config.get(colorConf, True) and not os.getenv("NO_COLOR")
 	parser.add_argument(
 		"-v",

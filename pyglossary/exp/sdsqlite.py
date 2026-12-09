@@ -133,7 +133,10 @@ class Reader:
 		if self._cur is None:
 			return 0
 		self._cur.execute("select count(*) from dict")
-		return self._cur.fetchone()[0]
+		row = self._cur.fetchone()
+		assert row is not None
+		value: int = row[0]
+		return value
 
 	def __iter__(self) -> Iterator[EntryType]:
 		if self._cur is None:

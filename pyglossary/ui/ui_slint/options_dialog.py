@@ -23,7 +23,8 @@ log = logging.getLogger("pyglossary")
 
 def _widgetKind(opt: Any) -> str:
 	if opt.typ in {"bool", "int"}:  # FileSizeOption.typ is "int" too
-		return opt.typ
+		typ: str = opt.typ
+		return typ
 	return "choice" if opt.values else "str"
 
 

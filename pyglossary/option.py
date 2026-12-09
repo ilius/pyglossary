@@ -47,7 +47,8 @@ def optionFromDict(data: dict[str, Any]) -> Option:
 		return Option(**data)
 
 	del data["type"]
-	return Option.classes[className](**data)
+	option: Option = Option.classes[className](**data)
+	return option
 
 
 class Option:

@@ -8,11 +8,9 @@ from __future__ import annotations
 
 from collections import namedtuple
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
+from typing import Any
+from itertools import starmap
 
-if TYPE_CHECKING:
-	import pyparsing as pyparsing_module
-	from typing import Any
 
 __all__ = ["FieldParser", "SourceWord", "get_language_pair"]
 
@@ -72,16 +70,26 @@ class FieldParser:
 	def __init__(self) -> None:
 		import pyparsing as pp
 
+		self.round: Any
+		self.square: Any
+		self.curly: Any
+		self.angle: Any
+		self.word: Any
+		self.abbreviation: Any
+		self.expr: Any
+		self.abbreviations_synonyms: dict[str, dict[str, set[str]]]
+		self.find_abbreviations_exprs: dict[str, Any]
 		self._init_line_parser(pp)
 		self._init_replace_abbreviations(pp)
 
-	def _init_line_parser(self, pp: pyparsing_module) -> None:
+	def _init_line_parser(self, pp: Any) -> None:
 		loc_marker = pp.Empty().set_parse_action(
 			lambda string, location, tokens: location,
 		)
 		endloc_marker = loc_marker.copy()
 		endloc_marker.callPreparse = False
 
+		Round: Any
 		Round = self.round = namedtuple("Round", ["value"])
 		round_ = pp.Forward()
 		round_ << loc_marker("start") + pp.Suppress("(") + pp.ZeroOrMore(
@@ -93,6 +101,7 @@ class FieldParser:
 			),
 		)
 
+		Square: Any
 		Square = self.square = namedtuple("Square", ["value"])
 		square = pp.Forward()
 		square << loc_marker("start") + pp.Suppress("[") + pp.ZeroOrMore(
@@ -104,6 +113,7 @@ class FieldParser:
 			),
 		)
 
+		Curly: Any
 		Curly = self.curly = namedtuple("Curly", ["value"])
 		curly = pp.Forward()
 		curly << loc_marker("start") + pp.Suppress("{") + pp.ZeroOrMore(
@@ -115,6 +125,7 @@ class FieldParser:
 			),
 		)
 
+		Angle: Any
 		Angle = self.angle = namedtuple("Angle", ["value"])
 		angle = pp.Forward()
 		angle << loc_marker("start") + pp.Suppress("<") + pp.ZeroOrMore(
@@ -126,6 +137,7 @@ class FieldParser:
 			),
 		)
 
+		Word: Any
 		Word = self.word = namedtuple("Word", ["value"])
 		word = loc_marker("start") + pp.CharsNotIn(" ([{<") + endloc_marker("end")
 		word.set_parse_action(
@@ -137,7 +149,7 @@ class FieldParser:
 		brackets = round_ | square | curly | angle
 		self.expr = pp.ZeroOrMore(word | brackets | pp.Suppress(pp.Word(" ")))
 
-	def _init_replace_abbreviations(self, pp: pyparsing_module) -> None:
+	def _init_replace_abbreviations(self, pp: Any) -> None:
 		self.abbreviations_synonyms = {
 			"en": {
 				"sth.": {"something"},
@@ -160,6 +172,7 @@ class FieldParser:
 
 		self.find_abbreviations_exprs = {}
 
+		Abbreviation: Any
 		Abbreviation = self.abbreviation = namedtuple("Abbreviation", ["value"])
 		loc_marker = pp.Empty().set_parse_action(
 			lambda string, location, tokens: location,
@@ -184,7 +197,7 @@ class FieldParser:
 			)
 
 			for other_abbreviation in abbreviations[1:]:
-				find_expr = find_expr | (
+				find_expr |= (
 					pp.WordStart()
 					+ loc_marker("start")
 					+ pp.Literal(other_abbreviation)
@@ -215,7 +228,7 @@ class FieldParser:
 			where: set(values)
 			for where, values in lang_abbreviations.get("any", {}).items()
 		}
-		for where, values in lang_abbreviations.get(word_class, {}).items():
+		for where, values in lang_abbreviations.get(word_class or "", {}).items():
 			if where in possible_abbreviations:
 				possible_abbreviations[where].update(values)
 			else:
@@ -355,22 +368,19 @@ class FieldParser:
 			]
 
 			if build_words is None:
-				build_words = {
-					SourceWord(replacement, is_replacement)
-					for replacement, is_replacement in current_replacements
-				}
+				build_words = set(starmap(SourceWord, current_replacements))
 				continue
 
 			old_build_words = set(build_words)
 			build_words.clear()
 			for build_word in old_build_words:
-				for replacement, is_replacement in current_replacements:
-					build_words.add(
-						SourceWord(
-							f"{build_word.word}{replacement}",
-							build_word.has_replacements or is_replacement,
-						),
+				build_words.update(
+					SourceWord(
+						f"{build_word.word}{replacement}",
+						build_word.has_replacements or is_replacement,
 					)
+					for replacement, is_replacement in current_replacements
+				)
 
 		return build_words or set()
 
@@ -383,17 +393,17 @@ class FieldParser:
 		find_abbreviations_expr = self.find_abbreviations_exprs[lang]
 		return_words: set[SourceWord] = set()
 
-		for word in source_words:
+		for source_word in source_words:
 			return_words.update(
 				self._expand_abbreviations_in_word(
-					word,
+					source_word,
 					replacements_for_lang,
 					find_abbreviations_expr,
 				),
 			)
 
-		for word in return_words:
-			word.word = " ".join(word.word.split())
+		for return_word in return_words:
+			return_word.word = " ".join(return_word.word.split())
 
 		return return_words
 
@@ -422,4 +432,6 @@ class FieldParser:
 		else:
 			return_words = {SourceWord(word, False) for word in source_words}
 
-		return {word.word if as_str else word for word in return_words if word.word}
+		if as_str:
+			return {word.word for word in return_words if word.word}
+		return {word for word in return_words if word.word}

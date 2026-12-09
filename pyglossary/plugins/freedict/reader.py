@@ -58,7 +58,7 @@ class Reader:
 	_auto_rtl: bool = True
 	_auto_comma: bool = True
 	_comma: str = ", "
-	_word_title: bool = False
+	_term_title: bool = False
 	_pron_color: str = "gray"
 	_gram_color: str = "green"
 	_usage_color: str = "green"
@@ -77,7 +77,7 @@ class Reader:
 		other._auto_rtl = self._auto_rtl
 		other._auto_comma = self._auto_comma
 		other._comma = self._comma
-		other._word_title = self._word_title
+		other._term_title = self._term_title
 		other._pron_color = self._pron_color
 		other._gram_color = self._gram_color
 		other._usage_color = self._usage_color
@@ -159,7 +159,7 @@ class Reader:
 		self._formatter = self._newFormatter()
 		# an empty chain means this is the top-level file, not an XInclude
 		isTopLevel = not self._includeChain
-		self._includeChain = self._includeChain | {realpath(filename)}
+		self._includeChain |= {realpath(filename)}
 		cfile = compressionOpen(filename, mode="rb")
 		try:
 			if cfile.seekable():
@@ -177,16 +177,16 @@ class Reader:
 
 			self._glos.setDefaultDefiFormat(self._formatter.defiFormat)
 
-			if self._word_title:
+			if self._term_title:
 				self._glos.setInfo("definition_has_headwords", "True")
 
-			context = ET.iterparse(  # type: ignore # noqa: PGH003
+			context = ET.iterparse(
 				cfile,
 				events=("end",),
 				tag=f"{TEI}teiHeader",
 			)
 			for _, elem in context:
-				self.applyMetadata(self._p.parseMetadata(elem))  # type: ignore
+				self.applyMetadata(self._p.parseMetadata(elem))
 				break
 		finally:
 			cfile.close()
@@ -216,7 +216,7 @@ class Reader:
 		from lxml import etree as ET
 
 		self._file = compressionOpen(self._filename, mode="rb")
-		context = ET.iterparse(  # type: ignore # noqa: PGH003
+		context = ET.iterparse(
 			self._file,
 			events=("end",),
 			tag=(ENTRY, INCLUDE),

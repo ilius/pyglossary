@@ -2,7 +2,7 @@ plain	<p>Hello &amp; goodbye&nbsp;!</p>
 green	<i style="color:green">green</i><i class="p" style="color:green">p</i><span class="ex" style="color:steelblue">ex</span><span class="sec ex" style="color:steelblue">sec</span><span style="color:steelblue">blue only</span><span style="color:green;font-weight:bold">bold</span>
 margins	<div style="margin-left:2em">two</div><div class="ex" style="margin-left:3em;color:steelblue">three</div>
 xhtml	<xhtml:p>xhtml <u>under</u> <s>strike</s></xhtml:p><xhtml:span>plain xhtml</xhtml:span>
-links	<a href="http://example.com">http</a><a href="entry">entry</a><a href="bword://other">other</a><a href="sound://audio.mp3">sound</a><a href="phonetics">phon</a><a href="#anchor">anchor</a><a href="phonetics"><audio name="sound#1"/></a>
+links	<a href="http://example.com">http</a><a href="entry">entry</a><a href="entry://other">other</a><a href="sound://audio.mp3">sound</a><a href="phonetics">phon</a><a href="#anchor">anchor</a><a href="phonetics"><audio name="sound#1"/></a>
 media	<img src="/img/pic.png"/><div class="pic_thumb">thumb</div><div class="big_pic">big</div><pos onclick="toggle_infl(this)">pos</pos><br><hr><span class="sec">sec</span>
 русский	<p>кот</p>
 词	<p>cí</p>

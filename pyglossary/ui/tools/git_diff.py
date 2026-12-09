@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# mypy: ignore-errors
 """
 Git external diff driver for glossary files.
 

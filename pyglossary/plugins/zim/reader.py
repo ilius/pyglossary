@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING
 from xml.sax.saxutils import quoteattr
 
 from pyglossary.core import cacheDir, exc_note, log, pip
+from pyglossary.utils.link_utils import ENTRY_SCHEME
 
 if TYPE_CHECKING:
 	from collections.abc import Iterator
@@ -96,7 +97,8 @@ class Reader:
 		if self._zimfile is None:
 			log.error("len(reader) called before reader.open()")
 			return 0
-		return self._zimfile.entry_count
+		count: int = self._zimfile.entry_count
+		return count
 
 	def __iter__(self) -> Iterator[EntryType | None]:
 		"""Yield glossary entries for every entry in the archive."""
@@ -139,7 +141,7 @@ class Reader:
 		if zEntry.is_redirect:
 			stats.redirectCount += 1
 			targetWord = zEntry.get_redirect_entry().title
-			hrefQuoted = quoteattr("bword://" + targetWord)
+			hrefQuoted = quoteattr(ENTRY_SCHEME + targetWord)
 			yield glos.newEntry(
 				term,
 				f"Redirect: <a href={hrefQuoted}>{targetWord}</a>",

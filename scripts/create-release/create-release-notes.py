@@ -810,9 +810,7 @@ def _file_stems(files: list[str]) -> set[str]:
 		stems.add(splitext(path_.name)[0])
 		parts = pathStr.split(os.sep)
 		for i in range(len(parts)):
-			for j in range(i + 1, len(parts) + 1):
-				# print(join(*parts[i:j]))
-				stems.add(join(*parts[i:j]))
+			stems.update(join(*parts[i:j]) for j in range(i + 1, len(parts) + 1))
 	return stems
 
 
@@ -982,7 +980,7 @@ def is_doc_or_meta_commit(files: list[str], subject: str) -> bool:
 	)
 
 
-def categorize_commit(  # noqa: C901, PLR0912, PLR0911
+def categorize_commit(  # noqa: C901, PLR0912, PLR0911, PLR0915
 	commit: Commit,
 	plugins_before: set[str],
 	plugins_meta: dict[str, dict[str, PluginMeta]],
@@ -1083,16 +1081,17 @@ def categorize_commit(  # noqa: C901, PLR0912, PLR0911
 		return "feature_ui", "New user interface features"
 
 	# CLI tool detection: subject OR file-path signals
+	has_cli_signal = CLI_RE.search(subject) or cli_files
+	has_cli_subject = (
+		"view-glossary" in subject
+		or "diff-glossary" in subject
+		or subject.lower().startswith("add --")
+	)
 	if (
-		(CLI_RE.search(subject) or cli_files)
+		has_cli_signal
 		and not UI_RE.search(subject)
 		and not ui_files
-		and (
-			cli_files
-			or "view-glossary" in subject
-			or "diff-glossary" in subject
-			or subject.lower().startswith("add --")
-		)
+		and (cli_files or has_cli_subject)
 	):
 		return "feature_cli", "New command-line features"
 
@@ -1113,13 +1112,10 @@ def categorize_commit(  # noqa: C901, PLR0912, PLR0911
 
 	# File-path-based improvement detection for plugin changes without
 	# a subject-line keyword
+	is_existing_plugin_change = plugin_files and existing_modules and not new_modules
 	if (
-		(
-			plugin_files
-			and existing_modules
-			and not new_modules
-			and not FIX_RE.search(subject)
-		)
+		is_existing_plugin_change
+		and not FIX_RE.search(subject)
 		and "add" not in subject.lower()
 		and not SECURITY_RE.search(subject)
 	):

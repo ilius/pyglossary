@@ -47,7 +47,9 @@ U_LONG_LONG_SIZE = calcsize(U_LONG_LONG)
 
 
 def calcmax(len_size_spec: str) -> int:
-	return 2 ** (calcsize(len_size_spec) * 8) - 1
+	size: int = calcsize(len_size_spec)
+	value: int = 2 ** (size * 8) - 1
+	return value
 
 
 MAX_TEXT_LEN = calcmax(U_SHORT)

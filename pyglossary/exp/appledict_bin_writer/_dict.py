@@ -67,10 +67,11 @@ def id_generator() -> Iterator[str]:
 
 def quote_string(value: str, BeautifulSoup: Any) -> str:
 	if BeautifulSoup:
-		return BeautifulSoup.dammit.EntitySubstitution.substitute_xml(
+		quoted: str = BeautifulSoup.dammit.EntitySubstitution.substitute_xml(
 			value,
 			make_quoted_attribute=True,
 		)
+		return quoted
 
 	return '"' + value.replace(">", "&gt;").replace('"', "&quot;") + '"'
 

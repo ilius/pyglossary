@@ -50,5 +50,5 @@ The tabfile reader accepts the same stream compressions as other text plugins (f
 
 ## Write-only behaviour
 
-- **`word_title`:** When true, the writer prepends a short headword title line to each definition, using the glossary’s word-title formatting.
+- **`term_title`:** When true, the writer prepends a short headword title line to each definition, using the glossary’s word-title formatting.
 - **`file_size_approx`:** When non-zero, output is split across multiple files when approximate size limits are reached; see glossary info `file_count` for readers.

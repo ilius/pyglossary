@@ -70,11 +70,11 @@ class TestTextWriter(TestGlossaryBase):
 		with open(filename, encoding="utf-8") as file:
 			self.assertEqual(file.read(), "alpha|beta\tdefi\n")
 
-	def test_write_word_title(self):
+	def test_write_term_title(self):
 		glos = self.glos = Glossary()
 		entries = [glos.newEntry(["title-word"], "defi")]
-		filename = self.newTempFilePath("word_title.txt")
-		writer = self.makeWriter(glos, resources=False, word_title=True)
+		filename = self.newTempFilePath("term_title.txt")
+		writer = self.makeWriter(glos, resources=False, term_title=True)
 		self.writeEntries(writer, filename, entries)
 
 		expected = f"title-word\t{glos.wordTitleStr('title-word')}defi\n"
@@ -118,14 +118,14 @@ class TestTextWriter(TestGlossaryBase):
 		with open(filename, encoding="utf-8") as file:
 			self.assertEqual(file.read(), "word\tdefi\n")
 
-	def test_write_skip_resources_config(self):
+	def test_write_no_resources_config(self):
 		glos = self.glos = Glossary()
-		glos.config = {"skip_resources": True}
+		glos.config = {"resources": False}
 		entries = [
 			glos.newEntry(["word"], "defi"),
 			glos.newDataEntry("img/icon.png", b"PNG"),
 		]
-		filename = self.newTempFilePath("skip_resources.txt")
+		filename = self.newTempFilePath("no_resources.txt")
 		writer = self.makeWriter(glos, resources=True)
 		self.writeEntries(writer, filename, entries)
 

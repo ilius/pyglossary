@@ -11,6 +11,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Protocol
 
+from pyglossary.utils.link_utils import ENTRY_SCHEME
+
 from .document import (
 	Block,
 	Example,
@@ -135,7 +137,7 @@ def linkTarget(link: Link) -> str:
 	target = link.target
 	if target:
 		return target
-	return f"bword://{''.join(_nodeText(n) for n in link.children)}"
+	return f"{ENTRY_SCHEME}{''.join(_nodeText(n) for n in link.children)}"
 
 
 def _nodeText(node: Node) -> str:

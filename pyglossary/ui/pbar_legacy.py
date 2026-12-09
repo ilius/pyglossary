@@ -1,5 +1,3 @@
-# mypy: ignore-errors
-
 """
 Legacy text progress bar adapter for glossary conversion.
 

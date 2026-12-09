@@ -78,16 +78,16 @@ class TestConversionSession(unittest.TestCase):
 
 
 class TestInteractivePrompt(unittest.TestCase):
-	"""Prompt appearance (``cmdi.*``) and plain-text mode without ANSI."""
+	"""Prompt appearance (``ui.cmdi.*``) and plain-text mode without ANSI."""
 
 	def test_config_and_plain_prompt_message(self) -> None:
 		p = InteractivePrompt()
 		p.apply_config(
 			{
-				"cmdi.prompt.indent.str": ">>",
-				"cmdi.prompt.indent.color": 5,
-				"cmdi.prompt.msg.color": 3,
-				"cmdi.msg.color": 7,
+				"ui.cmdi.prompt.indent.str": ">>",
+				"ui.cmdi.prompt.indent.color": 5,
+				"ui.cmdi.prompt.msg.color": 3,
+				"ui.cmdi.msg.color": 7,
 			},
 		)
 		with patch(
@@ -103,8 +103,8 @@ class TestInteractivePrompt(unittest.TestCase):
 		p = InteractivePrompt()
 		p.apply_config(
 			{
-				"cmdi.prompt.indent.color": 10,
-				"cmdi.prompt.msg.color": 3,
+				"ui.cmdi.prompt.indent.color": 10,
+				"ui.cmdi.prompt.msg.color": 3,
 			},
 		)
 		with patch(
@@ -124,8 +124,8 @@ class TestInteractivePrompt(unittest.TestCase):
 		p = InteractivePrompt()
 		p.apply_config(
 			{
-				"cmdi.prompt.indent.color": 10,
-				"cmdi.prompt.msg.color": 3,
+				"ui.cmdi.prompt.indent.color": 10,
+				"ui.cmdi.prompt.msg.color": 3,
 			},
 		)
 		with patch(

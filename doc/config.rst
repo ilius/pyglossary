@@ -27,17 +27,12 @@ Configuration Parameters
      - ``true``
      - Auto-enable ``--sqlite`` to limit RAM usage when sorting
        is needed. Can override with ``--no-sqlite``
-   * - ``enable_alts``
-     - | ``--alts``
-       | ``--no-alts``
+   * - ``resources``
+     - | ``--resources``
+       | ``--no-resources``
      - bool
      - ``true``
-     - Enable alternates (forced on in SQLite mode)
-   * - ``skip_resources``
-     - ``--skip-resources``
-     - bool
-     - ``false``
-     - Skip resources (images, audio, css, etc)
+     - Use resources (images, audio, css, etc)
    * - ``save_info_json``
      - ``--info``
      - bool
@@ -81,11 +76,6 @@ Configuration Parameters
      - bool
      - ``false``
      - Normalize HTML tags in definition (WIP)
-   * - ``skip_duplicate_headword``
-     - ``--skip-duplicate-headword``
-     - bool
-     - ``false``
-     - Skip entries with a duplicate headword (first term)
    * - ``prevent_duplicate_terms``
      - ``--prevent-duplicate-terms``
      - bool
@@ -101,88 +91,88 @@ Configuration Parameters
      - bool
      - ``false``
      - Trim Arabic diacritics from headword (first term)
-   * - ``unescape_word_links``
-     - ``--unescape-word-links``
+   * - ``unescape_term_links``
+     - ``--unescape-term-links``
      - bool
      - ``false``
      - Unescape term/entry links
-   * - ``color.enable.cmd.unix``
+   * - ``ui.cmd.color.enable.unix``
      - ``--no-color``
      - bool
      - ``true``
      - Enable colors in Linux/Unix command line
-   * - ``color.enable.cmd.windows``
+   * - ``ui.cmd.color.enable.windows``
      - ``--no-color``
      - bool
      - ``false``
      - Enable colors in Windows command line
-   * - ``color.cmd.critical``
+   * - ``ui.cmd.color.critical``
      -
      - int
      - ``196``
        |image0|
      - | Color code for critical errors in command line
        | See `term-colors.md <./term-colors.md/>`_
-   * - ``color.cmd.error``
+   * - ``ui.cmd.color.error``
      -
      - int
      - ``1``
        |image1|
      - | Color code for errors in command line
        | See `term-colors.md <./term-colors.md/>`_
-   * - ``color.cmd.warning``
+   * - ``ui.cmd.color.warning``
      -
      - int
      - ``208``
        |image2|
      - | Color code for warnings in command line
        | See `term-colors.md <./term-colors.md/>`_
-   * - ``cmdi.prompt.indent.str``
+   * - ``ui.cmdi.prompt.indent.str``
      -
      - str
      - ``">"``
      -
-   * - ``cmdi.prompt.indent.color``
+   * - ``ui.cmdi.prompt.indent.color``
      -
      - int
      - ``2``
      -
-   * - ``cmdi.prompt.msg.color``
+   * - ``ui.cmdi.prompt.msg.color``
      -
      - int
      - ``-1``
      -
-   * - ``cmdi.msg.color``
+   * - ``ui.cmdi.msg.color``
      -
      - int
      - ``-1``
      -
-   * - ``ui_autoSetFormat``
+   * - ``ui.auto_set_format``
      -
      - bool
      - ``true``
      -
-   * - ``slint.theme``
+   * - ``ui.slint.theme``
      -
      - str
      - ``""``
      - Slint UI: widget style/theme, empty means system default (applied on next launch)
-   * - ``tk.progressbar.color.fill``
+   * - ``ui.tk.progressbar.color.fill``
      -
      - str
      - ``"blue"``
      - Tkinter: progressbar fill color
-   * - ``tk.progressbar.color.background``
+   * - ``ui.tk.progressbar.color.background``
      -
      - str
      - ``"gray"``
      - Tkinter: progressbar background color
-   * - ``tk.progressbar.color.text``
+   * - ``ui.tk.progressbar.color.text``
      -
      - str
      - ``"yellow"``
      - Tkinter: progressbar text color
-   * - ``tk.progressbar.font``
+   * - ``ui.tk.progressbar.font``
      -
      - str
      - ``"Sans"``
@@ -191,22 +181,22 @@ Configuration Parameters
 Configuration Files
 -------------------
 
-The default configuration values are stored in `config.json <./../config.json/>`_
+The default configuration values are stored in `config.toml <./../config.toml/>`_
 file in source/installation directory.
 
 The user configuration file - if exists - will override default configuration
 values. The location of this file depends on the operating system:
 
-- Linux or BSD: ``~/.pyglossary/config.json``
-- Mac: ``~/Library/Preferences/PyGlossary/config.json``
-- Windows: ``C:\Users\USERNAME\AppData\Roaming\PyGlossary\config.json``
-- Flatpak: ``~/.var/app/io.github.ilius.pyglossary/.pyglossary/config.json``
-  (the host user's ``~/.pyglossary/config.json`` is not used inside the sandbox)
+- Linux or BSD: ``~/.config/pyglossary/config.toml``
+- Mac: ``~/Library/Preferences/PyGlossary/config.toml``
+- Windows: ``C:\Users\USERNAME\AppData\Roaming\PyGlossary\config.toml``
+- Flatpak: ``~/.var/app/io.github.ilius.pyglossary/config/pyglossary/config.toml``
+  (the host user's ``~/.config/pyglossary/config.toml`` is not used inside the sandbox)
 
 Using as library
 ----------------
 
-When you use PyGlossary as a library, neither of ``config.json`` files are
+When you use PyGlossary as a library, neither of ``config.toml`` files are
 loaded. So if you want to change the config, you should set ``glos.config``
 property (which you can do only once for each instance of ``Glossary``).
 For example:

@@ -2,7 +2,12 @@ name: "Test"
 
 on:
   push:
-    branches: ["master", "dev", "dev2", "ci"]
+    branches:
+      - 'master'
+      - 'dev'
+      - 'dev2'
+      - 'ci'
+      - 'v6'
   pull_request:
   schedule:
     - cron: "33 1 * * 3"

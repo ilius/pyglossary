@@ -13,6 +13,8 @@ from unittest import mock
 rootDir = dirname(dirname(abspath(__file__)))
 sys.path.insert(0, rootDir)
 
+import pathlib
+
 from pyglossary.plugins.aard2_slob import _compressions
 from pyglossary.plugins.aard2_slob._binary import meld_ints
 from pyglossary.plugins.aard2_slob._blob import KeydItemDict
@@ -102,10 +104,8 @@ class TestSlobInternalHelpers(SlobTestCase):
 	def test_multifile_reader(self):
 		path1 = self.newTempFilePath("part1")
 		path2 = self.newTempFilePath("part2")
-		with open(path1, "wb") as f:
-			f.write(b"ab")
-		with open(path2, "wb") as f:
-			f.write(b"cd")
+		pathlib.Path(path1).write_bytes(b"ab")
+		pathlib.Path(path2).write_bytes(b"cd")
 
 		reader = MultiFileReader(path1, path2)
 		self.assertFalse(reader.isatty())

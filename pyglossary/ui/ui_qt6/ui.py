@@ -1,4 +1,3 @@
-# mypy: ignore-errors
 #
 # Copyright © 2026 Saeed Rasooli <saeed.gnu@gmail.com> (ilius)
 
@@ -830,8 +829,7 @@ class UI(UIBase):
 		if not self.fcd_dir:
 			return
 		try:
-			with open(self.fcd_dir_save_path, mode="w", encoding="utf-8") as fp:
-				fp.write(self.fcd_dir)
+			Path(self.fcd_dir_save_path).write_text(self.fcd_dir, encoding="utf-8")
 		except OSError:
 			log.exception("")
 
@@ -963,7 +961,7 @@ class UI(UIBase):
 			self.input_path_btn.setText(btn_txt or PATH_BTN_EMPTY)
 
 		desc = self._in_format_display
-		if not desc and path_i and self.config.get("ui_autoSetFormat", False):
+		if not desc and path_i and self.config.get("ui.auto_set_format", False):
 			try:
 				detected = Glossary.detectInputFormat(path_i)
 				pl = Glossary.plugins.get(detected.formatName)
@@ -993,7 +991,7 @@ class UI(UIBase):
 			return
 
 		desc = self._out_format_display
-		if not desc and path_o and self.config.get("ui_autoSetFormat", False):
+		if not desc and path_o and self.config.get("ui.auto_set_format", False):
 			try:
 				out_args = Glossary.detectOutputFormat(
 					filename=path_o,

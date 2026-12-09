@@ -13,7 +13,12 @@ import warnings
 from collections.abc import Callable, Mapping
 from typing import Any, NamedTuple, cast
 
-__all__ = ["COMPRESSIONS", "Compression"]
+__all__ = [
+	"COMPRESSIONS",
+	"Compression",
+	"_basicCompressionModules",
+	"_init_compressions",
+]
 
 
 class Compression(NamedTuple):

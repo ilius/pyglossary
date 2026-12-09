@@ -21,7 +21,7 @@ standalone ``d:entry`` XML documents and addressed from the keyed index, so
 the generated bundle can be read back by the AppleDict binary reader.
 
 To use this plugin, create a symbolic link from this directory to user plugins
-directory, which is ~/.pyglossary/plugins/ on Linux or *BSD
+directory, which is ~/.config/pyglossary/plugins/ on Linux or *BSD
 See User Plugins section of README.md or
 https://github.com/ilius/pyglossary#user-plugins
 """
@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import html
 import os
+import pathlib
 import pkgutil
 import re
 import struct
@@ -91,7 +92,7 @@ website = (
 optionsProp: dict[str, Option] = {
 	"clean_html": BoolOption(comment="use BeautifulSoup parser"),
 	"css": StrOption(comment="custom .css file path"),
-	"indexes": StrOption(
+	"index_lang": StrOption(
 		customValue=False,
 		values=["", "ru", "zh"],
 		comment="Additional indexes to dictionary entries",
@@ -204,7 +205,7 @@ class Writer:
 
 	_clean_html: bool = True
 	_css: str = ""
-	_indexes: str = ""
+	_index_lang: str = ""
 
 	def __init__(self, glos: WriterGlossaryType) -> None:
 		self._glos = glos
@@ -254,7 +255,7 @@ class Writer:
 		)
 
 		extra_indexes: list[str] = []
-		if self._indexes:
+		if self._index_lang:
 			indexes = generate_indexes(long_title, alts, content, BeautifulSoup)
 			for match in _re_index_value.finditer(indexes):
 				value = match.group(1) if match.group(1) is not None else match.group(2)
@@ -269,14 +270,14 @@ class Writer:
 			with open(self._css, "rb") as fromFile:
 				data = fromFile.read()
 		else:
-			data = pkgutil.get_data(
+			raw = pkgutil.get_data(
 				"pyglossary.exp.appledict_bin_writer",
 				"templates/Dictionary.css",
 			)
-			if data is None:
+			if raw is None:
 				raise RuntimeError("failed to load templates/Dictionary.css")
-		with open(cssPath, "wb") as toFile:
-			toFile.write(data)
+			data = raw
+		pathlib.Path(cssPath).write_bytes(data)
 
 	def _write_plist(self, path: str, fileNameBase: str) -> None:
 		import plistlib
@@ -398,7 +399,7 @@ class Writer:
 		os.makedirs(resourcesPath, exist_ok=True)
 
 		generate_id = id_generator()
-		generate_indexes = indexes_generator(self._indexes)
+		generate_indexes = indexes_generator(self._index_lang)
 
 		xdxf_to_html = XdxfTransformer(encoding="utf-8")
 
@@ -459,10 +460,8 @@ class Writer:
 		bodyData = _finish_heap(bodyHeap)
 		keyTextData = _finish_heap(keyHeap)
 
-		with open(join(contentsPath, "Body.data"), "wb") as toFile:
-			toFile.write(bodyData)
-		with open(join(contentsPath, "KeyText.data"), "wb") as toFile:
-			toFile.write(keyTextData)
+		pathlib.Path(join(contentsPath, "Body.data")).write_bytes(bodyData)
+		pathlib.Path(join(contentsPath, "KeyText.data")).write_bytes(keyTextData)
 
 		self._write_css(contentsPath, cssData)
 

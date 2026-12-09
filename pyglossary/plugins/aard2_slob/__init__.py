@@ -79,7 +79,7 @@ optionsProp: dict[str, Option] = {
 	"separate_alternates": BoolOption(
 		comment="add alternate headwords as separate entries to slob",
 	),
-	"word_title": BoolOption(
+	"term_title": BoolOption(
 		comment="add headwords title to beginning of definition",
 	),
 	"version_info": BoolOption(

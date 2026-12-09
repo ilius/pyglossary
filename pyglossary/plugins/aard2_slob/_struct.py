@@ -27,12 +27,13 @@ from ._constants import (
 if TYPE_CHECKING:
 	from io import IOBase
 
-__all__ = ["StructReader", "read_byte_string"]
+__all__ = ["StructReader", "StructWriter", "read_byte_string"]
 
 
 def read_byte_string(f: IOBase, len_spec: str) -> bytes:
-	length = unpack(len_spec, f.read(calcsize(len_spec)))[0]
-	return f.read(length)
+	length: int = unpack(len_spec, f.read(calcsize(len_spec)))[0]
+	data: bytes = f.read(length)
+	return data
 
 
 class StructReader:
@@ -48,18 +49,22 @@ class StructReader:
 
 	def read_int(self) -> int:
 		s = self.read(U_INT_SIZE)
-		return unpack(U_INT, s)[0]
+		value: int = unpack(U_INT, s)[0]
+		return value
 
 	def read_long(self) -> int:
 		b = self.read(U_LONG_LONG_SIZE)
-		return unpack(U_LONG_LONG, b)[0]
+		value: int = unpack(U_LONG_LONG, b)[0]
+		return value
 
 	def read_byte(self) -> int:
 		s = self.read(U_CHAR_SIZE)
-		return unpack(U_CHAR, s)[0]
+		value: int = unpack(U_CHAR, s)[0]
+		return value
 
 	def read_short(self) -> int:
-		return unpack(U_SHORT, self._file.read(U_SHORT_SIZE))[0]
+		value: int = unpack(U_SHORT, self._file.read(U_SHORT_SIZE))[0]
+		return value
 
 	def _read_text(self, len_spec: str) -> str:
 		if self.encoding is None:
@@ -79,16 +84,19 @@ class StructReader:
 		return self._read_text(U_SHORT)
 
 	def read(self, n: int) -> bytes:
-		return self._file.read(n)
+		data: bytes = self._file.read(n)
+		return data
 
 	def write(self, data: bytes) -> int:
-		return self._file.write(data)
+		n: int = self._file.write(data)
+		return n
 
 	def seek(self, pos: int) -> None:
 		self._file.seek(pos)
 
 	def tell(self) -> int:
-		return self._file.tell()
+		pos: int = self._file.tell()
+		return pos
 
 	def close(self) -> None:
 		self._file.close()

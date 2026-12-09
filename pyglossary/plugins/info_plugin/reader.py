@@ -24,7 +24,7 @@ __all__ = ["Reader"]
 class Reader:
 	"""Read glossary info glossary files."""
 
-	defiFormats = []
+	defiFormats: list[str] = []
 
 	useByteProgress = False
 

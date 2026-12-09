@@ -1,0 +1,7 @@
+##name	300-ru-en
+##sourceLang	Russian
+##targetLang	English
+потерпеть фиаско	go flop
+дрянь человек	дрянь человек (mf) <br>\ndirty dog
+подле	<font color="#007000">adverb</font><br>\nnear
+протирать|протереть	<font color="#007000">verb</font><br>\n<I>(perf. ><B>протереть</B>)</I> clean; wipe, rub; fray

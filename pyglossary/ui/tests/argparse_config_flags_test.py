@@ -14,7 +14,11 @@ import os
 import sys
 import unittest
 from os.path import abspath, dirname, join
+from typing import TYPE_CHECKING, Any, cast
 from unittest.mock import Mock, patch
+
+if TYPE_CHECKING:
+	from pyglossary.stubs.config_types import ConfigType
 
 _here = abspath(dirname(__file__))
 rootDir = abspath(join(_here, "..", "..", ".."))
@@ -33,24 +37,22 @@ __all__ = [
 # config key, positive flag, negative flag
 BOOL_PAIR_FLAGS: list[tuple[str, str, str]] = [
 	("log_time", "--log-time", "--no-log-time"),
+	("resources", "--resources", "--no-resources"),
 	("cleanup", "--cleanup", "--no-cleanup"),
-	("enable_alts", "--alts", "--no-alts"),
 	("lower", "--lower", "--no-lower"),
 	("utf8_check", "--utf8-check", "--no-utf8-check"),
 ]
 
 # config key, flag (store_true only)
 BOOL_STORE_TRUE_FLAGS: list[tuple[str, str]] = [
-	("skip_resources", "--skip-resources"),
 	("save_info_json", "--info"),
 	("rtl", "--rtl"),
 	("remove_html_all", "--remove-html-all"),
 	("extract_inline_html_images", "--extract-inline-html-images"),
 	("normalize_html", "--normalize-html"),
-	("skip_duplicate_headword", "--skip-duplicate-headword"),
 	("prevent_duplicate_terms", "--prevent-duplicate-terms"),
 	("trim_arabic_diacritics", "--trim-arabic-diacritics"),
-	("unescape_word_links", "--unescape-word-links"),
+	("unescape_term_links", "--unescape-term-links"),
 ]
 
 # config key, flag, sample value
@@ -60,13 +62,15 @@ STR_FLAGS: list[tuple[str, str, str]] = [
 ]
 
 
-def _make_parser(config: dict | None = None) -> argparse.ArgumentParser:
+def _make_parser(config: dict[str, Any] | None = None) -> argparse.ArgumentParser:
 	parser = argparse.ArgumentParser(add_help=False)
-	defineFlags(parser, config or {})
+	defineFlags(parser, cast("ConfigType", config or {}))
 	return parser
 
 
 class TestBoolConfigFlags(unittest.TestCase):
+	parser: argparse.ArgumentParser
+
 	"""Bool config options with ``--flag`` / ``--no-flag`` or ``--flag`` only."""
 
 	@classmethod
@@ -99,6 +103,8 @@ class TestBoolConfigFlags(unittest.TestCase):
 
 
 class TestStrConfigFlags(unittest.TestCase):
+	parser: argparse.ArgumentParser
+
 	"""Tests for Test Str Config Flags."""
 
 	@classmethod
@@ -115,6 +121,8 @@ class TestStrConfigFlags(unittest.TestCase):
 
 
 class TestConfigFlagConflicts(unittest.TestCase):
+	parser: argparse.ArgumentParser
+
 	"""Tests for Test Config Flag Conflicts."""
 
 	@classmethod

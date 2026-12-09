@@ -34,6 +34,7 @@ import re
 from typing import TYPE_CHECKING, Any
 from xml.sax.saxutils import quoteattr, unescape
 
+from pyglossary.utils.link_utils import ENTRY_SCHEME
 from pyglossary.utils.text_utils import toStr
 
 if TYPE_CHECKING:
@@ -220,8 +221,12 @@ def _normalize_sec_tags(soup: BeautifulSoup.BeautifulSoup) -> None:
 		tag["d:priority"] = "2"
 
 
+def _is_steelblue(tag: BeautifulSoup.Tag) -> bool:
+	return "color:steelblue" in tag.get("style", "")
+
+
 def _normalize_steelblue_tags(soup: BeautifulSoup.BeautifulSoup) -> None:
-	for tag in soup(lambda x: "color:steelblue" in x.get("style", "")):
+	for tag in soup(_is_steelblue):
 		_remove_style(tag, "color:steelblue")
 		if "ex" not in tag.get("class", []):
 			tag["class"] = tag.get("class", []) + ["ex"]
@@ -243,8 +248,12 @@ def _normalize_margin_styles(soup: BeautifulSoup.BeautifulSoup) -> None:
 				tag["class"] = tag.get("class", []) + ["m" + m.group(1)]
 
 
+def _is_xhtml(tag: BeautifulSoup.Tag) -> bool:
+	return "xhtml:" in tag.name
+
+
 def _normalize_xhtml_tags(soup: BeautifulSoup.BeautifulSoup) -> None:
-	for tag in soup(lambda x: "xhtml:" in x.name):
+	for tag in soup(_is_xhtml):
 		old_tag_name = tag.name
 		tag.name = old_tag_name[len("xhtml:") :]
 		if tag.string:
@@ -254,7 +263,7 @@ def _normalize_xhtml_tags(soup: BeautifulSoup.BeautifulSoup) -> None:
 def _normalize_src_attrs(soup: BeautifulSoup.BeautifulSoup) -> None:
 	for tag in soup.select("[src]"):
 		src = tag["src"]
-		if src.startswith("/"):
+		if isinstance(src, str) and src.startswith("/"):
 			tag["src"] = src[1:]
 
 
@@ -267,7 +276,7 @@ def _normalize_u_and_s_tags(soup: BeautifulSoup.BeautifulSoup) -> None:
 
 
 def _cleanup_link_target(href: str) -> str:
-	return href.removeprefix("bword://")
+	return href.removeprefix(ENTRY_SCHEME)
 
 
 def _href_sub(x: re.Match[str]) -> str:
@@ -286,12 +295,14 @@ def _href_sub(x: re.Match[str]) -> str:
 	)
 
 
-def _is_green(x: dict[str, Any]) -> bool:
+def _is_green(x: BeautifulSoup.Tag) -> bool:
 	return "color:green" in x.get("style", "")
 
 
-def _remove_style(tag: dict[str, Any], line: str) -> None:
-	s = "".join(tag["style"].replace(line, "").split(";"))
+def _remove_style(tag: BeautifulSoup.Tag, line: str) -> None:
+	style = tag["style"]
+	assert isinstance(style, str)
+	s = "".join(style.replace(line, "").split(";"))
 	if s:
 		tag["style"] = s
 	else:

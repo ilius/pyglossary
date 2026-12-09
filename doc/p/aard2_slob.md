@@ -31,7 +31,7 @@ To update, modify plugins/aard2_slob/__init__.py file, then run ./scripts/gen
 | file_size_approx | `0` | int | split up by given approximate file size<br />examples: 100m, 1g |
 | file_size_approx_check_num_entries | `100` | int | for file_size_approx, check every `[?]` entries |
 | separate_alternates | `False` | bool | add alternate headwords as separate entries to slob |
-| word_title | `False` | bool | add headwords title to beginning of definition |
+| term_title | `False` | bool | add headwords title to beginning of definition |
 | version_info | `False` | bool | add version info tags to slob file |
 | audio_goldendict | `False` | bool | Convert audio links for GoldenDict (desktop) |
 

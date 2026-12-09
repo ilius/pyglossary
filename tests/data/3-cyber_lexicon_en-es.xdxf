@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE xdxf SYSTEM "http://xdxf.sourceforge.net/xdxf_lousy.dtd">
+<xdxf lang_from="ENG" lang_to="SPA" format="visual">
+<full_name>CyberLexicon(En-Es)</full_name>
+<description>------------------------------------------------------------------------------
+CyberLexicon for Lingvo 9.0
+-------------------------------------------------------------------------</description>
+<ar><k>Bcc:</k>
+ <abr>noun</abr>
+ <dtrn>copia oculta</dtrn></ar>
+<ar><k>FTF</k>
+ See: <dtrn><kref>face-to-face</kref></dtrn>
+ <abr>abbreviation</abr>
+ <dtrn>CYH (carne y hueso)</dtrn></ar>
+<ar><k>JPEG</k>
+ See: <dtrn><kref>JPG</kref></dtrn></ar>
+</xdxf>

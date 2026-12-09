@@ -54,7 +54,7 @@ optionsProp: dict[str, Option] = {
 	"encoding": EncodingOption(),
 	"enable_info": BoolOption(comment="Enable glossary info / metedata"),
 	"resources": BoolOption(comment="Enable resources / data files"),
-	"word_title": BoolOption(
+	"term_title": BoolOption(
 		comment="add headwords title to beginning of definition",
 	),
 }

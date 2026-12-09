@@ -1,0 +1,16 @@
+{
+	"##name": "Sample: Japanese-English FreeDict Dictionary",
+	"##input_file_size": "31199",
+	"##edition": "0.1",
+	"##copyright": "Copyright (C) 1994-2016 by various authors listed below.\nAvailable under the terms of the <a href=\"http://creativecommons.org/licenses/by-sa/3.0/\">Creative Commons Attribution-Share Alike Licence (V3.0)</a>.",
+	"##publisher": "FreeDict",
+	"##website": "http://www.edrdg.org/jmdict/j_jmdict.html",
+	"##description": "This database was converted from the Japanese Multilingual Dictionary by Jim Breen.\nThis dictionary comes to you through nice people making it available for free and for good. It is part of the FreeDict project, <a href=\"http://freedict.org/\">http://freedict.org/</a>. This project aims to make translating dictionaries available for free. Your contributions are\nwelcome!",
+	"##sourceLang": "Japanese",
+	"##targetLang": "English",
+	"": "",
+	"いとも簡単に|いともかんたんに": "<div><div><font color=\"green\">adverb (fukushi)</font></div><div>very easily</div></div>",
+	"いじましい": "<div><div><font color=\"green\">adjective (keiyoushi)</font></div><ol><li><div>piddling</div></li><li><div>paltry</div></li></ol></div>",
+	"いい年をして|いいとしをして": "<div><div><font color=\"green\">expressions (phrases, clauses, etc.)</font></div><div>(in spite of) being old enough to know better</div><div>Related: <a href=\"entry://&#x3044;&#x3044;&#x5E74;&#x3057;&#x3066;\">いい年して</a></div></div>",
+	"甘子|天魚|雨子|あまご|アマゴ": "<div><div><font color=\"green\">noun (common) (futsuumeishi)</font></div>word usually written using kana alone<ol><li><div>land-locked variety of red-spotted masu trout (Oncorhynchus masou ishikawae)</div></li><li><div>amago</div></li></ol><div>Related: <a href=\"entry://&#x7690;&#x6708;&#x9C52;\">皐月鱒</a></div></div>"
+}

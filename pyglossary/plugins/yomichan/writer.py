@@ -107,11 +107,11 @@ class Writer:
 		# HTML, but it doesn't seem widely used. So here we also strip HTML
 		# formatting for simplicity.
 		glos.removeHtmlTagsAll()
-		self.delete_word_pattern = None
-		self.ignore_word_with_pattern = None
-		self.alternates_from_word_pattern = None
-		self.alternates_from_defi_pattern = None
-		self.rules = []
+		self.delete_word_pattern: re.Pattern[str] | None = None
+		self.ignore_word_with_pattern: re.Pattern[str] | None = None
+		self.alternates_from_word_pattern: re.Pattern[str] | None = None
+		self.alternates_from_defi_pattern: re.Pattern[str] | None = None
+		self.rules: list[tuple[re.Pattern[str] | None, str]] = []
 
 	def _initPatterns(self) -> None:
 		# Write options are applied after the writer is constructed, so the

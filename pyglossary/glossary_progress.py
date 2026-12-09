@@ -26,8 +26,6 @@ if TYPE_CHECKING:
 
 		def __len__(self) -> int: ...
 
-		def countResourceFiles(self) -> int: ...
-
 
 __all__ = ["GlossaryProgress"]
 

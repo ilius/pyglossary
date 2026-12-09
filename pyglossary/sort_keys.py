@@ -127,11 +127,13 @@ class LocaleNamedSortKey:
 
 	@property
 	def normal(self) -> SortKeyMakerType:
-		return self.module.normal
+		maker: SortKeyMakerType = self.module.normal
+		return maker
 
 	@property
 	def sqlite(self) -> SQLiteSortKeyMakerType:
-		return self.module.sqlite
+		maker: SQLiteSortKeyMakerType = self.module.sqlite
+		return maker
 
 	@property
 	def locale(self) -> LocaleSortKeyMakerType | None:

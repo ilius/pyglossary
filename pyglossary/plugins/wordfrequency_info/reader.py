@@ -14,8 +14,8 @@ from typing import TYPE_CHECKING
 from pyglossary.text_reader import TextGlossaryReader
 
 if TYPE_CHECKING:
-	from pyglossary.stubs.glossary_types import ReaderGlossaryType
-	from pyglossary.text_reader import nextBlockResultType
+	from pyglossary.stubs.glossary_types import EntryType, ReaderGlossaryType
+	from pyglossary.text_reader import NextBlockResultType
 
 __all__ = ["Reader"]
 
@@ -135,7 +135,7 @@ class Reader(TextGlossaryReader):
 		TextGlossaryReader.open(self, filename)
 		self._readPreamble()
 
-	def newEntry(self, word, defi: str):  # noqa: ANN001, ANN201
+	def newEntry(self, word: str | list[str], defi: str) -> EntryType:
 		entry = TextGlossaryReader.newEntry(self, word, defi)
 		entry.defiFormat = "h"
 		return entry
@@ -204,13 +204,13 @@ class Reader(TextGlossaryReader):
 			genre_rows="".join(genre_rows),
 		)
 
-	def _makeBlock(self, parts: list[str]) -> nextBlockResultType:
+	def _makeBlock(self, parts: list[str]) -> NextBlockResultType:
 		lemma = self._col(parts, "lemma")
 		if not lemma:
 			return None
 		return lemma, self._renderDefinition(parts), None
 
-	def nextBlock(self) -> nextBlockResultType:
+	def nextBlock(self) -> NextBlockResultType:
 		if not self._file:
 			raise StopIteration
 		while True:

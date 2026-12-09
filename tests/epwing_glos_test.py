@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import os
 import shutil
 import sys
@@ -30,6 +31,11 @@ class TestGlossaryEpwing(TestGlossaryBase):
 			)
 		)
 
+	def assert_sha1(self, fpath: str, expected: str) -> None:
+		with open(fpath, "rb") as file:
+			actual = hashlib.sha1(file.read()).hexdigest()
+		self.assertEqual(actual, expected, f"{fpath=}")
+
 	def assert_convert_fails(self, inputFilename: str, outputName: str) -> None:
 		with self.assertRaises(RuntimeError):
 			self.convert_epwing(inputFilename, outputName)
@@ -59,17 +65,17 @@ class TestGlossaryEpwing(TestGlossaryBase):
 		result = self.convert_epwing(inputDirPath, f"{FIXTURE_NAME}.txt")
 		self.assertEqual(result, outputFilePath)
 
-		self.compareTextFiles(
+		self.assert_sha1(
 			outputFilePath,
-			join(testLocalDataDir, f"{FIXTURE_NAME}.txt"),
+			"27c142d7ec55864f8a632aa0f068cf0d2f3a65bb",
 		)
 
 	def test_convert_catalogs_file(self):
 		inputPath = join(testLocalDataDir, FIXTURE_NAME, "CATALOGS")
 		self.convert_epwing(inputPath, "from-catalogs-file.txt")
-		self.compareTextFiles(
+		self.assert_sha1(
 			join(self.tempDir, "from-catalogs-file.txt"),
-			join(testLocalDataDir, f"{FIXTURE_NAME}.txt"),
+			"27c142d7ec55864f8a632aa0f068cf0d2f3a65bb",
 		)
 
 	def test_convert_lowercase_catalogs(self):
@@ -79,15 +85,15 @@ class TestGlossaryEpwing(TestGlossaryBase):
 			join(inputDirPath, "catalogs"),
 		)
 		self.convert_epwing(inputDirPath, "lowercase-catalogs.txt")
-		self.compareTextFiles(
+		self.assert_sha1(
 			join(self.tempDir, "lowercase-catalogs.txt"),
-			join(testLocalDataDir, f"{FIXTURE_NAME}.txt"),
+			"27c142d7ec55864f8a632aa0f068cf0d2f3a65bb",
 		)
 
 	def test_convert_invalid_input(self):
 		with self.assertRaises(ValueError):
 			self.convert_epwing(
-				join(testLocalDataDir, f"{FIXTURE_NAME}.txt"),
+				join(testLocalDataDir, "4-bar.txt"),
 				"invalid-input.txt",
 			)
 

@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - 'build-release'
+      - 'v6-build'
     paths-ignore:
       - 'doc/**'
       - '*.md'

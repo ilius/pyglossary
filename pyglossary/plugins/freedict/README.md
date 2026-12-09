@@ -113,7 +113,7 @@ usage tags share the line of its first translation; the formatter only sees
 | ---- | ------ | -------------- | ------------------ | --------------- |
 | `Text` | `text` | written as-is | written as-is | XML-escaped text |
 | `LineBreak` | – | `<br>` | line break | `<br/>` |
-| `Link` | `target`, `children` | `<a href="...">`; `bword://` targets get `class="kref"`, external URLs get `class="external"`; missing targets become `bword://text` | `[text](url)` | `<kref k="...">` for `bword://` targets, otherwise `<iref href="...">` |
+| `Link` | `target`, `children` | `<a href="...">`; `entry://` targets get `class="kref"`, external URLs get `class="external"`; missing targets become `entry://text` | `[text](url)` | `<kref k="...">` for `entry://` targets, otherwise `<iref href="...">` |
 | `Tag` | `kind`, `children` | `<span class="usage" style="...">[children]</span>` or `class="label"`, colored by option | `**children**` | `<c c="...">[children]</c>`, colored by usage/label option |
 | `Grammar` | `text` | `<font class="grammar" color="...">text</font>` | `*text*` | `<gr>text</gr>` |
 | `InlineElement` | `tag`, `attrib`, `children` | element opened with the given tag/attributes | `<p>` adds paragraph breaks; `<div>`/`<span>` are transparent | `<p>`/`<div>` become block lines, `<span>` keeps its attributes |
@@ -219,7 +219,7 @@ Parsed from the TEI header into `Metadata`, then applied to the glossary:
 | `description` | source/project description paragraphs |
 | `website` | `Home:` links in the description |
 | `input_file_size` | size of the top-level input file |
-| `definition_has_headwords` | set when `word_title` is enabled |
+| `definition_has_headwords` | set when `term_title` is enabled |
 
 `entryCount` from the TEI header drives `__len__` and therefore progress
 reporting when present.
@@ -250,7 +250,7 @@ layer reads the options it needs:
 | `auto_rtl` | `True` | parser (language attributes), layout (RTL sense lists) |
 | `auto_comma` | `True` | layout (grammar and pronunciation separators) |
 | `comma` | `", "` | layout (fallback separator) |
-| `word_title` | `False` | layout (whether to emit `Title` nodes) and reader (headword info flag) |
+| `term_title` | `False` | layout (whether to emit `Title` nodes) and reader (headword info flag) |
 | `pron_color` | `gray` | formatter (pronunciation font) |
 | `gram_color` | `green` | formatter (grammar font) |
 | `usage_color` | `green` | formatter (usage tag background) |

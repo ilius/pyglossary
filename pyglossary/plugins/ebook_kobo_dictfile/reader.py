@@ -88,7 +88,7 @@ class Reader(TextGlossaryReader):
 		if html:
 			pass
 		else:
-			defi = mistune.html(defi)
+			defi = str(mistune.html(defi))
 		images: list[tuple[str, str]] | None = None
 		if self._extract_inline_images:
 			defi, images = extractInlineHtmlImages(

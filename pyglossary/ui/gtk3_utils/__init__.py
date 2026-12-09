@@ -1,4 +1,3 @@
-# mypy: ignore-errors
 # do not sort these imports!
 """
 GTK 3 helper widgets shared by the legacy GTK UI.

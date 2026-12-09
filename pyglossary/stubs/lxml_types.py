@@ -81,14 +81,6 @@ class IncrementalFileWriter(typing.Protocol):
 		method: _OutputMethodArg | None = ...,
 	) -> None: ...
 
-	def flush(self) -> None: ...
-
-	def method(
-		self,
-		method: _OutputMethodArg | None,
-	) -> ContextManager[None]:
-		raise NotImplementedError
-
 	def element(
 		self,
 		tag: _TagName,

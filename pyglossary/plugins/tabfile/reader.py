@@ -51,12 +51,9 @@ class Reader(TextGlossaryReader):
 			)
 			return None
 		###
-		if self._glos.alts:
-			term = splitByBarUnescapeNTB(term)
-			if len(term) == 1:
-				term = term[0]
-		else:
-			term = unescapeNTB(term, bar=False)
+		term = splitByBarUnescapeNTB(term)
+		if len(term) == 1:
+			term = term[0]
 		###
 		defi = unescapeNTB(defi)
 		###

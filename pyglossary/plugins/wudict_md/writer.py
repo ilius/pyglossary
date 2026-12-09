@@ -106,7 +106,7 @@ class Writer:
 		return text
 
 	def open(self, filename: str) -> None:
-		if self._mode not in ("clean", "html"):
+		if self._mode not in {"clean", "html"}:
 			raise ValueError(f"mode {self._mode!r}: want clean or html")
 		base = filename[:-3] if filename.lower().endswith(".md") else filename
 		header = self._header(os.path.basename(base))
@@ -148,6 +148,7 @@ class Writer:
 				self.empty += 1
 				continue
 			heads = "\n".join("## " + wumd.heading_esc(n) for n in names)
+			assert self._file is not None
 			self._file.write(f"\n\n{heads}\n\n{md}")
 		self._done = True
 

@@ -7,7 +7,7 @@ Registers ``Reader`` and ``Writer`` for offline mirrors with HTML definitions
 and relative link rewriting.
 
 To use this plugin, create a symbolic link from this directory to user plugins
-directory, which is ~/.pyglossary/plugins/ on Linux or *BSD
+directory, which is ~/.config/pyglossary/plugins/ on Linux or *BSD
 See User Plugins section of README.md or
 https://github.com/ilius/pyglossary#user-plugins
 """

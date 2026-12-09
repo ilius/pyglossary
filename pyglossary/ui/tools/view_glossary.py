@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# mypy: ignore-errors
 
 """
 CLI tool to browse and pretty-print glossary entries in the terminal.

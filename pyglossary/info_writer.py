@@ -19,6 +19,7 @@ from .core import log
 from .langs.writing_system import getWritingSystemFromText
 from .utils.io_utils import nullTextIO
 from .utils.json_utils import dataToPrettyJson
+from .utils.link_utils import ENTRY_SCHEME
 
 if TYPE_CHECKING:
 	import io
@@ -44,14 +45,14 @@ re_style = re.compile(
 @dataclass
 class _Counters:
 	entryCount: int = 0
-	bwordCount: int = 0
+	entryLinkCount: int = 0
 	nonLowercaseTermCount: int = 0
-	styleByTagCounter: dict[str, int] = field(default_factory=Counter)
-	defiFormatCounter: dict[str, int] = field(default_factory=Counter)
-	firstTagCounter: dict[str, int] = field(default_factory=Counter)
-	allTagsCounter: dict[str, int] = field(default_factory=Counter)
-	sourceScriptCounter: dict[str, int] = field(default_factory=Counter)
-	dataEntryExtCounter: dict[str, int] = field(default_factory=Counter)
+	styleByTagCounter: Counter[str] = field(default_factory=Counter)
+	defiFormatCounter: Counter[str] = field(default_factory=Counter)
+	firstTagCounter: Counter[str] = field(default_factory=Counter)
+	allTagsCounter: Counter[str] = field(default_factory=Counter)
+	sourceScriptCounter: Counter[str] = field(default_factory=Counter)
+	dataEntryExtCounter: Counter[str] = field(default_factory=Counter)
 
 
 class InfoWriter:
@@ -86,7 +87,7 @@ class InfoWriter:
 		defi = entry.defi
 
 		counters.entryCount += 1
-		counters.bwordCount += defi.count("bword://")
+		counters.entryLinkCount += defi.count(ENTRY_SCHEME)
 
 		for term in entry.l_term:
 			if term.lower() != term:
@@ -123,8 +124,8 @@ class InfoWriter:
 		data_entry_count = defiFormatCounter.pop("b", 0)
 
 		info: dict[str, Any] = dict(self._glos.iterInfo())
-		info["word_count"] = counters.entryCount
-		info["bword_count"] = counters.bwordCount
+		info["entry_count"] = counters.entryCount
+		info["entry_link_count"] = counters.entryLinkCount
 		info["non_lowercase_word_count"] = counters.nonLowercaseTermCount
 		info["data_entry_count"] = data_entry_count
 		info["data_entry_extension_count"] = _formatCounter(
@@ -143,7 +144,7 @@ class InfoWriter:
 		info["read_options"] = self._glos.readOptions
 		return info
 
-	def write(self) -> Generator[None, EntryType, None]:
+	def write(self) -> Generator[None, EntryType | None, None]:
 		counters = _Counters()
 		while True:
 			entry = yield
@@ -155,5 +156,5 @@ class InfoWriter:
 		self._file.write(dataToPrettyJson(info) + "\n")
 
 
-def _formatCounter(counter: dict[str, int]) -> str:
+def _formatCounter(counter: Counter[str]) -> str:
 	return ", ".join(f"{name}={count}" for name, count in counter.most_common())

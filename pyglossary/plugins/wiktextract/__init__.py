@@ -53,7 +53,7 @@ optionsProp: dict[str, Option] = {
 	"resources": BoolOption(
 		comment="Enable resources / data files",
 	),
-	"word_title": BoolOption(
+	"term_title": BoolOption(
 		comment="Add headwords title to beginning of definition",
 	),
 	"pron_color": StrOption(

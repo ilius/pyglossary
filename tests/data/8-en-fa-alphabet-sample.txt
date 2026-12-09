@@ -1,0 +1,16 @@
+##name	Sample for all alphabets from Aryanpour Dictionary (en-fa, fa-en)
+##input_file_size	33941
+##edition	2023.2.17
+##copyright	Licensed under the <a href="https://creativecommons.org/licenses/by-sa/3.0/legalcode">Creative Commons Attribution-ShareAlike 3.0 Unported</a> license
+##publisher	Saeed Rasooli
+##creationTime	2023-02-17
+##sourceLang	English
+##targetLang	Persian
+ب‌ ب‌	<div><div><a href="bword://tot">tot</a></div></div>
+U bolt	<div><div dir="rtl"><div>پیچ رکابی، کرپی</div></div></div>
+P & L	<div><div dir="rtl"><font color="green">مخفف</font><br><div>سود و زیان</div></div></div>
+d'Arblay	<div>/<font color="gray">där´blā</font>/<br><div dir="rtl"><div>رجوع شود به: <a href="bword://Fanny Burney">Fanny Burney</a></div></div></div>
+طابق‌ النعل‌ بالنعل‌	<div><ol><li><div><a href="bword://textual">textual</a></div></li><li><div><a href="bword://verbatim">verbatim</a></div></li></ol></div>
+O level	<div><div dir="rtl"><ol><li><div>(انگلیس)</div></li><li><div>آزمون پایان دبیرستان و ورود به دانشگاه در سطح عادی</div></li><li><div>نمرهٔ قبولی در این امتحانات</div></li></ol></div></div>
+B & B|B andB	<div><div dir="rtl"><font color="green">مخفف</font><br><ol><li><div>(مسافرخانه‌ها) بستر و صبحانه، اتاق و صبحانه</div></li><li><div>(مشروب) براندی و بندیکتین</div></li></ol></div></div>
+ha-ha	<div>/<font color="gray">hä´hä´</font>/<br><div dir="rtl"><ul><li><font color="green">حرف ندا،  اسم</font><br><div>رجوع شود به: ha</div></li><li><font color="green">اسم</font><br><div>(معماری - دیواری که در گودی به دور باغ و غیره می‌سازند تا در عین حفاظت جلو منظرهٔ خارج را نگیرد) دیوار کندک (haha هم می‌نویسند)</div></li></ul></div></div>

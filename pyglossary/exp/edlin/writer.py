@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import os
 from os.path import isdir, join
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 from pyglossary.utils.text_utils import escapeNTB
@@ -86,26 +87,22 @@ class Writer:
 	) -> None:
 		dpath = join(self._filename, thisHash[:2])
 		_makeDir(dpath)
-		with open(
-			join(dpath, thisHash[2:]),
-			"w",
+		nextPath = self.hashToPath(nextHash) if nextHash else "END"
+		if self._prev_link:
+			prevPath = self.hashToPath(prevHash) if prevHash else "START"
+			header = prevPath + " " + nextPath
+		else:
+			header = nextPath
+		Path(join(dpath, thisHash[2:])).write_text(
+			"\n".join(
+				[
+					header,
+					escapeNTB(thisEntry.s_term, bar=False),
+					thisEntry.defi,
+				],
+			),
 			encoding=self._encoding,
-		) as toFile:
-			nextPath = self.hashToPath(nextHash) if nextHash else "END"
-			if self._prev_link:
-				prevPath = self.hashToPath(prevHash) if prevHash else "START"
-				header = prevPath + " " + nextPath
-			else:
-				header = nextPath
-			toFile.write(
-				"\n".join(
-					[
-						header,
-						escapeNTB(thisEntry.s_term, bar=False),
-						thisEntry.defi,
-					],
-				),
-			)
+		)
 
 	def write(self) -> Generator[None, EntryType, None]:
 		from pyglossary.utils.json_utils import dataToPrettyJson
@@ -132,18 +129,16 @@ class Writer:
 			count += 1
 		self.saveEntry(thisEntry, thisHash, prevHash, None)
 
-		with open(
-			join(self._filename, "info.json"),
-			"w",
+		info = {}
+		info["name"] = self._glos.getInfo("name")
+		info["root"] = self.hashToPath(rootHash)
+		info["prev_link"] = self._prev_link
+		info["wordCount"] = count
+		# info["modified"] =
+
+		info |= self._glos.getExtraInfos(["name", "root", "prev_link", "wordCount"])
+
+		Path(join(self._filename, "info.json")).write_text(
+			dataToPrettyJson(info),
 			encoding=self._encoding,
-		) as toFile:
-			info = {}
-			info["name"] = self._glos.getInfo("name")
-			info["root"] = self.hashToPath(rootHash)
-			info["prev_link"] = self._prev_link
-			info["wordCount"] = count
-			# info["modified"] =
-
-			info |= self._glos.getExtraInfos(["name", "root", "prev_link", "wordCount"])
-
-			toFile.write(dataToPrettyJson(info))
+		)

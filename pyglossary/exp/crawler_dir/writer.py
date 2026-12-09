@@ -12,6 +12,7 @@ from __future__ import annotations
 from hashlib import sha1
 from os import makedirs
 from os.path import dirname, isdir, isfile, join
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 from pyglossary.compress import compressionOpenFunc
@@ -88,14 +89,12 @@ class Writer:
 				)
 			entryCount += 1
 
-		with open(
-			join(filename, "info.json"),
-			mode="w",
-			encoding="utf-8",
-		) as infoFile:
-			info = {}
-			info["name"] = self._glos.getInfo("name")
-			info["wordCount"] = entryCount
-			info |= self._glos.getExtraInfos(["name", "wordCount"])
+		info = {}
+		info["name"] = self._glos.getInfo("name")
+		info["wordCount"] = entryCount
+		info |= self._glos.getExtraInfos(["name", "wordCount"])
 
-			infoFile.write(dataToPrettyJson(info))
+		Path(join(filename, "info.json")).write_text(
+			dataToPrettyJson(info),
+			encoding="utf-8",
+		)

@@ -20,7 +20,7 @@ import os
 import sys
 import threading
 from os.path import dirname, isdir, isfile, splitext
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 import slint
 
@@ -56,7 +56,7 @@ if TYPE_CHECKING:
 
 __all__ = ["UI"]
 
-log = logging.getLogger("pyglossary")
+from pyglossary.core import log
 
 _CONSOLE_CAP = 2000
 
@@ -72,7 +72,7 @@ class UI(UIBase):
 			log.exception("could not load config; using defaults")
 
 		# before the first load_slint(), which bakes the style in
-		setSlintStyle(self.config.get("slint.theme", ""))
+		setSlintStyle(self.config.get("ui.slint.theme", ""))
 
 		if not Glossary.readFormats:  # standalone run (mainPrepare not called)
 			Glossary.init()
@@ -101,7 +101,7 @@ class UI(UIBase):
 		self._progressTitle = ""
 
 		levels = [f"{i} - {name}" for i, name in enumerate(log.levelNamesCap)]
-		self.console_lines = slint.ListModel([])
+		self.console_lines: Any = slint.ListModel([])
 		self.win = load_slint("main_window.slint").MainWindow()
 		self.win.console_lines = self.console_lines
 		self.win.verbosity_levels = slint.ListModel(levels)
@@ -158,7 +158,7 @@ class UI(UIBase):
 				log.exception("UI update failed")
 
 		try:
-			slint.native.invoke_from_event_loop(run)
+			slint.native.invoke_from_event_loop(run)  # type: ignore[attr-defined]
 		except Exception:  # noqa: BLE001 loop not running / already quit
 			pass
 
@@ -238,7 +238,7 @@ class UI(UIBase):
 			self.win.input_file_path = path
 		if self.pathI == path:
 			return
-		if self.config.get("ui_autoSetFormat"):
+		if self.config.get("ui.auto_set_format"):
 			try:
 				inputArgs = Glossary.detectInputFormat(path)
 			except Error:
@@ -257,7 +257,7 @@ class UI(UIBase):
 			self.win.output_file_path = path
 		if self.pathO == path:
 			return
-		if self.config.get("ui_autoSetFormat"):
+		if self.config.get("ui.auto_set_format"):
 			try:
 				outputArgs = Glossary.detectOutputFormat(
 					filename=path,
@@ -322,7 +322,7 @@ class UI(UIBase):
 		elif value == "Theme":
 			self._open(
 				ThemeDialog,
-				currentStyle=self.config.get("slint.theme", ""),
+				currentStyle=self.config.get("ui.slint.theme", ""),
 				onOk=self._onThemeChosen,
 			)
 		else:
@@ -347,9 +347,9 @@ class UI(UIBase):
 		)
 
 	def _onThemeChosen(self, style: str) -> None:
-		if style == self.config.get("slint.theme", ""):
+		if style == self.config.get("ui.slint.theme", ""):
 			return
-		self.config["slint.theme"] = style
+		self.config["ui.slint.theme"] = style
 		self.saveConfig()
 		label = next(label for label, value in SLINT_STYLES if value == style)
 		log.info(f"Theme changed to {label!r}; restart the app for it to take effect")
@@ -408,7 +408,7 @@ class UI(UIBase):
 			log.info(f"convertOptions: {self.convertOptions}")
 
 		glos = Glossary(ui=self)
-		glos.config = dict(self.config)
+		glos.config = cast("ConfigType", dict(self.config))
 		glos.progressbar = self.progressbar
 		for attr, value in self._glossarySetAttrs.items():
 			setattr(glos, attr, value)
@@ -460,7 +460,7 @@ class UI(UIBase):
 	) -> None:
 		# keep the config loaded in __init__ on standalone runs (config=None)
 		if config:
-			self.config = config
+			self.config = cast("dict[str, Any]", config)
 
 		if inputFilename:
 			self.win.input_file_path = abspath2(inputFilename)

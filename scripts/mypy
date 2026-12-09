@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+
+mypy --strict \
+    --exclude '^pyglossary/(plugins|ui|exp)/' \
+    --exclude '^(tests|scripts|doc)/' \
+    pyglossary
+

@@ -1,4 +1,3 @@
-# mypy: ignore-errors
 #
 # progressbar  - Text progress bar library for Python.
 # Copyright (c) 2023 Saeed Rasooli

@@ -78,7 +78,7 @@ root_data_file_names = [
 	"pyproject.toml",
 	"help",
 	"AUTHORS",
-	"config.json",
+	"config.toml",
 ]
 
 res_files = (

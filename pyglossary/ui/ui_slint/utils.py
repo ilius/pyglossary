@@ -85,7 +85,7 @@ def load_slint(name: str) -> Any:
 			str(_PKG_DIR / name),
 			style=_currentStyle or None,
 			# lets the .slint files reference @image-url("pyglossary.png")
-			include_paths=[appResDir],
+			include_paths=[Path(appResDir)],
 		)
 		_SLINT_CACHE[key] = module
 	return module
@@ -141,7 +141,7 @@ def _runCapture(args: list[str]) -> str:
 	# from our windowless GUI process
 	kwargs: dict[str, Any] = {}
 	if sysName == "windows":
-		kwargs["creationflags"] = subprocess.CREATE_NO_WINDOW
+		kwargs["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 	try:
 		proc = subprocess.run(  # noqa: S603
 			args,
@@ -275,7 +275,6 @@ def loadFcdDir() -> str:
 
 def saveFcdDir(path: str) -> None:
 	try:
-		with open(_FCD_SAVE_PATH, mode="w", encoding="utf-8") as fp:
-			fp.write(path)
+		Path(_FCD_SAVE_PATH).write_text(path, encoding="utf-8")
 	except Exception:
 		log.exception("")

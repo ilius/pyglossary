@@ -29,9 +29,6 @@ class TestBglGzip(unittest.TestCase):
 			self.assertRaises(OSError, gz.peek, 1)
 			self.assertRaises(OSError, gz.rewind)
 			self.assertRaises(OSError, gz.seek, 0)
-			with warnings.catch_warnings():
-				warnings.simplefilter("ignore", DeprecationWarning)
-				self.assertTrue(gz.filename.endswith(".gz"))
 
 		self.assertFalse(buf.closed)
 		buf.seek(0)
@@ -39,9 +36,6 @@ class TestBglGzip(unittest.TestCase):
 			self.assertIn("<gzip", repr(gz))
 			self.assertTrue(gz.readable())
 			self.assertFalse(gz.writable())
-			with warnings.catch_warnings():
-				warnings.simplefilter("ignore", DeprecationWarning)
-				self.assertEqual(gz.filename, gz.name)
 			self.assertEqual(gz.peek(1)[:1], b"h")
 			self.assertEqual(gz.mtime, 0)
 			self.assertEqual(gz.read(0), b"")

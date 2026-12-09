@@ -1,4 +1,4 @@
-# 004-bar.txt
+# 4-bar.txt
 wudict: 1
 
 ## a

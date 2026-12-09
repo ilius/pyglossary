@@ -1,3 +1,4 @@
+import pathlib
 import unittest
 from collections import Counter
 from glob import glob
@@ -82,8 +83,7 @@ class TestBabylonBglWriter(TestGlossaryBase):
 		for name, line, defi in cases:
 			with self.subTest(case=name):
 				txt_path = self.newTempFilePath(f"{name}.txt")
-				with open(txt_path, "w", encoding="utf-8") as file:
-					file.write(f"{line}\t{defi}\n")
+				pathlib.Path(txt_path).write_text(f"{line}\t{defi}\n", encoding="utf-8")
 
 				out_bgl = self.newTempFilePath(f"{name}.bgl")
 				glos = Glossary()

@@ -1,0 +1,50 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<JMdict>
+<entry>
+<ent_seq>1000000</ent_seq>
+<r_ele>
+<reb>ヽ</reb>
+</r_ele>
+<sense>
+<pos>unclassified</pos>
+<xref>一の字点</xref>
+<gloss g_type="expl">repetition mark in katakana</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1000020</ent_seq>
+<r_ele>
+<reb>ゝ</reb>
+</r_ele>
+<sense>
+<pos>unclassified</pos>
+<gloss g_type="expl">repetition mark in hiragana</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1000050</ent_seq>
+<k_ele>
+<keb>仝</keb>
+</k_ele>
+<r_ele>
+<reb>どうじょう</reb>
+</r_ele>
+<sense>
+<pos>noun (common) (futsuumeishi)</pos>
+<gloss>"as above" mark</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1000520</ent_seq>
+<r_ele>
+<reb>あら</reb>
+<re_pri>ichi1</re_pri>
+</r_ele>
+<sense>
+<pos>interjection (kandoushi)</pos>
+<misc>female term or language</misc>
+<gloss>oh</gloss>
+<gloss>ah</gloss>
+</sense>
+</entry>
+</JMdict>

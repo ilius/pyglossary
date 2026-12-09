@@ -32,7 +32,9 @@ class MockLogHandler(logging.Handler):
 		else:
 			self.recordsByLevel[level] = [record]
 
-	def popLog(self, level: int, msg: str, partial=False) -> logging.LogRecord | None:
+	def popLog(
+		self, level: int, msg: str, partial: bool = False
+	) -> logging.LogRecord | None:
 		if level not in self.recordsByLevel:
 			return None
 		records = self.recordsByLevel[level]
@@ -42,7 +44,7 @@ class MockLogHandler(logging.Handler):
 				return records.pop(index)
 		return None
 
-	def printRemainingLogs(self, level, method: str = "") -> int:
+	def printRemainingLogs(self, level: int, method: str = "") -> int:
 		if level not in self.recordsByLevel:
 			return 0
 		count = 0
@@ -68,10 +70,10 @@ class MockLogHandler(logging.Handler):
 		]
 
 
-mockLog = None
+mockLog: MockLogHandler | None = None
 
 
-def getMockLogger():
+def getMockLogger() -> MockLogHandler:
 	global mockLog
 
 	if mockLog is not None:
