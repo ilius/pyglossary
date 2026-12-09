@@ -70,18 +70,15 @@ jobs:
           rm -rf debian
           ln -s pkg/debian debian
 
-      - name: Set version and generate Debian changelog
+      - name: Generate Debian changelog and set version
         run: |
           set -euo pipefail
 
-          VERSION="$(git describe --abbrev=0 | sed 's/^v//')"
+          python3 scripts/ci/gen-debian-changelog.py --output debian/changelog
+
+          VERSION="$(dpkg-parsechangelog -l debian/changelog -S Version)"
           VERSION_GIT="$(git describe --tags)"
-          if git describe --exact-match --tags >/dev/null 2>&1; then
-            DEB_VERSION="$VERSION"
-          else
-            DEB_VERSION="${VERSION}+git$(git rev-parse --short HEAD)"
-          fi
-          DISTRO="$(sed -n 's/^VERSION_CODENAME=//p' /etc/os-release)"
+          DEB_VERSION="$VERSION"
           DEB_NAME="${PACKAGE}_${DEB_VERSION}_all.deb"
 
           {
@@ -90,12 +87,6 @@ jobs:
             echo "DEB_VERSION=$DEB_VERSION"
             echo "DEB_NAME=$DEB_NAME"
           } >> "$GITHUB_ENV"
-
-          {
-            printf '%s\n\n' "pyglossary (${DEB_VERSION}) ${DISTRO}; urgency=medium"
-            printf '%s\n\n' "  * Build from ${VERSION_GIT}."
-            printf '%s\n' " -- Saeed Rasooli <saeed.gnu@gmail.com>  $(date -R)"
-          } > debian/changelog
 
       - name: Build Debian package
         run: |

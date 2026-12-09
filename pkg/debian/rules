@@ -34,3 +34,13 @@ override_dh_auto_install:
 		debian/pyglossary-gtk4/usr/share/icons/hicolor/scalable/apps/pyglossary.svg
 	install -Dm644 debian/pyglossary-gtk4.desktop \
 		debian/pyglossary-gtk4/usr/share/applications/pyglossary-gtk4.desktop
+
+	install -d debian/pyglossary-gtk4/usr/share/doc/pyglossary
+	cp -a doc/. debian/pyglossary-gtk4/usr/share/doc/pyglossary/
+	cp README.md debian/pyglossary-gtk4/usr/share/doc/pyglossary/
+	rm -f debian/pyglossary-gtk4/usr/share/doc/pyglossary/releases/dev.md
+
+# Keep the documentation and release notes uncompressed so the Debian
+# changelog can point at the exact installed paths and relative links work.
+override_dh_compress:
+	dh_compress -X 'share/doc/pyglossary/'
