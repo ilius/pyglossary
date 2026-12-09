@@ -1,0 +1,202 @@
+name: Build Linux .deb [Gtk4]
+
+on:
+  push:
+    branches:
+      - 'build-release'
+      - 'build-release-deb'
+      # - 'dev'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PACKAGE: pyglossary-gtk4
+  # The package is pure Python (Architecture: all), so it is built once.
+  DEB_BUILD_OPTIONS: nocheck
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+          fetch-depth: 0
+          fetch-tags: true
+          lfs: true
+
+      - name: Install packaging and runtime dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            adwaita-icon-theme \
+            build-essential \
+            debhelper \
+            dh-python \
+            dpkg-dev \
+            fakeroot \
+            gir1.2-gtk-4.0 \
+            librsvg2-common \
+            python3 \
+            python3-all \
+            python3-biplist \
+            python3-bs4 \
+            python3-gi \
+            python3-gi-cairo \
+            python3-html5lib \
+            python3-icu \
+            python3-lxml \
+            python3-lzo \
+            python3-markdown-it \
+            python3-marisa \
+            python3-mistune \
+            python3-polib \
+            python3-prompt-toolkit \
+            python3-pyparsing \
+            python3-xxhash \
+            xauth \
+            xvfb
+
+      - name: Prepare Debian packaging directory
+        run: |
+          set -euo pipefail
+          # Debian tooling expects the packaging metadata in debian/ at the top
+          # of the source tree, while this repository keeps it in pkg/debian/.
+          rm -rf debian
+          ln -s pkg/debian debian
+
+      - name: Set version and generate Debian changelog
+        run: |
+          set -euo pipefail
+
+          VERSION="$(git describe --abbrev=0 | sed 's/^v//')"
+          VERSION_GIT="$(git describe --tags)"
+          if git describe --exact-match --tags >/dev/null 2>&1; then
+            DEB_VERSION="$VERSION"
+          else
+            DEB_VERSION="${VERSION}+git$(git rev-parse --short HEAD)"
+          fi
+          DISTRO="$(sed -n 's/^VERSION_CODENAME=//p' /etc/os-release)"
+          DEB_NAME="${PACKAGE}_${DEB_VERSION}_all.deb"
+
+          {
+            echo "VERSION=$VERSION"
+            echo "VERSION_GIT=$VERSION_GIT"
+            echo "DEB_VERSION=$DEB_VERSION"
+            echo "DEB_NAME=$DEB_NAME"
+          } >> "$GITHUB_ENV"
+
+          {
+            printf '%s\n\n' "pyglossary (${DEB_VERSION}) ${DISTRO}; urgency=medium"
+            printf '%s\n\n' "  * Build from ${VERSION_GIT}."
+            printf '%s\n' " -- Saeed Rasooli <saeed.gnu@gmail.com>  $(date -R)"
+          } > debian/changelog
+
+      - name: Build Debian package
+        run: |
+          set -euo pipefail
+          dpkg-buildpackage -us -uc -b
+          cp "../${DEB_NAME}" "./${DEB_NAME}"
+
+      - name: Inspect the Debian package
+        run: |
+          set -euo pipefail
+          dpkg-deb --info "$DEB_NAME"
+          # Write the file list once; piping it into `grep -q` would close the
+          # pipe early and make dpkg-deb/tar fail with SIGPIPE under pipefail.
+          dpkg-deb --contents "$DEB_NAME" > "$RUNNER_TEMP/contents.txt"
+          sed -n '1,80p' "$RUNNER_TEMP/contents.txt"
+          grep -q './usr/bin/pyglossary$' "$RUNNER_TEMP/contents.txt"
+          file "$DEB_NAME"
+          ls -lh "$DEB_NAME"
+
+      - name: Smoke-test the Debian package
+        run: |
+          set -euo pipefail
+
+          sudo apt-get install -y "./$DEB_NAME"
+          pyglossary --version
+
+          # Launch the GTK4 UI under a virtual display. It should stay alive
+          # until the timeout kills it; a quick exit means a startup failure.
+          # Force the software renderer because Xvfb has no GPU/OpenGL.
+          set +e
+          xvfb-run -a timeout 20 env GDK_BACKEND=x11 GSK_RENDERER=cairo \
+            pyglossary --ui=gtk4 > "$RUNNER_TEMP/gtk4-ui.log" 2>&1
+          status=$?
+          set -e
+
+          if [ "$status" -ne 124 ]; then
+            cat "$RUNNER_TEMP/gtk4-ui.log" >&2
+            echo "GTK4 UI exited unexpectedly with status $status" >&2
+            exit 1
+          fi
+          echo "GTK4 UI started successfully"
+
+      - name: Upload Debian package artifact
+        uses: actions/upload-artifact@v7
+        with:
+          overwrite: true
+          name: ${{ github.event.repository.name }}-gtk4-linux-all-${{ env.VERSION_GIT }}-deb
+          path: ${{ env.DEB_NAME }}
+          if-no-files-found: error
+
+  release:
+    needs: [build]
+    if: startsWith(github.ref_name, 'build-release')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Set release variables
+        run: |
+          echo "VERSION=$(git describe --abbrev=0)" >> "$GITHUB_ENV"
+          echo "VERSION_WITH_HASH=$(git describe)" >> "$GITHUB_ENV"
+
+      - name: Download artifacts
+        uses: actions/download-artifact@v8
+        with:
+          path: ./artifacts
+          merge-multiple: true
+
+      - name: Show generated artifacts
+        run: |
+          find "${{ github.workspace }}/artifacts" -maxdepth 2 -type f -print
+          test -n "$(find "${{ github.workspace }}/artifacts" -maxdepth 2 -name '*.deb' -print -quit)"
+
+      - name: Skip artifacts that already exist on the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ env.VERSION }}
+        run: python3 scripts/ci/release/skip-existing-assets.py
+
+      - name: Create or update GitHub release
+        uses: ncipollo/release-action@v1
+        with:
+          name: ${{ env.VERSION }}
+          body: |
+            ### ${{ github.event.repository.name }}-${{ env.VERSION_WITH_HASH }}
+
+            ## Linux (Gtk4 UI, Debian package)
+
+            - **Architecture-independent `.deb` package**, built with the Gtk4 UI (`--gtk4` / `--ui=gtk4`).
+            - Install with `sudo apt install ./pyglossary-gtk4_<version>_all.deb`.
+            - Depends on the distribution-provided GTK 4 and Python 3 packages; it does not bundle a Python runtime.
+          artifacts: 'artifacts/*.deb'
+          artifactContentType: application/octet-stream
+          generateReleaseNotes: true
+          makeLatest: true
+          allowUpdates: true
+          omitBodyDuringUpdate: true
+          tag: ${{ env.VERSION }}
