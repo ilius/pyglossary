@@ -5,6 +5,7 @@ on:
     branches:
       - 'build-release'
       - 'build-release-deb'
+      - 'v6-build'
       # - 'dev'
   workflow_dispatch:
 

@@ -71,7 +71,7 @@ class InteractivePrompt:
 
 	Wraps ``prompt_toolkit`` for colored, indented prompts and offers mini
 	commands (``!pwd``, ``!ls``, ``!cd``, ``!..``) while entering file paths.
-	Call :meth:`apply_config` after loading PyGlossary config so ``cmdi.*`` keys
+	Call :meth:`apply_config` after loading PyGlossary config so ``ui.cmdi.*`` keys
 	control indent and colors.
 	"""
 
@@ -111,11 +111,11 @@ class InteractivePrompt:
 		}
 
 	def apply_config(self, config: dict[str, Any]) -> None:
-		"""Apply ``cmdi.prompt.*`` and ``cmdi.msg.color`` from the active config dict."""
-		self.promptIndentStr = config.get("cmdi.prompt.indent.str", ">")
-		self.promptIndentColor = config.get("cmdi.prompt.indent.color", 2)
-		self.promptMsgColor = config.get("cmdi.prompt.msg.color", -1)
-		self.msgColor = config.get("cmdi.msg.color", -1)
+		"""Apply ``ui.cmdi.prompt.*`` and ``ui.cmdi.msg.color`` from config."""
+		self.promptIndentStr = config.get("ui.cmdi.prompt.indent.str", ">")
+		self.promptIndentColor = config.get("ui.cmdi.prompt.indent.color", 2)
+		self.promptMsgColor = config.get("ui.cmdi.prompt.msg.color", -1)
+		self.msgColor = config.get("ui.cmdi.msg.color", -1)
 
 	@staticmethod
 	def fs_pwd(args: list[str]) -> None:

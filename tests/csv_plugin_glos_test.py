@@ -41,74 +41,89 @@ class TestGlossaryCSV(TestGlossaryBase):
 			"3-en-en-csv-escape-escaped.csv",
 			"3-en-en-csv-escape-add_defi_format.csv",
 			"3-en-en-csv-escape-no-info.csv",
-			"3-en-en-csv-escape-word_title.csv",
+			"3-en-en-csv-escape-term_title.csv",
 		}
 		self.dataFileCRC32 |= {
 			"100-en-de-v4.csv": "2890fb3e",
-			"100-en-fa.csv": "eb8b0474",
-			"100-en-fa-semicolon.csv": "b3f04599",
-			"100-ja-en.csv": "7af18cf3",
+			"100-en-fa.csv": "961debb3",
+			"100-en-fa-semicolon.csv": "ce66aa5e",
+			"100-ja-en.csv": "8fdbe726",
 		}
 		os.environ["CALC_FILE_SIZE"] = "1"
 
-	def convert_txt_csv(self, fname, fname2, **convertArgs):
+	def convert_txt_csv(self, fname, fname2, sha1sum=None, **convertArgs):
 		self.convert(
 			f"{fname}.txt",
 			f"{fname}-2.csv",
-			compareText=f"{fname2}.csv",
+			compareText="" if sha1sum else f"{fname2}.csv",
+			sha1sum=sha1sum,
 			**convertArgs,
 		)
 
-	def convert_csv_txt(self, fname, fname2, **convertArgs):
+	def convert_csv_txt(self, fname, fname2, sha1sum=None, **convertArgs):
 		self.convert(
 			f"{fname}.csv",
 			f"{fname}-2.txt",
-			compareText=f"{fname2}.txt",
+			compareText="" if sha1sum else f"{fname2}.txt",
+			sha1sum=sha1sum,
 			**convertArgs,
 		)
 
 	def test_convert_txt_csv_1(self):
-		self.convert_txt_csv("100-en-fa", "100-en-fa")
+		self.convert_txt_csv(
+			"100-en-fa", "100-en-fa", sha1sum="99909b3a958ebaf11a327b3bcbc979d8afccd3cd"
+		)
 
 	def test_convert_txt_csv_2(self):
-		self.convert_txt_csv("100-en-de-v4", "100-en-de-v4")
+		self.convert_txt_csv(
+			"100-en-de-v4",
+			"100-en-de-v4",
+			sha1sum="a48e1a57536f8b696088613ffb9d90c08ab9632a",
+		)
 
 	def test_convert_txt_csv_3(self):
-		self.convert_txt_csv("100-ja-en", "100-ja-en")
+		self.convert_txt_csv(
+			"100-ja-en", "100-ja-en", sha1sum="fbec16e9e6df51b5b37e194527ff7dee0abd14e9"
+		)
 
 	def test_convert_txt_csv_4(self):
 		self.convert_txt_csv(
 			"100-en-fa",
 			"100-en-fa-semicolon",
 			writeOptions={"delimiter": ";"},
+			sha1sum="217d5e5a90aae85f693dcb526ad93c441e42bb4f",
 		)
 
 	def test_convert_csv_txt_1(self):
 		self.convert_csv_txt(
-			"100-en-fa",
+			"7-en-fa",
 			"100-en-fa",
 			infoOverride={"input_file_size": None},
+			sha1sum="a037c5914150a5fdc16d2281b285d34f696119d5",
 		)
 
 	def test_convert_csv_txt_2(self):
 		self.convert_csv_txt(
+			"2-en-de-v4",
 			"100-en-de-v4",
-			"100-en-de-v4",
+			sha1sum="1a961b9e2e009812497dc1c8ee1af24859f50a11",
 		)
 
 	def test_convert_csv_txt_3(self):
 		self.convert_csv_txt(
-			"100-ja-en",
+			"5-ja-en",
 			"100-ja-en",
 			infoOverride={"input_file_size": None},
+			sha1sum="63825d2a9f97b43a7189c85dab3d95671338fbac",
 		)
 
 	def test_convert_txt_csv_5(self):
 		self.convert_csv_txt(
-			"100-en-fa-semicolon",
+			"7-en-fa-semicolon",
 			"100-en-fa",
 			readOptions={"delimiter": ";"},
 			infoOverride={"input_file_size": None},
+			sha1sum="a037c5914150a5fdc16d2281b285d34f696119d5",
 		)
 
 	def test_convert_txt_csv_no_res_dir(self):
@@ -154,12 +169,12 @@ class TestGlossaryCSV(TestGlossaryBase):
 			infoOverride={"input_file_size": None},
 		)
 
-	def test_convert_txt_csv_word_title(self):
+	def test_convert_txt_csv_term_title(self):
 		self.convert(
 			"3-en-en-csv-escape.txt",
-			"3-en-en-csv-escape-word_title-out.csv",
-			compareText="3-en-en-csv-escape-word_title.csv",
-			writeOptions={"word_title": True},
+			"3-en-en-csv-escape-term_title-out.csv",
+			compareText="3-en-en-csv-escape-term_title.csv",
+			writeOptions={"term_title": True},
 			infoOverride={"input_file_size": None},
 		)
 

@@ -267,7 +267,7 @@ def _normalize_u_and_s_tags(soup: BeautifulSoup.BeautifulSoup) -> None:
 
 
 def _cleanup_link_target(href: str) -> str:
-	return href.removeprefix("bword://")
+	return href.removeprefix("entry://")
 
 
 def _href_sub(x: re.Match[str]) -> str:

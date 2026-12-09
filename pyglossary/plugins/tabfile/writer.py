@@ -34,7 +34,7 @@ class Writer:
 	_enable_info: bool = True
 	_resources: bool = True
 	_file_size_approx: int = 0
-	_word_title: bool = False
+	_term_title: bool = False
 
 	compressions = stdCompressions
 
@@ -68,7 +68,7 @@ class Writer:
 			defiEscapeFunc=escapeNTB,
 			ext=".txt",
 			resources=self._resources,
-			word_title=self._word_title,
+			term_title=self._term_title,
 			file_size_approx=self._file_size_approx,
 		)
 		writer.open(self._filename)

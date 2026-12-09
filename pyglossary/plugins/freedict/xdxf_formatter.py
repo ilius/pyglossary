@@ -34,7 +34,7 @@ if TYPE_CHECKING:
 __all__ = ["XdxfFormatter"]
 
 _INLINE_TAGS = frozenset({"b", "i", "u", "sub", "sup", "tt", "big", "small", "span"})
-_BWORD_PREFIX = "bword://"
+_BWORD_PREFIX = "entry://"
 
 
 class XdxfFormatter(Formatter):

@@ -45,5 +45,5 @@ def takePhonetic_oxford_gb(glos):
 		# 	.replace("\\n ", "\\n")
 		# 	.replace("\\n ", "\\n")
 		if ph:
-			phonGlos.addEntryObj(phonGlos.newEntry(term, ph))
+			phonGlos.addEntry(phonGlos.newEntry(term, ph))
 	return phonGlos

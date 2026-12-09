@@ -208,7 +208,6 @@ class GlossaryCreator:
 		self._entryList.sort()
 		if self._sqlite:
 			self._glos._sqlite = True
-			self._glos._config["enable_alts"] = True
 
 		writer = self._glos._createWriter(self._formatName, options)
 		writer.open(self._filename)

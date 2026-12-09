@@ -15,7 +15,7 @@ To update, modify plugins/kobo/__init__.py file, then run ./scripts/gen
 | Extensions | `.kobo` |
 | Read support | No |
 | Write support | Yes |
-| Single-file | No |
+| Single-file | Yes |
 | Kind | 📦 package |
 | Sort-on-write | Internal (format-defined order, --sort is ignored) |
 | Sort key | (format-defined order) |

@@ -696,7 +696,7 @@ progressbar, progressbar progress, progressbar trough
 			inPath = urlToPath(inPath)
 			entry.set_text(inPath)
 
-		if self.config["ui_autoSetFormat"] and not inFormat:
+		if self.config["ui.auto_set_format"] and not inFormat:
 			try:
 				inputArgs = Glossary.detectInputFormat(inPath)
 			except Error:
@@ -723,7 +723,7 @@ progressbar, progressbar progress, progressbar trough
 			outPath = urlToPath(outPath)
 			entry.set_text(outPath)
 
-		if self.config["ui_autoSetFormat"] and not outFormat:
+		if self.config["ui.auto_set_format"] and not outFormat:
 			try:
 				outputArgs = Glossary.detectOutputFormat(
 					filename=outPath,

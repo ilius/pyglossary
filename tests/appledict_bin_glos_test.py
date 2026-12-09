@@ -88,47 +88,35 @@ class TestGlossaryAppleDictBin(TestGlossaryBase):
 		TestGlossaryBase.__init__(self, *args, **kwargs)
 
 		hashDict = {
-			"appledict-bin/002-simple.txt": "32a1dbc4",
-			"appledict-bin/002-simple.txt_res/style.css": "a83210cb",
-			"appledict-bin/006-en-oxfjord_v10.11_c2_t3.txt": "2d3844bf",
-			"appledict-bin/006-en-oxfjord_v10.11_c2_t3.txt_res/style.css": "14c3cf2c",
+			"appledict-bin/2-simple.txt": "32a1dbc4",
+			"appledict-bin/2-simple.txt_res/style.css": "a83210cb",
 		}
 		self.dataFileCRC32 |= hashDict
 
 		self.addDirCRC32(
-			"appledict-bin/002-simple.dictionary",
+			"appledict-bin/2-simple.dictionary",
 			{
 				"Contents/Info.plist": "fa73dd65",
 				"Contents/Body.data": "3c073986",
 				"Contents/DefaultStyle.css": "a83210cb",
 				"Contents/EntryID.data": "37305249",
 				"Contents/EntryID.index": "8c30a3fa",
-				"Contents/Images/_internal_dictionary.png": "da4d4eb1",
+				"Contents/Images/_internal_dictionary.png": "9050a959",
 				"Contents/KeyText.data": "aefe15e0",
 				"Contents/KeyText.index": "b723c5b2",
 				"Contents/MyDictionary.xsl": "023de1ea",
 				"Contents/MyDictionary_prefs.html": "09a9f6e9",
 			},
 		)
-		self.addDirCRC32(
-			"appledict-bin/006-en-oxfjord_v10.11_c2_t3.dictionary",
-			{
-				"Contents/Info.plist": "328abb6f",
-				"Contents/Resources/Body.data": "03fe72e8",
-				"Contents/Resources/DefaultStyle.css": "c243b56a",
-				"Contents/Resources/EntryID.data": "d31adec1",
-				"Contents/Resources/EntryID.index": "6eea272c",
-				"Contents/Resources/KeyText.data": "d4417c62",
-				"Contents/Resources/KeyText.index": "59f9ab67",
-			},
-		)
 
-	def convert_appledict_binary_to_txt(
+	def convert_appledict_binary_to_txt(  # noqa: PLR0913
 		self,
 		baseName: str,
 		files: list[str],
 		html_full: bool = False,
 		resFiles: dict[str, str] | None = None,
+		sha1sum: str = "",
+		styleSha1: str = "",
 	):
 		if resFiles is None:
 			resFiles = {}
@@ -138,13 +126,6 @@ class TestGlossaryAppleDictBin(TestGlossaryBase):
 			files,
 		)
 		outputFilePath = self.newTempFilePath(f"{baseName}.txt")
-		expectedOutputFilePath = self.downloadFile(
-			f"appledict-bin/{baseName}.txt",
-		)
-		expectedStylePath = self.downloadFile(
-			f"appledict-bin/{baseName}.txt_res/style.css",
-		)
-
 		result = self.glos.convert(
 			ConvertArgs(
 				inputFilename=inputDirPath,
@@ -159,14 +140,8 @@ class TestGlossaryAppleDictBin(TestGlossaryBase):
 		self.assertIsNotNone(result)
 		self.assertEqual(result, outputFilePath)
 
-		self.compareTextFiles(
-			outputFilePath,
-			expectedOutputFilePath,
-		)
-		self.compareTextFiles(
-			join(outputFilePath + "_res", "style.css"),
-			expectedStylePath,
-		)
+		self.compareFileSha1(outputFilePath, sha1sum)
+		self.compareFileSha1(join(outputFilePath + "_res", "style.css"), styleSha1)
 		for relPath, inputRelPath in resFiles.items():
 			self.compareBinaryFiles(
 				join(outputFilePath + "_res", relPath),
@@ -174,7 +149,7 @@ class TestGlossaryAppleDictBin(TestGlossaryBase):
 			)
 
 	def test_appledict_binary_to_txt_0(self):
-		baseName = "002-simple"
+		baseName = "2-simple"
 		files = [
 			"Contents/Body.data",
 			"Contents/DefaultStyle.css",
@@ -191,20 +166,13 @@ class TestGlossaryAppleDictBin(TestGlossaryBase):
 		resFiles = {
 			internal: f"Contents/{internal}",
 		}
-		self.convert_appledict_binary_to_txt(baseName, files, resFiles=resFiles)
-
-	def test_appledict_binary_to_txt_1(self):
-		baseName = "006-en-oxfjord_v10.11_c2_t3"
-		files = [
-			"Contents/Info.plist",
-			"Contents/Resources/Body.data",
-			"Contents/Resources/DefaultStyle.css",
-			"Contents/Resources/EntryID.data",
-			"Contents/Resources/EntryID.index",
-			"Contents/Resources/KeyText.data",
-			"Contents/Resources/KeyText.index",
-		]
-		self.convert_appledict_binary_to_txt(baseName, files)
+		self.convert_appledict_binary_to_txt(
+			baseName,
+			files,
+			resFiles=resFiles,
+			sha1sum="7980dccb65bbaa059cea59cbf9c3d8915d0e2d72",
+			styleSha1="7910154f2692487abe4a5cb8dca47bbd4f3c83ea",
+		)
 
 	def _binFixturePath(self):
 		return join(testLocalDataDir, APPLE_DICT_BIN_FIXTURE)

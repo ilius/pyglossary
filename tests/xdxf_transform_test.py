@@ -39,8 +39,8 @@ SAMPLES = [
 		),
 		(
 			'<div class="article"><div class="k"><b>cross-reference</b></div>'
-			'see <a class="kref" href="bword://other">other</a> here and '
-			'<a class="kref" href="bword://target%20word">target</a></div>'
+			'see <a class="kref" href="entry://other">other</a> here and '
+			'<a class="kref" href="entry://target%20word">target</a></div>'
 		),
 	),
 	(
@@ -180,7 +180,7 @@ SAMPLES = [
 		"<k>k</k><dtrn><kref></kref></dtrn>",
 		(
 			'<div class="article"><div class="k"><b>k</b></div>'
-			'<a class="kref" href="bword://"></a></div>'
+			'<a class="kref" href="entry://"></a></div>'
 		),
 	),
 	(
@@ -228,7 +228,7 @@ SAMPLES = [
 			"</font></span><br/> 1) "
 			'<font color="green"><span class="co">(<span class="abr">'
 			'<font color="green"><i><i>прост.</i></i></font></span>; = '
-			'<a class="kref" href="bword://Harry">Harry</a>)</span></font></div>'
+			'<a class="kref" href="entry://Harry">Harry</a>)</span></font></div>'
 		),
 	),
 	(
@@ -378,7 +378,7 @@ class XdxfTransformerTest(unittest.TestCase):
 		self.case(
 			"<k>ADSL</k>\n See: <dtrn><kref>asymmetrical digital subscriber line</kref></dtrn>",
 			'<div class="article"><div class="k"><b>ADSL</b></div>'
-			'See: <a class="kref" href="bword://asymmetrical%20digital%20subscriber%20line">'
+			'See: <a class="kref" href="entry://asymmetrical%20digital%20subscriber%20line">'
 			"asymmetrical digital subscriber line</a></div>",
 		)
 

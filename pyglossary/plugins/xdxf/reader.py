@@ -75,7 +75,7 @@ class Reader:
 	_xsl: bool = False
 	_auto_rtl: bool = True
 	_example_padding: int = 10
-	_word_title: bool = False
+	_term_title: bool = False
 	_pron_color: str = "gray"
 	_gram_color: str = "green"
 
@@ -203,7 +203,7 @@ class Reader:
 			article.tail = None
 			terms = [toStr(w) for w in self.titles(article)]
 			if self._htmlTr:
-				if not self._word_title:
+				if not self._term_title:
 					for titleElement in article.findall("k"):
 						article.remove(titleElement)
 				defi = self._htmlTr.transform(article)
