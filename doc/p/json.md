@@ -36,4 +36,4 @@ To update, modify plugins/json/__init__.py file, then run ./scripts/gen
 | encoding | `utf-8` | str | Encoding/charset |
 | enable_info | `True` | bool | Enable glossary info / metedata |
 | resources | `True` | bool | Enable resources / data files |
-| word_title | `False` | bool | add headwords title to beginning of definition |
+| term_title | `False` | bool | add headwords title to beginning of definition |

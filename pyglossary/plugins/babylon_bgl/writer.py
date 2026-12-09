@@ -121,7 +121,9 @@ def writePayload(
 		if not terms:
 			continue
 		b_word = terms[0].encode("utf-8")
-		b_defi = entry.defi.encode("utf-8")
+		from pyglossary.utils.link_utils import to_legacy_links
+
+		b_defi = to_legacy_links(entry.defi).encode("utf-8")
 		b_alts = [t.encode("utf-8") for t in terms[1:]]
 		if len(b_word) > 255 or any(len(a) > 255 for a in b_alts) or len(b_defi) > 65535:
 			gz.write(_pack_block(11, _pack_entry_type11(b_word, b_defi, b_alts)))

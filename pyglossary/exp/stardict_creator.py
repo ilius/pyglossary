@@ -37,7 +37,10 @@ class StarDictCreator:
 		self._filename = filename
 		self._defiFormat = defiFormat
 		self._defiFormatB = defiFormat.encode("ascii")
-		glos = self._glos = Glossary(info=info)
+		glos = self._glos = Glossary()
+		if info:
+			for key, value in info.items():
+				glos.setInfo(key, value)
 		w = self._writer = Writer(glos)
 
 		# w._sametypesequence = "h" # generally not needed

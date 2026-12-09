@@ -121,7 +121,7 @@ class Reader:
 			hf.write(repr(trans) + " ")
 		else:
 			with hf.element("big"):
-				with hf.element("a", href=f"bword://{trans}"):
+				with hf.element("a", href=f"entry://{trans}"):
 					hf.write("⏎")
 
 	def iterRows(

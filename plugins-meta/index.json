@@ -51,7 +51,7 @@
 				"type": "bool",
 				"comment": "add alternate headwords as separate entries to slob"
 			},
-			"word_title": {
+			"term_title": {
 				"class": "BoolOption",
 				"type": "bool",
 				"comment": "add headwords title to beginning of definition"
@@ -76,7 +76,7 @@
 			"file_size_approx": 0,
 			"file_size_approx_check_num_entries": 100,
 			"separate_alternates": false,
-			"word_title": false,
+			"term_title": false,
 			"version_info": false,
 			"audio_goldendict": false
 		},
@@ -134,7 +134,7 @@
 				"customValue": true,
 				"comment": "custom .css file path"
 			},
-			"xsl": {
+			"xsl_path": {
 				"class": "StrOption",
 				"type": "str",
 				"customValue": true,
@@ -162,7 +162,7 @@
 				"type": "bool",
 				"comment": "run Jing check on generated XML"
 			},
-			"indexes": {
+			"index_lang": {
 				"class": "StrOption",
 				"type": "str",
 				"customValue": false,
@@ -180,12 +180,12 @@
 		"writeOptions": {
 			"clean_html": true,
 			"css": "",
-			"xsl": "",
+			"xsl_path": "",
 			"default_prefs": null,
 			"prefs_html": "",
 			"front_back_matter": "",
 			"jing": false,
-			"indexes": ""
+			"index_lang": ""
 		},
 		"readDepends": {
 			"lxml": "lxml"
@@ -353,7 +353,7 @@
 				"type": "bool",
 				"comment": "Enable glossary info / metedata"
 			},
-			"word_title": {
+			"term_title": {
 				"class": "BoolOption",
 				"type": "bool",
 				"comment": "add headwords title to beginning of definition"
@@ -373,7 +373,7 @@
 			"delimiter": ",",
 			"add_defi_format": false,
 			"enable_info": true,
-			"word_title": false
+			"term_title": false
 		},
 		"readCompressions": [
 			"gz",
@@ -578,7 +578,7 @@
 				"type": "bool",
 				"comment": "Enable resources / data files"
 			},
-			"word_title": {
+			"term_title": {
 				"class": "BoolOption",
 				"type": "bool",
 				"comment": "add headwords title to beginning of definition"
@@ -590,7 +590,7 @@
 			"encoding": "utf-8",
 			"enable_info": true,
 			"resources": true,
-			"word_title": false
+			"term_title": false
 		}
 	},
 	{
@@ -713,7 +713,7 @@
 		"extensions": [
 			".kobo"
 		],
-		"singleFile": false,
+		"singleFile": true,
 		"optionsProp": {},
 		"canRead": false,
 		"canWrite": true,
@@ -963,7 +963,7 @@
 				],
 				"comment": "Comma sign (following space) to use as separator"
 			},
-			"word_title": {
+			"term_title": {
 				"class": "BoolOption",
 				"type": "bool",
 				"comment": "Add headwords title to beginning of definition"
@@ -1009,7 +1009,7 @@
 			"auto_rtl": true,
 			"auto_comma": true,
 			"comma": ", ",
-			"word_title": false,
+			"term_title": false,
 			"pron_color": "gray",
 			"gram_color": "green",
 			"usage_color": "green",
@@ -1106,7 +1106,7 @@
 				"customValue": true,
 				"comment": "Path to css file"
 			},
-			"word_title": {
+			"term_title": {
 				"class": "BoolOption",
 				"type": "bool",
 				"comment": "Add headwords title to beginning of definition"
@@ -1122,7 +1122,7 @@
 			"escape_defi": false,
 			"dark": true,
 			"css": "",
-			"word_title": true
+			"term_title": true
 		}
 	},
 	{
@@ -1232,7 +1232,7 @@
 				"type": "bool",
 				"comment": "Enable resources / data files"
 			},
-			"word_title": {
+			"term_title": {
 				"class": "BoolOption",
 				"type": "bool",
 				"comment": "add headwords title to beginning of definition"
@@ -1248,7 +1248,7 @@
 			"encoding": "utf-8",
 			"enable_info": true,
 			"resources": true,
-			"word_title": false
+			"term_title": false
 		},
 		"readCompressions": [
 			"gz",
@@ -1779,7 +1779,7 @@
 				"customValue": true,
 				"comment": "Split up by given approximate file size\nexamples: 100m, 1g"
 			},
-			"word_title": {
+			"term_title": {
 				"class": "BoolOption",
 				"type": "bool",
 				"comment": "Add headwords title to beginning of definition"
@@ -1795,7 +1795,7 @@
 			"enable_info": true,
 			"resources": true,
 			"file_size_approx": 0,
-			"word_title": false
+			"term_title": false
 		},
 		"readCompressions": [
 			"gz",
@@ -1857,7 +1857,7 @@
 				"type": "bool",
 				"comment": "Enable resources / data files"
 			},
-			"word_title": {
+			"term_title": {
 				"class": "BoolOption",
 				"type": "bool",
 				"comment": "Add headwords title to beginning of definition"
@@ -1899,7 +1899,7 @@
 		"canRead": true,
 		"canWrite": false,
 		"readOptions": {
-			"word_title": false,
+			"term_title": false,
 			"gram_color": "green",
 			"example_padding": "10px 20px",
 			"audio": true,
@@ -1961,7 +1961,7 @@
 		"extensions": [],
 		"singleFile": false,
 		"optionsProp": {
-			"word_title": {
+			"term_title": {
 				"class": "BoolOption",
 				"type": "bool",
 				"comment": "Add headwords title to beginning of definition"
@@ -1977,7 +1977,7 @@
 		"canWrite": false,
 		"readOptions": {
 			"gram_color": "green",
-			"word_title": false
+			"term_title": false
 		}
 	},
 	{
@@ -2081,7 +2081,7 @@
 				"maxim": 10000,
 				"step": 10
 			},
-			"word_title": {
+			"term_title": {
 				"class": "BoolOption",
 				"type": "bool",
 				"comment": "Add headwords title to beginning of definition"
@@ -2106,7 +2106,7 @@
 			"xsl": false,
 			"auto_rtl": true,
 			"example_padding": 10,
-			"word_title": false,
+			"term_title": false,
 			"pron_color": "gray",
 			"gram_color": "green"
 		},
@@ -2180,7 +2180,7 @@
 				"maxim": 10000,
 				"step": 10
 			},
-			"word_title": {
+			"term_title": {
 				"class": "BoolOption",
 				"type": "bool",
 				"comment": "Add headwords title to beginning of definition"
@@ -2205,7 +2205,7 @@
 			"xsl": false,
 			"auto_rtl": true,
 			"example_padding": 10,
-			"word_title": false,
+			"term_title": false,
 			"pron_color": "gray",
 			"gram_color": "green"
 		},
@@ -2377,7 +2377,7 @@
 				"customValue": true,
 				"comment": "ZIM language code (ISO 639-3), overrides glossary source language"
 			},
-			"word_title": {
+			"term_title": {
 				"class": "BoolOption",
 				"type": "bool",
 				"comment": "Add headword title to beginning of definition"
@@ -2415,7 +2415,7 @@
 			"compress": true,
 			"indexing": true,
 			"language": "",
-			"word_title": false,
+			"term_title": false,
 			"front_article": true,
 			"verbose": false
 		},

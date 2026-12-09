@@ -89,7 +89,7 @@ optionsProp: dict[str, Option] = {
 	"enable_info": BoolOption(
 		comment="Enable glossary info / metedata",
 	),
-	"word_title": BoolOption(
+	"term_title": BoolOption(
 		comment="add headwords title to beginning of definition",
 	),
 }

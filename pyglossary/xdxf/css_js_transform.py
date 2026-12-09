@@ -261,11 +261,13 @@ class XdxfTransformer:
 		if not child.text:
 			log.warning(f"kref with no text: {self.tostring(child)}")
 			return
+		from pyglossary.utils.link_utils import strip_entry_links
+
 		with hf.element(
 			"a",
 			attrib={
 				"class": "kref",
-				"href": f"bword://{child.attrib.get('k', child.text)}",
+				"href": "entry://" + strip_entry_links(child.attrib.get("k", child.text)),
 			},
 		):
 			hf.write(child.text)
@@ -327,7 +329,7 @@ class XdxfTransformer:
 				self.writeChildrenOf(hf, child)
 			return
 		color = child.attrib.get("c", "green")
-		with hf.element("font", color=color):
+		with hf.element("span", color=color):
 			self.writeChildrenOf(hf, child)
 
 	def _write_rref(self, _hf: T_htmlfile, child: Element) -> None:

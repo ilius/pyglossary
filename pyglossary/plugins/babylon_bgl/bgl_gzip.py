@@ -225,15 +225,6 @@ class GzipFile(BaseStream):
 		self._write_mtime = mtime
 
 	@property
-	def filename(self) -> str:
-		import warnings
-
-		warnings.warn("use the name attribute", DeprecationWarning, 2)
-		if self.mode == WRITE and self.name[-3:] != ".gz":
-			return self.name + ".gz"
-		return self.name
-
-	@property
 	def mtime(self) -> int | None:
 		"""Last modification time read from stream, or None."""
 		return self._buffer.raw._last_mtime

@@ -803,7 +803,7 @@ class UI(ui_cmd.UI):
 		print(shlex.join(cmd))
 
 	def setConfigAttrs(self) -> None:
-		"""Refresh prompt appearance from ``self.config`` (``cmdi.*`` keys)."""
+		"""Refresh prompt appearance from ``self.config`` (``ui.cmdi.*`` keys)."""
 		self._prompt.apply_config(self.config)
 
 	# PLR0912 Too many branches (19 > 12)

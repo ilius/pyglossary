@@ -16,7 +16,7 @@ class TestGlossaryQuickDic6(TestGlossaryBase):
 			"100-en-de-v4.txt.quickdic": "9d4ccc13",
 			"100-en-de-v4.txt.quickdic.txt": "2dc4fc17",
 			"100-en-fa.txt.quickdic": "2bd483df",
-			"100-en-fa.txt.quickdic.txt": "50994fb5",
+			"100-en-fa.txt.quickdic.txt": "0ee99acc",
 		}
 
 		os.environ["QUICKDIC_CREATION_TIME"] = "1730579400"
@@ -39,11 +39,12 @@ class TestGlossaryQuickDic6(TestGlossaryBase):
 			**convertArgs,
 		)
 
-	def convert_quickdic_txt(self, fname, fname2, **convertArgs):
+	def convert_quickdic_txt(self, fname, fname2, sha1sum=None, **convertArgs):
 		self.convert(
 			f"{fname}.quickdic",
 			f"{fname}-2.txt",
-			compareText=f"{fname2}.txt",
+			compareText="" if sha1sum else f"{fname2}.txt",
+			sha1sum=sha1sum,
 			**convertArgs,
 		)
 
@@ -55,20 +56,22 @@ class TestGlossaryQuickDic6(TestGlossaryBase):
 
 	def test_convert_quickdic_txt_1(self):
 		self.convert_quickdic_txt(
-			"100-en-de-v4.txt",
+			"4-en-de-v4.txt",
 			"100-en-de-v4.txt.quickdic",
+			sha1sum="e2299d8b81624ee8a04c713a872f8df55f4aab08",
 		)
 
 	def test_convert_txt_quickdic_2(self):
 		self.convert_txt_quickdic(
 			"100-en-fa",
-			"371ac30d5ddedffe0a1c54b8a050aef62e5b91a5",
+			"bdd1528932550072ef7425efa5fe208567191b30",
 		)
 
 	def test_convert_quickdic_txt_2(self):
 		self.convert_quickdic_txt(
-			"100-en-fa.txt",
+			"4-en-fa.txt",
 			"100-en-fa.txt.quickdic",
+			sha1sum="562402207accc0dc0f04885d89efe8b31e581e28",
 		)
 
 	def test_convert_txt_quickdic6_txt_preserves_order(self):

@@ -37,12 +37,12 @@ class TestGlossaryYomichan(TestGlossaryBase):
 		TestGlossaryBase.__init__(self, *args, **kwargs)
 
 		self.dataFile |= {
-			"02-yomichan-deinflection.zip",
+			"2-yomichan-deinflection.zip",
 			"8-ja-ja-yomichan-term-meta.zip",
 			"8-ja-ja-yomichan-term-meta.txt",
 		}
 		self.dataFileCRC32 |= {
-			"050-JMdict-English-v3.txt": "6068b9a7",
+			"4-JMdict-English-v3.txt": "8569b634",
 		}
 
 	@freeze_time(testTime)
@@ -201,7 +201,7 @@ class TestGlossaryYomichan(TestGlossaryBase):
 
 	def test_convert_txt_yomichan_1(self):
 		self.convert_to_yomichan(
-			"050-JMdict-English-v3.txt",
+			"4-JMdict-English-v3.txt",
 			testId="1",
 			# sha1sum="e54bc12755924586c306831b54a44a3dfd45cf7b",  # FIXME
 		)
@@ -215,8 +215,8 @@ class TestGlossaryYomichan(TestGlossaryBase):
 
 	def test_convert_yomichan_txt_1(self):
 		self.convert(
-			"02-yomichan-deinflection.zip",
-			"02-yomichan-deinflection.txt",
+			"2-yomichan-deinflection.zip",
+			"2-yomichan-deinflection.txt",
 			sha1sum="2d4ca22a2bb93ba1830478dd68f0c75b8309f56f",
 			inputFormat="Yomichan",
 		)

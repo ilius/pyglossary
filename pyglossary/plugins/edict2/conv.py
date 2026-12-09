@@ -106,7 +106,7 @@ def render_syllables(
 	with hf.element("div", style="display: inline-block"):
 		for index, syllable in enumerate(syllables):
 			tone = tones[index] if len(syllables) == len(tones) else ""
-			with hf.element("font", color=colors[tone]):
+			with hf.element("span", color=colors[tone]):
 				if index > 0:
 					if syllable[0].isupper() and tone:
 						# Add a space before a capitalized syllable.
@@ -163,7 +163,7 @@ def render_definition_with_links(
 		try:
 			match = next(chinese_refs)
 			hf.write(definition[0 : match.start])
-			with hf.element("a", href=f"bword://{get_chinese(match)}"):
+			with hf.element("a", href=f"entry://{get_chinese(match)}"):
 				hf.write(match.text)
 
 		except StopIteration:
@@ -175,7 +175,7 @@ def render_definition_with_links(
 			match = next_match
 			with hf.element(
 				"a",
-				href=f"bword://{get_chinese(match)}",
+				href=f"entry://{get_chinese(match)}",
 			):
 				hf.write(match.text)
 

@@ -17,15 +17,15 @@ from pyglossary.glossary_v2 import ConvertArgs, Glossary
 
 class TestGlossaryAppleDict(TestGlossaryBase):
 	def __init__(self, *args, **kwargs):
-		"""Register remote fixture checksums so reader/writer tests can validate downloaded files."""
+		"""Register archived fixture checksums so reader/writer tests can validate extracted files."""
 		TestGlossaryBase.__init__(self, *args, **kwargs)
 
 		hashDict = {
-			"appledict-src/002-no-morphology-v3.txt": "d8086fe8",
-			"appledict-src/002-no-morphology-v3a/002-no-morphology-v3a.css": "6818c1e5",
-			"appledict-src/002-no-morphology-v3a/002-no-morphology-v3a.plist": "706d1d9c",
-			"appledict-src/002-no-morphology-v3a/002-no-morphology-v3a.xml": "707994d6",
-			"appledict-src/002-no-morphology-v3a/Makefile": "ecd42350",
+			"appledict-src/2-no-morphology-v3.txt": "d8086fe8",
+			"appledict-src/2-no-morphology-v3a/2-no-morphology-v3a.css": "6818c1e5",
+			"appledict-src/2-no-morphology-v3a/2-no-morphology-v3a.plist": "706d1d9c",
+			"appledict-src/2-no-morphology-v3a/2-no-morphology-v3a.xml": "707994d6",
+			"appledict-src/2-no-morphology-v3a/Makefile": "ecd42350",
 		}
 		self.dataFileCRC32 |= hashDict
 
@@ -189,7 +189,7 @@ class TestGlossaryAppleDict(TestGlossaryBase):
 				writeOptions={
 					"clean_html": True,
 					"css": join(testLocalDataDir, "res", "appledict_test.css"),
-					"xsl": join(testLocalDataDir, "res", "appledict_test.xsl"),
+					"xsl_path": join(testLocalDataDir, "res", "appledict_test.xsl"),
 					"prefs_html": join(
 						testLocalDataDir,
 						"res",
@@ -201,7 +201,7 @@ class TestGlossaryAppleDict(TestGlossaryBase):
 						"appledict_test_front_back.xml",
 					),
 					"default_prefs": {"version": "1", "key": "value"},
-					"indexes": "zh",
+					"index_lang": "zh",
 				},
 			)
 		)
@@ -259,7 +259,7 @@ class TestGlossaryAppleDict(TestGlossaryBase):
 				outputFormat="AppleDict",
 				writeOptions={
 					"clean_html": False,
-					"indexes": "ru",
+					"index_lang": "ru",
 				},
 			)
 		)
@@ -277,8 +277,8 @@ class TestGlossaryAppleDict(TestGlossaryBase):
 		self.assertIn('d:value="русский."', xml)
 		self.assertNotIn('d:value="КОТ."', xml)
 
-	def test_convert_tabfile_to_appledict_invalid_indexes(self):
-		"""Test that unsupported index languages raise instead of generating bad indexes."""
+	def test_convert_tabfile_to_appledict_invalid_index_lang(self):
+		"""Test that unsupported index languages raise instead of bad indexes."""
 		self.glos = Glossary()
 		with self.assertRaises(ValueError):
 			self.glos.convert(
@@ -290,7 +290,7 @@ class TestGlossaryAppleDict(TestGlossaryBase):
 					outputFilename=self.newTempFilePath("invalid-indexes.apple"),
 					inputFormat="Tabfile",
 					outputFormat="AppleDict",
-					writeOptions={"indexes": "xx"},
+					writeOptions={"index_lang": "xx"},
 				)
 			)
 
@@ -429,18 +429,15 @@ class TestGlossaryAppleDict(TestGlossaryBase):
 		"""Test remote Tabfile-to-AppleDict conversion against expected source files."""
 		self.glos = Glossary()
 
-		inputName = "002-no-morphology-v3"
-		outputName = "002-no-morphology-v3a"
+		inputName = "3-no-morphology-v3"
+		outputName = "2-no-morphology-v3a"
 		inputFilepath = self.downloadFile(f"appledict-src/{inputName}.txt")
 		outputDirPath = self.newTempFilePath(f"{outputName}")
 
-		expectedFiles = {
-			name: self.downloadFile(f"appledict-src/{outputName}/{name}")
-			for name in [
-				f"{outputName}.xml",
-				f"{outputName}.css",
-				"Makefile",
-			]
+		expectedSha1 = {
+			f"{outputName}.xml": "201a525ef2c6f43a31f8486644c75d49f305d020",
+			f"{outputName}.css": "047addbbed9a8b4c99ae295c52b76372e71a4dc5",
+			"Makefile": "04d94328f22d87e5340a6f0eefdde085b5086655",
 		}
 
 		result = self.glos.convert(
@@ -454,20 +451,17 @@ class TestGlossaryAppleDict(TestGlossaryBase):
 		self.assertIsNotNone(result)
 		self.assertEqual(result, outputDirPath)
 
-		for fname, fpath in expectedFiles.items():
-			self.compareTextFiles(
-				join(outputDirPath, fname),
-				fpath,
-			)
+		for fname, sha1sum in expectedSha1.items():
+			self.compareFileSha1(join(outputDirPath, fname), sha1sum)
 
-		self.comparePlist(
+		self.compareFileSha1(
 			join(outputDirPath, f"{outputName}.plist"),
-			self.downloadFile(f"appledict-src/{outputName}/{outputName}.plist"),
+			"a549c1f49dc40a738bbabff8844801483b35e460",
 		)
 
 	def test_appledict_source_read_entry_count_matches_tabfile(self):
 		"""Test round-trip entry counts to ensure no entries are lost."""
-		inputName = "002-no-morphology-v3"
+		inputName = "3-no-morphology-v3"
 		inputFilepath = self.downloadFile(f"appledict-src/{inputName}.txt")
 
 		gl_tab = Glossary()

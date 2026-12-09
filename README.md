@@ -66,7 +66,7 @@ Web interface
 | [Gettext Source](./doc/p/gettext_po.md) | 📝 | .po | ✅ | ✅ |
 | [HTML Directory (by file size)](./doc/p/html_dir.md) | 📁 | | ❌ | ✅ |
 | [JSON](./doc/p/json.md) | 📝 | .json | ✅ | ✅ |
-| [Kobo E-Reader Dictionary](./doc/p/kobo.md) | 📦 | .kobo.zip | ❌ | ✅ |
+| [Kobo E-Reader Dictionary](./doc/p/kobo.md) | 📦 | .kobo | ❌ | ✅ |
 | [Kobo E-Reader Dictfile](./doc/p/kobo_dictfile.md) | 📝 | .df | ✅ | ✅ |
 | [Lingoes Source](./doc/p/lingoes_ldf.md) | 📝 | .ldf | ✅ | ✅ |
 | [Mobipocket E-Book](./doc/p/mobi.md) | 🔢 | .mobi | ❌ | ✅ |
@@ -321,7 +321,7 @@ The cache directory is located at:
 To add your own plugin without modifying the source code, or to use a plugin that has
 been removed from the repository, place it in this directory:
 
-- Linux or BSD: `~/.pyglossary/plugins/`
+- Linux or BSD: `~/.config/pyglossary/plugins/`
 - Mac: `~/Library/Preferences/PyGlossary/plugins/`
 - Windows: `C:\Users\USERNAME\AppData\Roaming\PyGlossary\plugins\`
 

@@ -72,7 +72,7 @@ class UI(UIBase):
 			log.exception("could not load config; using defaults")
 
 		# before the first load_slint(), which bakes the style in
-		setSlintStyle(self.config.get("slint.theme", ""))
+		setSlintStyle(self.config.get("ui.slint.theme", ""))
 
 		if not Glossary.readFormats:  # standalone run (mainPrepare not called)
 			Glossary.init()
@@ -238,7 +238,7 @@ class UI(UIBase):
 			self.win.input_file_path = path
 		if self.pathI == path:
 			return
-		if self.config.get("ui_autoSetFormat"):
+		if self.config.get("ui.auto_set_format"):
 			try:
 				inputArgs = Glossary.detectInputFormat(path)
 			except Error:
@@ -257,7 +257,7 @@ class UI(UIBase):
 			self.win.output_file_path = path
 		if self.pathO == path:
 			return
-		if self.config.get("ui_autoSetFormat"):
+		if self.config.get("ui.auto_set_format"):
 			try:
 				outputArgs = Glossary.detectOutputFormat(
 					filename=path,
@@ -322,7 +322,7 @@ class UI(UIBase):
 		elif value == "Theme":
 			self._open(
 				ThemeDialog,
-				currentStyle=self.config.get("slint.theme", ""),
+				currentStyle=self.config.get("ui.slint.theme", ""),
 				onOk=self._onThemeChosen,
 			)
 		else:
@@ -347,9 +347,9 @@ class UI(UIBase):
 		)
 
 	def _onThemeChosen(self, style: str) -> None:
-		if style == self.config.get("slint.theme", ""):
+		if style == self.config.get("ui.slint.theme", ""):
 			return
-		self.config["slint.theme"] = style
+		self.config["ui.slint.theme"] = style
 		self.saveConfig()
 		label = next(label for label, value in SLINT_STYLES if value == style)
 		log.info(f"Theme changed to {label!r}; restart the app for it to take effect")

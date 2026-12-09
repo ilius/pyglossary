@@ -963,7 +963,7 @@ class UI(UIBase):
 			self.input_path_btn.setText(btn_txt or PATH_BTN_EMPTY)
 
 		desc = self._in_format_display
-		if not desc and path_i and self.config.get("ui_autoSetFormat", False):
+		if not desc and path_i and self.config.get("ui.auto_set_format", False):
 			try:
 				detected = Glossary.detectInputFormat(path_i)
 				pl = Glossary.plugins.get(detected.formatName)
@@ -993,7 +993,7 @@ class UI(UIBase):
 			return
 
 		desc = self._out_format_display
-		if not desc and path_o and self.config.get("ui_autoSetFormat", False):
+		if not desc and path_o and self.config.get("ui.auto_set_format", False):
 			try:
 				out_args = Glossary.detectOutputFormat(
 					filename=path_o,

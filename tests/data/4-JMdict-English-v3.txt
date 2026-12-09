@@ -1,0 +1,8 @@
+##name	4-JMdict-English
+##sourceLang	Japanese
+##definition_has_headwords	True
+##entry_url	https://jisho.org/search/{word}
+ヽ	<div><span color="green">ヽ</span><br>repetition mark in katakana<br>Related: <a href="entry://一の字点">一の字点</a><br></div>
+ゝ	<div><span color="green">ゝ</span><br>repetition mark in hiragana<br></div>
+仝|どうじょう|仝・どうじょう	<div><big>仝</big><br><span color="green">どうじょう</span><br><i>Noun (common) (futsuumeishi)</i><br>"as above" mark<br></div>
+あら	<div><span color="green">あら</span><br><i>Interjection (kandoushi)</i><br>oh, ah<br><small><span style="color:white;background:green;padding-left:3px;padding-right:3px;border-radius:0.5ex;">female term or language</span></small><br></div>

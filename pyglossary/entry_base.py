@@ -8,7 +8,6 @@ forms, and in-place edits. Concrete types ``Entry`` and ``DataEntry`` in
 
 from __future__ import annotations
 
-import warnings
 from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING
 
@@ -148,49 +147,3 @@ class BaseEntry(ABC):  # noqa: PLR0904
 	def b_defi(self) -> bytes:
 		"""Returns definition in bytes."""
 		return self.defi.encode("utf-8")
-
-	# ________________________________________________________
-
-	@property
-	def b_word(self) -> bytes:
-		warnings.warn(
-			"entry.b_word is deprecated, use entry.b_term",
-			category=DeprecationWarning,
-			stacklevel=3,
-		)
-		return self.s_term.encode("utf-8")
-
-	@property
-	def s_word(self) -> str:
-		warnings.warn(
-			"entry.s_word is deprecated, use entry.s_term",
-			category=DeprecationWarning,
-			stacklevel=3,
-		)
-		return self.s_term
-
-	@property
-	def l_word(self) -> list[str]:
-		warnings.warn(
-			"entry.l_word is deprecated, use entry.l_term",
-			category=DeprecationWarning,
-			stacklevel=3,
-		)
-		return self.l_term
-
-	@property
-	def lb_word(self) -> list[bytes]:
-		warnings.warn(
-			"entry.lb_word is deprecated, use entry.lb_term",
-			category=DeprecationWarning,
-			stacklevel=3,
-		)
-		return self.lb_term
-
-	def editFuncWord(self, func: Callable[[str], str]) -> None:
-		warnings.warn(
-			"entry.editFuncWord is deprecated, use entry.editFuncTerm",
-			category=DeprecationWarning,
-			stacklevel=3,
-		)
-		self.editFuncTerm(func)

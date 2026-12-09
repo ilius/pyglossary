@@ -40,7 +40,7 @@ To update, modify plugins/csv/__init__.py file, then run ./scripts/gen
 | delimiter | `,` | str | Column delimiter |
 | add_defi_format | `False` | bool | enable adding defiFormat (m/h/x) |
 | enable_info | `True` | bool | Enable glossary info / metedata |
-| word_title | `False` | bool | add headwords title to beginning of definition |
+| term_title | `False` | bool | add headwords title to beginning of definition |
 
 ### Columns / file structure
 
