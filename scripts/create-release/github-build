@@ -104,6 +104,21 @@ python3 "$scriptsDir/create-release/create-release-notes.py" --prev-tag "$CUR_VE
 echo "Created $MD_PATH"
 xdg-open "$MD_PATH"
 
+RELEASE_URL="https://github.com/ilius/pyglossary/releases/new?title=$VERSION&tag=$VERSION"
+xdg-open "$RELEASE_URL"
+
+if command -v wl-copy >/dev/null 2>&1; then
+	wl-copy <"$MD_PATH"
+elif command -v xclip >/dev/null 2>&1; then
+	xclip -selection clipboard <"$MD_PATH"
+elif command -v xsel >/dev/null 2>&1; then
+	xsel --clipboard --input <"$MD_PATH"
+else
+	echo "No clipboard tool found; copy release notes from $MD_PATH manually."
+fi
+
+python scripts/create-release/flatpak-release.py
+
 echo "-------------------------------------------------------"
 echo "Push to build-release branch after creating the release."
 echo "-------------------------------------------------------"
