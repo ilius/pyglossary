@@ -44,7 +44,7 @@ re_style = re.compile(
 @dataclass
 class _Counters:
 	entryCount: int = 0
-	bwordCount: int = 0
+	entryLinkCount: int = 0
 	nonLowercaseTermCount: int = 0
 	styleByTagCounter: dict[str, int] = field(default_factory=Counter)
 	defiFormatCounter: dict[str, int] = field(default_factory=Counter)
@@ -86,7 +86,7 @@ class InfoWriter:
 		defi = entry.defi
 
 		counters.entryCount += 1
-		counters.bwordCount += defi.count("bword://")
+		counters.entryLinkCount += defi.count("entry://")
 
 		for term in entry.l_term:
 			if term.lower() != term:
@@ -123,8 +123,8 @@ class InfoWriter:
 		data_entry_count = defiFormatCounter.pop("b", 0)
 
 		info: dict[str, Any] = dict(self._glos.iterInfo())
-		info["word_count"] = counters.entryCount
-		info["bword_count"] = counters.bwordCount
+		info["entry_count"] = counters.entryCount
+		info["entry_link_count"] = counters.entryLinkCount
 		info["non_lowercase_word_count"] = counters.nonLowercaseTermCount
 		info["data_entry_count"] = data_entry_count
 		info["data_entry_extension_count"] = _formatCounter(

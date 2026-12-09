@@ -362,17 +362,17 @@ a</br>b
 ## q67
 
 <div>
-<img src="entry://x y.png" srcset="entry://a 1x,  b.png 2x">
+<img src="entry://x y.png" srcset="entry://a 1x, b.png 2x">
 </div>
 
 ## q68
 
-<div style="background:url(entry://x)"></div>
+<div style="background:URL('entry://x' )"></div>
 
 ## q69
 
 <div>
-<style>a{background:url(bword://x y)}</style>
+<style>a{background:url(entry://x y)}</style>
 </div>
 
 ## q70
@@ -447,7 +447,7 @@ a</br>b
 
 ## q83
 
-<div style="background:url(&#39;entry://a b&#39;)"></div>
+<div style='background:url("entry://a b")'></div>
 
 ## q84
 

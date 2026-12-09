@@ -179,9 +179,9 @@ class StdLogHandler(logging.Handler):
 	"""Std Log Handler."""
 
 	colorsConfig = {
-		"CRITICAL": ("color.cmd.critical", 196),
-		"ERROR": ("color.cmd.error", 1),
-		"WARNING": ("color.cmd.warning", 208),
+		"CRITICAL": ("cmd.color.critical", 196),
+		"ERROR": ("cmd.color.error", 1),
+		"WARNING": ("cmd.color.warning", 208),
 	}
 	# 1: dark red (like 31m), 196: real red, 9: light red
 	# 15: white, 229: light yellow (#ffffaf), 226: real yellow (#ffff00)

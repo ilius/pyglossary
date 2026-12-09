@@ -10,12 +10,10 @@ from __future__ import annotations
 
 import os
 import re
-import shutil
 from os.path import isfile, splitext
 from typing import TYPE_CHECKING
 
 from pyglossary.core import cacheDir, exc_note, log, pip
-from pyglossary.glossary_utils import WriteError
 from pyglossary.plugins.aard2_slob.tags import (
 	t_created_at,
 	t_created_by,
@@ -55,7 +53,7 @@ class Writer:
 	_file_size_approx: int = 0
 	_file_size_approx_check_num_entries = 100
 	_separate_alternates: bool = False
-	_word_title: bool = False
+	_term_title: bool = False
 	_version_info: bool = False
 
 	_audio_goldendict: bool = False
@@ -112,8 +110,8 @@ class Writer:
 		from ._writer import Writer as SlobWriter
 
 		if isfile(filepath):
-			shutil.move(filepath, f"{filepath}.bak")
-			log.warning(f"renamed existing {filepath!r} to {filepath + '.bak'!r}")
+			os.remove(filepath)
+			log.warning(f"removed existing {filepath!r}")
 		self._slobWriter = slobWriter = SlobWriter(
 			filepath,
 			observer=self._slobObserver,
@@ -151,8 +149,6 @@ class Writer:
 		except ModuleNotFoundError as e:
 			exc_note(e, f"Run `{pip} install pyicu` to install")
 			raise
-		if isfile(filename):
-			raise WriteError(f"File '{filename}' already exists")
 		namePostfix = ""
 		if self._file_size_approx > 0:
 			namePostfix = " (part 1)"
@@ -202,7 +198,7 @@ class Writer:
 		entry.detectDefiFormat()
 		defiFormat = entry.defiFormat
 
-		if self._word_title and defiFormat in {"h", "m"}:
+		if self._term_title and defiFormat in {"h", "m"}:
 			if defiFormat == "m":
 				defiFormat = "h"
 			title = self._glos.wordTitleStr(
@@ -211,8 +207,8 @@ class Writer:
 			b_defi = title.encode("utf-8") + b_defi
 
 		if defiFormat == "h":
-			b_defi = b_defi.replace(b'"bword://', b'"')
-			b_defi = b_defi.replace(b"'bword://", b"'")
+			b_defi = b_defi.replace(b'"entry://', b'"')
+			b_defi = b_defi.replace(b"'entry://", b"'")
 
 			if not self._audio_goldendict:
 				b_defi = b_defi.replace(

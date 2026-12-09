@@ -263,7 +263,7 @@ def step_copy_assets() -> None:
 		"about",
 		"AUTHORS",
 		"_license-dialog",
-		"config.json",
+		"config.toml",
 		"plugins-meta",
 		"help",
 		"res",

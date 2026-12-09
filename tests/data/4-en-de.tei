@@ -1,0 +1,92 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<?xml-stylesheet type="text/css" href="freedict-dictionary.css"?>
+<?oxygen RNGSchema="freedict-P5.rng" type="xml"?>
+<!DOCTYPE TEI SYSTEM "freedict-P5.dtd">
+<TEI xmlns="http://www.tei-c.org/ns/1.0">
+  <teiHeader xml:lang="en">
+    <fileDesc>
+      <titleStmt>
+        <title>Sample: English-Deutsch FreeDict+WikDict</title>
+        <respStmt>
+          <resp>Maintainer</resp>
+          <name xml:id="karlb">Karl Bartel</name>
+        </respStmt>
+      </titleStmt>
+      <editionStmt>
+        <edition>2020.02.08</edition>
+      </editionStmt>
+      <extent>100 headwords</extent>
+      <publicationStmt>
+        <publisher>Karl Bartel</publisher>
+        <availability status="free">
+          <p>Licensed under the <ref target="https://creativecommons.org/licenses/by-sa/3.0/legalcode">Creative Commons Attribution-ShareAlike </ref> license</p>
+        </availability>
+        <date>2020-02-08</date>
+      </publicationStmt>
+      </fileDesc>
+    </teiHeader>
+  <text>
+    <body xml:lang="en">
+      <entry>
+      <form>
+        <orth>ane</orth>
+        <pron>/eɪn/</pron>
+      </form>
+      <gramGrp>
+        <pos>suffix</pos>
+      </gramGrp>
+      <sense>
+        <cit type="trans" xml:lang="de">
+          <quote>an</quote>
+        </cit>
+        <sense>
+          <def>alkanes</def>
+        </sense>
+      </sense>
+    </entry>
+    <entry>
+      <form>
+        <orth>ene</orth>
+      </form>
+      <gramGrp>
+        <pos>suffix</pos>
+      </gramGrp>
+      <sense>
+        <cit type="trans" xml:lang="de">
+          <quote>en</quote>
+        </cit>
+        <sense>
+          <def>alkene</def>
+        </sense>
+      </sense>
+    </entry>
+    <entry>
+      <form>
+        <orth>otic</orth>
+      </form>
+      <gramGrp>
+        <pos>suffix</pos>
+      </gramGrp>
+      <sense>
+        <cit type="trans" xml:lang="de">
+          <quote>otisch</quote>
+        </cit>
+      </sense>
+    </entry>
+    <entry>
+      <form>
+        <orth>pathic</orth>
+        <pron>/pæθɪk/</pron>
+      </form>
+      <gramGrp>
+        <pos>suffix</pos>
+      </gramGrp>
+      <sense>
+        <cit type="trans" xml:lang="de">
+          <quote>pathisch</quote>
+        </cit>
+      </sense>
+    </entry>
+    </body>
+  </text>
+</TEI>

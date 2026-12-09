@@ -124,7 +124,7 @@ class Reader:
 				if i > 0:
 					with hf.element("big"):
 						hf.write(" | ")
-				with hf.element("a", href=f"bword://{term}"):
+				with hf.element("a", href=f"entry://{term}"):
 					hf.write(term)
 			hf.write(self._br())
 
@@ -197,7 +197,7 @@ class Reader:
 		with hf.element("big"):
 			for i, s_keb in enumerate(kebList):
 				if i > 0:
-					with hf.element("font", color="red"):
+					with hf.element("span", color="red"):
 						hf.write(" | ")
 				hf.write(s_keb)
 		hf.write(self._br())
@@ -211,9 +211,9 @@ class Reader:
 			return
 		for i, (s_reb, props) in enumerate(rebList):
 			if i > 0:
-				with hf.element("font", color="red"):
+				with hf.element("span", color="red"):
 					hf.write(" | ")
-			with hf.element("font", color="green"):
+			with hf.element("span", color="green"):
 				hf.write(s_reb)
 			for prop in props:
 				hf.write(" ")

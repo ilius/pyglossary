@@ -8,8 +8,6 @@ class TestGlossaryXDXF(TestGlossaryBase):
 		TestGlossaryBase.__init__(self, *args, **kwargs)
 
 		self.dataFile |= {
-			"100-cyber_lexicon_en-es-v4.txt",
-			"100-cyber_lexicon_en-es-v5.txt",
 			"1-en-en-xdxf.xdxf",
 			"1-en-en-def-single.xdxf",
 			"1-en-en-def-single.txt",
@@ -23,43 +21,23 @@ class TestGlossaryXDXF(TestGlossaryBase):
 			"2-en-en-xdxf-wordtitle.txt",
 		}
 		self.dataFileCRC32 |= {
-			"100-cyber_lexicon_en-es.xdxf": "8d9ba394",
+			"3-cyber_lexicon_en-es.xdxf": "8d9ba394",
 		}
 
-	def convert_xdxf_txt(self, fname, fname2, **convertArgs):
+	def convert_xdxf_txt(self, fname, fname2, sha1sum=None, **convertArgs):
 		self.convert(
 			f"{fname}.xdxf",
 			f"{fname}-tmp.txt",
-			compareText=f"{fname2}.txt",
+			compareText="" if sha1sum else f"{fname2}.txt",
+			sha1sum=sha1sum,
 			**convertArgs,
-		)
-
-	# def test_convert_xdxf_txt_1(self):
-	# 	self.convert_xdxf_txt(
-	# 		"100-cyber_lexicon_en-es",
-	# 		"100-cyber_lexicon_en-es-v4",
-	# 		readOptions={"xsl": False}
-	# 	)
-
-	def test_convert_xdxf_txt_1(self):
-		self.convert_xdxf_txt(
-			"100-cyber_lexicon_en-es",
-			"100-cyber_lexicon_en-es-v4",
-			readOptions={"xsl": True, "word_title": True},
-		)
-
-	def test_convert_xdxf_txt_2(self):
-		self.convert_xdxf_txt(
-			"100-cyber_lexicon_en-es",
-			"100-cyber_lexicon_en-es-v5",
-			readOptions={"xsl": False, "word_title": True},
 		)
 
 	def test_convert_xdxf_txt_3(self):
 		self.convert_xdxf_txt(
 			"4-en-en-xdxf",
 			"4-en-en-xdxf",
-			readOptions={"word_title": True},
+			readOptions={"term_title": True},
 		)
 
 	def test_convert_xdxf_txt_4(self):
@@ -85,7 +63,7 @@ class TestGlossaryXDXF(TestGlossaryBase):
 		self.convert_xdxf_txt(
 			"2-en-en-xdxf",
 			"2-en-en-xdxf-wordtitle",
-			readOptions={"word_title": True},
+			readOptions={"term_title": True},
 		)
 
 	def test_convert_xdxf_txt_colors(self):

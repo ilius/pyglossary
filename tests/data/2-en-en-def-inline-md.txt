@@ -1,5 +1,5 @@
 ##name	PyGlossary inline definitions test
 ##input_file_size	784
 ##description	Synthetic sample for PyGlossary tests
-alpha	a letter [beta](bword://beta) follows it
+alpha	a letter [beta](entry://beta) follows it
 gamma	to be sad today

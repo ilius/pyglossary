@@ -128,7 +128,7 @@ class Reader:
 				)
 				part = part.replace(
 					'<a href="x-dictionary:d:',
-					'<a href="bword://',
+					'<a href="entry://',
 				).replace("<br/>", "<br>")
 				defi_parts.append(part)
 

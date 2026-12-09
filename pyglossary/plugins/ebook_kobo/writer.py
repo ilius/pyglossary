@@ -26,7 +26,9 @@ e-reader dictionary slots.
 
 from __future__ import annotations
 
+import os
 import re
+import tempfile
 import unicodedata
 from gzip import compress, decompress
 from operator import itemgetter
@@ -34,8 +36,8 @@ from pathlib import Path
 from pickle import dumps, loads
 from typing import TYPE_CHECKING
 
-from pyglossary.core import exc_note, log, pip, trace
-from pyglossary.utils.os_utils import indir
+from pyglossary.core import cacheDir, exc_note, log, pip, trace
+from pyglossary.utils.os_utils import indir, rmtree
 
 if TYPE_CHECKING:
 	from collections.abc import Generator
@@ -91,6 +93,8 @@ class Writer:
 
 	WORDS_FILE_NAME = "words"
 
+	compressions = ("zip",)
+
 	depends = {
 		"jaconv": "jaconv",
 		"marisa_trie": "marisa-trie",
@@ -103,6 +107,7 @@ class Writer:
 	def __init__(self, glos: WriterGlossaryType) -> None:
 		self._glos = glos
 		self._filename = ""
+		self._tmpDir = ""
 		self._terms: list[str] = []
 		self._img_pattern = re.compile(
 			'<img src="([^<>"]*?)"( [^<>]*?)?>',
@@ -286,15 +291,28 @@ class Writer:
 			exc_note(e, f"Run `{pip} install marisa-trie` to install")
 			raise
 		self._filename = filename
+		self._tmpDir = tempfile.mkdtemp(dir=cacheDir)
 
 	def write(self) -> Generator[None, EntryType, None]:
-		with indir(self._filename, create=True):
+		with indir(self._tmpDir, create=False):
 			yield from self.write_groups()
 
 	def finish(self) -> None:
 		import marisa_trie
 
-		with indir(self._filename, create=False):
-			trie = marisa_trie.Trie(self._terms)
-			trie.save(self.WORDS_FILE_NAME)
+		from pyglossary.repro_zipfile import ReproducibleZipFile
+
+		try:
+			with indir(self._tmpDir, create=False):
+				trie = marisa_trie.Trie(self._terms)
+				trie.save(self.WORDS_FILE_NAME)
+
+			with ReproducibleZipFile(self._filename, mode="w") as zipFile:
+				with indir(self._tmpDir, create=False):
+					for fname in sorted(os.listdir(".")):
+						zipFile.write(fname)
+		finally:
+			if self._tmpDir:
+				rmtree(self._tmpDir)
+				self._tmpDir = ""
 		self._filename = ""

@@ -119,10 +119,30 @@
   <xsl:template match="kref">
     <xsl:choose>
       <xsl:when test="@k">
-        <a class="kref" href="bword://{@k}"><xsl:apply-templates/></a>
+        <xsl:choose>
+          <xsl:when test="starts-with(@k, 'bword://')">
+            <a class="kref" href="entry://{substring-after(@k, 'bword://')}"><xsl:apply-templates/></a>
+          </xsl:when>
+          <xsl:when test="starts-with(@k, 'entry://')">
+            <a class="kref" href="{@k}"><xsl:apply-templates/></a>
+          </xsl:when>
+          <xsl:otherwise>
+            <a class="kref" href="entry://{@k}"><xsl:apply-templates/></a>
+          </xsl:otherwise>
+        </xsl:choose>
       </xsl:when>
       <xsl:otherwise>
-        <a class="kref" href="bword://{text()}"><xsl:apply-templates/></a>
+        <xsl:choose>
+          <xsl:when test="starts-with(text(), 'bword://')">
+            <a class="kref" href="entry://{substring-after(text(), 'bword://')}">entry://<xsl:value-of select="substring-after(text(), 'bword://')"/></a>
+          </xsl:when>
+          <xsl:when test="starts-with(text(), 'entry://')">
+            <a class="kref" href="{text()}"><xsl:apply-templates/></a>
+          </xsl:when>
+          <xsl:otherwise>
+            <a class="kref" href="entry://{text()}"><xsl:apply-templates/></a>
+          </xsl:otherwise>
+        </xsl:choose>
       </xsl:otherwise>
     </xsl:choose>
   </xsl:template>

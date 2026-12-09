@@ -178,7 +178,7 @@ class Reader:
 	def _fixInternalLink(self, match: re.Match[str]) -> str:
 		quote = match.group("q")
 		target = self._decodeLinkTarget(match.group("target"))
-		return f"href={quote}bword://{target}{quote}"
+		return f"href={quote}entry://{target}{quote}"
 
 	def fixDefi(self, defi: str) -> str:
 		defi = self._re_internal_link.sub(self._fixInternalLink, defi)

@@ -16,7 +16,7 @@ class TestGlossaryStarDictSortCustom(TestGlossaryStarDictBase):
 			"100-en-fa-sd-v2/100-en-fa.idx": "6df43378",
 			"100-en-fa-sd-v2/100-en-fa.ifo": "bb916827",
 			"100-en-fa-sd-v2/100-en-fa.syn": "1160fa0b",
-			"100-en-fa-sd-v2.txt": "0b8b2ac0",
+			"100-en-fa-sd-v2.txt": "e16799b5",
 		}
 
 	def convert_txt_stardict_enfa(
@@ -27,10 +27,15 @@ class TestGlossaryStarDictSortCustom(TestGlossaryStarDictBase):
 		self.convert_txt_stardict(
 			fname,
 			fname + "-sd-v2",
-			config={"enable_alts": True},
 			info={
 				"sourceLang": "English",
 				"targetLang": "Persian",
+			},
+			sha1sumDict={
+				"ifo": "bf12a932385f54dfcf5ab023d89a8dbd7091e60f",
+				"dict": "1e462e829f9e2bf854ceac2ef8bc55911460c79e",
+				"idx": "943005945b35abf3a3e7b80375c76daa87e810f0",
+				"syn": "fcefc76628fed18b84b9aa83cd7139721b488545",
 			},
 			**convertArgs,
 		)

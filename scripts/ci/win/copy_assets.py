@@ -42,7 +42,7 @@ sources = [
 	"about",
 	"AUTHORS",
 	"_license-dialog",
-	"config.json",
+	"config.toml",
 	"plugins-meta",
 	"help",
 	"res",

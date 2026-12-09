@@ -52,16 +52,16 @@ class TestGlossaryWordNet(TestGlossaryBase):
 		self.assertIn('color="red"', text)
 		self.assertNotIn('color="green"', text)
 
-	def test_word_title(self):
+	def test_term_title(self):
 		self.glos = Glossary()
-		outputFilename = self.newTempFilePath("11-en-en-wordnet-word_title.txt")
+		outputFilename = self.newTempFilePath("11-en-en-wordnet-term_title.txt")
 		result = self.glos.convert(
 			ConvertArgs(
 				inputFilename=join(testLocalDataDir, "11-en-en-wordnet"),
 				outputFilename=outputFilename,
 				inputFormat="Wordnet",
 				outputFormat="Tabfile",
-				readOptions={"word_title": True},
+				readOptions={"term_title": True},
 			),
 		)
 		self.assertEqual(result, outputFilename)
@@ -98,7 +98,7 @@ class TestGlossaryWordNet(TestGlossaryBase):
 		)
 		with open(join(inputDir, "data.noun"), "w", encoding="utf-8") as file:
 			file.write(header + line)
-		wordnet = WordNet(inputDir, "green", word_title=True)
+		wordnet = WordNet(inputDir, "green", term_title=True)
 		with contextlib.redirect_stdout(io.StringIO()):
 			wordnet.prepare()
 		articles = dict(wordnet.process())

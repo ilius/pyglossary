@@ -28,7 +28,7 @@ To update, modify plugins/freedict/__init__.py file, then run ./scripts/gen
 | auto_rtl | `True` | bool | Auto-detect and mark Right-to-Left text |
 | auto_comma | `True` | bool | Auto-detect comma sign based on text |
 | comma | `, ` | str | Comma sign (following space) to use as separator |
-| word_title | `False` | bool | Add headwords title to beginning of definition |
+| term_title | `False` | bool | Add headwords title to beginning of definition |
 | pron_color | `gray` | str | Pronunciation color |
 | gram_color | `green` | str | Grammar color |
 | usage_color | `green` | str | Usage label color |

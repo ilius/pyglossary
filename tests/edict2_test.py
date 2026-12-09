@@ -93,25 +93,25 @@ class DefinitionLinkTest(unittest.TestCase):
 	def test_links_created_simplified(self):
 		self.assertEqual(
 			self.render_with_links_simplified("CL:個|个[ge4],隻|只[zhi1]/"),
-			'<li>CL:<a href="bword://个">個|个[ge4]</a>,<a href="bword://只">隻|只[zhi1]</a>/</li>',
+			'<li>CL:<a href="entry://个">個|个[ge4]</a>,<a href="entry://只">隻|只[zhi1]</a>/</li>',
 		)
 		self.assertEqual(
 			self.render_with_links_simplified(
 				"provincial 解元[jie4 yuan2], metropolitan 會元|会元[hui4 yuan2] and palace 狀元|状元[zhuang4 yuan2]"
 			),
-			'<li>provincial <a href="bword://解元">解元[jie4 yuan2]</a>, metropolitan <a href="bword://会元">會元|会元[hui4 yuan2]</a> and palace <a href="bword://状元">狀元|状元[zhuang4 yuan2]</a></li>',
+			'<li>provincial <a href="entry://解元">解元[jie4 yuan2]</a>, metropolitan <a href="entry://会元">會元|会元[hui4 yuan2]</a> and palace <a href="entry://状元">狀元|状元[zhuang4 yuan2]</a></li>',
 		)
 
 	def test_links_created_traditional(self):
 		self.assertEqual(
 			self.render_with_links_traditional("CL:個|个[ge4],隻|只[zhi1]/"),
-			'<li>CL:<a href="bword://個">個|个[ge4]</a>,<a href="bword://隻">隻|只[zhi1]</a>/</li>',
+			'<li>CL:<a href="entry://個">個|个[ge4]</a>,<a href="entry://隻">隻|只[zhi1]</a>/</li>',
 		)
 		self.assertEqual(
 			self.render_with_links_traditional(
 				"provincial 解元[jie4 yuan2], metropolitan 會元|会元[hui4 yuan2] and palace 狀元|状元[zhuang4 yuan2]"
 			),
-			'<li>provincial <a href="bword://解元">解元[jie4 yuan2]</a>, metropolitan <a href="bword://會元">會元|会元[hui4 yuan2]</a> and palace <a href="bword://狀元">狀元|状元[zhuang4 yuan2]</a></li>',
+			'<li>provincial <a href="entry://解元">解元[jie4 yuan2]</a>, metropolitan <a href="entry://會元">會元|会元[hui4 yuan2]</a> and palace <a href="entry://狀元">狀元|状元[zhuang4 yuan2]</a></li>',
 		)
 
 	def test_no_links(self):

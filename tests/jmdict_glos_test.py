@@ -8,8 +8,8 @@ class TestGlossaryJMdict(TestGlossaryBase):
 		TestGlossaryBase.__init__(self, *args, **kwargs)
 
 		self.dataFileCRC32 |= {
-			"050-JMdict-English": "aec9ad8c",
-			"050-JMdict-English-v3.txt": "6068b9a7",
+			"4-JMdict-English": "aec9ad8c",
+			"4-JMdict-English-v3.txt": "8569b634",
 		}
 
 		# os.environ["CALC_FILE_SIZE"] = "1"
@@ -23,13 +23,13 @@ class TestGlossaryJMdict(TestGlossaryBase):
 			**convertArgs,
 		)
 
-	# with lxml==5.3.0, for "bword://{word}", `word` is not unicode-escaped by lxml
+	# with lxml==5.3.0, for "entry://{word}", `word` is not unicode-escaped by lxml
 	# while lxml < 5.3.0 does escape these unicode characters
-	# that's why 050-JMdict-English-v2 was updated to 050-JMdict-English-v3
+	# that's why 4-JMdict-English-v2 was updated to 4-JMdict-English-v3
 	def test_convert_jmdict_txt_1(self):
 		self.convert_jmdict_txt(
-			"050-JMdict-English",
-			"050-JMdict-English-v3",
+			"4-JMdict-English",
+			"4-JMdict-English-v3",
 		)
 
 

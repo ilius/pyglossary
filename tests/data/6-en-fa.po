@@ -1,0 +1,41 @@
+#
+msgid ""
+msgstr ""
+"copyright: Licensed under the <a href=\"https://creativecommons.org/licenses/by-sa/3.0/legalcode\">Creative Commons Attribution-ShareAlike 3.0 Unported</a> license\n"
+"creationTime: 2020-12-07\n"
+"edition: 2021.01.02\n"
+"input_file_size: 29885\n"
+"name: Sample: Aryanpour (2021) (en-fa, fa-en)\n"
+"publisher: Saeed Rasooli\n"
+"sourceLang: English\n"
+"targetLang: Persian\n"
+
+msgid "AAU"
+msgstr "<div><div dir=\"rtl\">اتحادیهٔ ورزشکاران آماتور</div></div>"
+
+msgid "AAM"
+msgstr ""
+"<div><div dir=\"rtl\"><font color=\"green\">مخفف</font><br>موشک هوا به "
+"هوا</div></div>"
+
+msgid "abbr|abbrev"
+msgstr ""
+"<div><div dir=\"rtl\"><font color=\"green\">مخفف</font><br><ol><li>کوته "
+"نوشته</li><li>کوتاه‌سازی، علامت اختصاری</li></ol></div></div>"
+
+msgid "A level"
+msgstr ""
+"<div><div dir=\"rtl\">(انگلیس) مرحلهٔ دوم و پیشرفته‌تر امتحانات دورهٔ متوسطه"
+" (که معمولا دو سال بعد از امتحان اول انجام می‌شود) (رجوع شود به:<a "
+"href=\"entry://O level\">O level</a>)، قبولی در این امتحانات (A-level هم "
+"می‌نویسند)</div></div>"
+
+msgid "A-horizon"
+msgstr ""
+"<div>/<font color=\"gray\">ā´hǝ rī´zǝn</font>/<br>\n"
+"<div dir=\"rtl\"><font color=\"green\">اسم</font><br>(خاک شناسی) رویهٔ فرازین خاک که از هوموس (گیاخاک یا سیاخاک) تشکیل شده است، گیاخاک (رجوع شود به:<a href=\"entry://ABC soil\">ABC soil</a>)</div></div>"
+
+msgid "A"
+msgstr ""
+"<div>/<font color=\"gray\">ā</font>/<br>\n"
+"<div dir=\"rtl\"><font color=\"green\">اسم،  صفت</font><br><ol><li>گروه خونی آ (رجوع شود به:<a href=\"entry://ABO system\">ABO system</a>)</li><li>نمرهٔ الف</li><li>(موسیقی) نت ششم در گام لا ماژور C</li><li>درجهٔ یک، عالی، سرحال، معرکه، قبراق، سالم</li></ol></div></div>"

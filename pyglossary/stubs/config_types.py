@@ -2,8 +2,8 @@
 Typed schema for user configuration values.
 
 ``ConfigType`` is a ``TypedDict`` describing optional PyGlossary settings such as
-``auto_sqlite``, HTML cleanup flags, RTL handling, and duplicate-headword
-skipping. Used by the UI and CLI when reading ``conf.json``.
+``auto_sqlite``, HTML cleanup flags, RTL handling, and duplicate-term
+prevention. Used by the UI and CLI when reading ``config.toml``.
 """
 
 from typing import NotRequired, TypedDict
@@ -21,24 +21,22 @@ class ConfigType(TypedDict):
 	auto_sqlite: NotRequired[bool]
 	lower: NotRequired[bool]
 	utf8_check: NotRequired[bool]
-	enable_alts: NotRequired[bool]
-	skip_resources: NotRequired[bool]
+	resources: NotRequired[bool]
 	rtl: NotRequired[bool]
 	remove_html: NotRequired[str]
 	remove_html_all: NotRequired[bool]
 	extract_inline_html_images: NotRequired[bool]
 	normalize_html: NotRequired[bool]
 	save_info_json: NotRequired[bool]
-	skip_duplicate_headword: NotRequired[bool]
 	prevent_duplicate_terms: NotRequired[bool]
 	skip_term_regex: NotRequired[str]
 	trim_arabic_diacritics: NotRequired[bool]
-	unescape_word_links: NotRequired[bool]
-	# color.enable.cmd.unix: bool
-	# color.enable.cmd.windows: bool
-	# color.cmd.critical: int
-	# color.cmd.error: int
-	# color.cmd.warning: int
+	unescape_term_links: NotRequired[bool]
+	# cmd.color.enable.unix: bool
+	# cmd.color.enable.windows: bool
+	# cmd.color.critical: int
+	# cmd.color.error: int
+	# cmd.color.warning: int
 	# cmdi.prompt.indent.str: str
 	# cmdi.prompt.indent.color: int
 	# cmdi.prompt.msg.color: int

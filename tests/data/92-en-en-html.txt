@@ -25,7 +25,7 @@ q24	<ruby>a<rt>b<rp>c</ruby>
 q25	<!DOCTYPE html><!--c--><![CDATA[y]]><?pi?><div>x</div>
 q26	<b>a*</b><i> b </i>
 q27	<code>a`b</code><code>`b`</code><samp>x&#124;y</samp>
-q28	<img alt="x"><img src="bword://x y.png" alt="[a]">
+q28	<img alt="x"><img src="entry://x y.png" alt="[a]">
 q29	<object type="audio/ogg" data="c.ogg"></object><object data="d"></object>
 q30	<ul></ul><table></table><blockquote></blockquote>
 q31	<input type=hidden><input><meta><link><base><frame><canvas>
@@ -64,11 +64,11 @@ q63	<ul><li>a</li><div>x</div></ul>
 q64	<ul><li>a</li></ul><ul><li>b</li></ul>
 q65	<code>`b`</code>
 q66	<span>!<a href="x">y</a></span>
-q67	<img src="bword://x y.png" srcset="bword://a 1x, b.png 2x">
-q68	<div style="background:URL('bword://x' )"></div>
-q69	<style>a{background:url(bword://x y)}</style>
-q70	<a href="bword://x">t</a><div style="color:red"></div>
-q71	<a href="bword://x">t</a><div style="background:url(a.png)"></div>
+q67	<img src="entry://x y.png" srcset="entry://a 1x, b.png 2x">
+q68	<div style="background:URL('entry://x' )"></div>
+q69	<style>a{background:url(entry://x y)}</style>
+q70	<a href="entry://x">t</a><div style="color:red"></div>
+q71	<a href="entry://x">t</a><div style="background:url(a.png)"></div>
 q72	<table><tr><td align="left">a</td><td style="text-align:center">b</td><td style="text-align: right">c</td><td align="bad">d</td></tr></table>
 q73	<table><tr><td><code>a&#124;b</code></td></tr></table>
 q74	<a href="a%FF">bad</a>
@@ -80,7 +80,7 @@ q79	<a><b><a>n</a></b></a>
 q80	<svg><g></p></g></svg>
 q81	<table><b><div>x</b>y</div></table>
 q82	<b><table><tr><td><div>1</b>2</div></td></tr></table>
-q83	<div style='background:url("bword://a b")'></div>
+q83	<div style='background:url("entry://a b")'></div>
 q84	<div title="&zzzz;">x</div>
 q85	<a><b><i><a>n</a></i></b></a>
 q86	<table><template><tr><td></td><div></table>

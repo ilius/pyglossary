@@ -307,12 +307,12 @@ class Writer:
 
 	_clean_html: bool = True
 	_css: str = ""
-	_xsl: str = ""
+	_xsl_path: str = ""
 	_default_prefs: dict[str, Any] | None = None
 	_prefs_html: str = ""
 	_front_back_matter: str = ""
 	_jing: bool = False
-	_indexes: str = ""  # FIXME: rename to indexes_lang?
+	_index_lang: str = ""
 
 	def __init__(self, glos: WriterGlossaryType) -> None:
 		self._glos = glos
@@ -331,12 +331,12 @@ class Writer:
 
 		glos = self._glos
 		css: str | None = self._css
-		xsl: str | None = self._xsl
+		xsl: str | None = self._xsl_path
 		default_prefs = self._default_prefs
 		prefs_html: str | None = self._prefs_html
 		front_back_matter: str | None = self._front_back_matter
 		jing = self._jing
-		indexes = self._indexes
+		index_lang = self._index_lang
 
 		xdxf_to_html = XdxfTransformer(encoding="utf-8")
 
@@ -352,7 +352,7 @@ class Writer:
 		front_back_matter = _abspath_or_None(front_back_matter)
 
 		generate_id = id_generator()
-		generate_indexes = indexes_generator(indexes)
+		generate_indexes = indexes_generator(index_lang)
 
 		myResDir = join(dirname, "OtherResources")
 		if not isdir(myResDir):

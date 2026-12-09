@@ -36,7 +36,7 @@ To update, modify plugins/zim/__init__.py file, then run ./scripts/gen
 | compress | `True` | bool | Compress ZIM content (zstd) |
 | indexing | `True` | bool | Build the ZIM full-text/index metadata |
 | language |  | str | ZIM language code (ISO 639-3), overrides glossary source language |
-| word_title | `False` | bool | Add headword title to beginning of definition |
+| term_title | `False` | bool | Add headword title to beginning of definition |
 | front_article | `True` | bool | Include entries in random and suggestion indices |
 | verbose | `False` | bool | Enable verbose output from libzim |
 

@@ -440,10 +440,12 @@ class XdxfTransformer:
 			if item.tag == "kref":
 				if not buf:
 					log.warning("kref with no text")
-				href = attrs.get("k", buf)
+				from pyglossary.utils.link_utils import strip_entry_links
+
+				href = strip_entry_links(attrs.get("k", buf))
 				self._out.append(
 					'<a class="kref" href='
-					f"{quoteattr('bword://' + _urlencode(href))}{langAttrs}>"
+					f"{quoteattr('entry://' + _urlencode(href))}{langAttrs}>"
 					f"{escape(buf)}</a>"
 				)
 			else:

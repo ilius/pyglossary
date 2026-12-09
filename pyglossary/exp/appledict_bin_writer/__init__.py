@@ -21,7 +21,7 @@ standalone ``d:entry`` XML documents and addressed from the keyed index, so
 the generated bundle can be read back by the AppleDict binary reader.
 
 To use this plugin, create a symbolic link from this directory to user plugins
-directory, which is ~/.pyglossary/plugins/ on Linux or *BSD
+directory, which is ~/.config/pyglossary/plugins/ on Linux or *BSD
 See User Plugins section of README.md or
 https://github.com/ilius/pyglossary#user-plugins
 """
@@ -91,7 +91,7 @@ website = (
 optionsProp: dict[str, Option] = {
 	"clean_html": BoolOption(comment="use BeautifulSoup parser"),
 	"css": StrOption(comment="custom .css file path"),
-	"indexes": StrOption(
+	"index_lang": StrOption(
 		customValue=False,
 		values=["", "ru", "zh"],
 		comment="Additional indexes to dictionary entries",
@@ -204,7 +204,7 @@ class Writer:
 
 	_clean_html: bool = True
 	_css: str = ""
-	_indexes: str = ""
+	_index_lang: str = ""
 
 	def __init__(self, glos: WriterGlossaryType) -> None:
 		self._glos = glos
@@ -254,7 +254,7 @@ class Writer:
 		)
 
 		extra_indexes: list[str] = []
-		if self._indexes:
+		if self._index_lang:
 			indexes = generate_indexes(long_title, alts, content, BeautifulSoup)
 			for match in _re_index_value.finditer(indexes):
 				value = match.group(1) if match.group(1) is not None else match.group(2)
@@ -398,7 +398,7 @@ class Writer:
 		os.makedirs(resourcesPath, exist_ok=True)
 
 		generate_id = id_generator()
-		generate_indexes = indexes_generator(self._indexes)
+		generate_indexes = indexes_generator(self._index_lang)
 
 		xdxf_to_html = XdxfTransformer(encoding="utf-8")
 
