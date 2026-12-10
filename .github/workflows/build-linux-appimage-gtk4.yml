@@ -242,12 +242,22 @@ jobs:
 
           GTK_LIBRARY="$(pkg-config --variable=libdir gtk4)/libgtk-4.so.1"
 
+          # PyGObject's _gi.so loads libgirepository-1.0.so.1 at runtime, but the
+          # GTK plugin only copies its typelibs, not the library itself. Without
+          # bundling it, the AppImage falls back to the host's libgirepository. A
+          # newer host library can require GLib symbols (such as
+          # g_assertion_message_cmpint, added in GLib 2.78) that the bundled
+          # older GLib does not provide, so the Gtk4 UI fails to start.
+          GIREPOSITORY_LIBRARY="$(pkg-config --variable=libdir gobject-introspection-1.0)/libgirepository-1.0.so.1"
+          test -e "$GIREPOSITORY_LIBRARY"
+
           DEPLOY_GTK_VERSION=4 APPIMAGE_EXTRACT_AND_RUN=1 \
             "$LINUXDEPLOY" --appdir "$APPDIR" \
               --executable "$APPDIR/usr/bin/$APPNAME" \
               --desktop-file "$APPDIR/${APPNAME}.desktop" \
               --icon-file "$ICON" \
               --library "$GTK_LIBRARY" \
+              --library "$GIREPOSITORY_LIBRARY" \
               --plugin gtk
 
           test -x "$APPDIR/AppRun"
