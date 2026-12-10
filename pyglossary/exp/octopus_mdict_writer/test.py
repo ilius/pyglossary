@@ -51,7 +51,7 @@ def _tabEntries(path):
 			continue
 		defi = _normalizeDefi(entry.defi)
 		for term in entry.l_term:
-			entries[(term, defi)] += 1
+			entries[term, defi] += 1
 	glos.cleanup()
 	glos.clear()
 	return entries

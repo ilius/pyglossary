@@ -64,7 +64,7 @@ log = logging.getLogger("pyglossary")
 isFlatpak = exists("/.flatpak-info") or os.getenv(
 	"PYGLOSSARY_FLATPAK",
 	"",
-).lower() in ("1", "true", "yes")
+).lower() in {"1", "true", "yes"}
 logo = join(appResDir, "pyglossary.png")
 aboutText = fread(join(dataDir, "about"))
 licenseText = fread(join(dataDir, "_license-dialog"))
