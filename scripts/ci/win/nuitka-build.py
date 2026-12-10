@@ -105,6 +105,7 @@ def main() -> None:
 		"--nofollow-import-to=pyqt4",
 		"--nofollow-import-to=pyqt5",
 		"--nofollow-import-to=pyqt6",
+		"--nofollow-import-to=tests",
 		"--nofollow-import-to=*.tests",
 		"--plugin-disable=pyqt5",
 		f"{app_name}.py",
