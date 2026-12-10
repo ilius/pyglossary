@@ -115,6 +115,7 @@ jobs:
 
   release:
     needs: [build]
+    if: startsWith(github.ref_name, 'build-release')
     runs-on: ubuntu-latest
     permissions:
       contents: write
