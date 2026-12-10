@@ -20,6 +20,12 @@ override_dh_auto_install:
 	find debian/pyglossary-gtk4 -type d -name '__pycache__' -prune -exec rm -rf {} +
 	find debian/pyglossary-gtk4 -type f \( -name '*.pyc' -o -name '*.pyo' \) -delete
 
+	# Do not ship test packages or test modules.
+	find debian/pyglossary-gtk4/usr/lib/python3/dist-packages/pyglossary \
+		-type d -name 'tests' -prune -exec rm -rf {} +
+	find debian/pyglossary-gtk4/usr/lib/python3/dist-packages/pyglossary \
+		-type f \( -name 'test.py' -o -name '*_test.py' \) -delete
+
 	install -d debian/pyglossary-gtk4/usr/share/pyglossary
 	cp -a about AUTHORS _license-dialog config.toml help LICENSE plugins-meta res \
 		debian/pyglossary-gtk4/usr/share/pyglossary/

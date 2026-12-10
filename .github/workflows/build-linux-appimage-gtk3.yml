@@ -148,6 +148,7 @@ jobs:
             --nofollow-import-to=pyqt6 \
             --nofollow-import-to=PySide6 \
             --nofollow-import-to=slint \
+            --nofollow-import-to=tests \
             --nofollow-import-to='*.tests' \
             --noinclude-pytest-mode=nofollow \
             --noinclude-setuptools-mode=nofollow \

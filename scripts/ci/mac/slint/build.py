@@ -214,6 +214,7 @@ def step_nuitka_build() -> None:
 		"--nofollow-import-to=pyqt5",
 		"--nofollow-import-to=pyqt6",
 		"--nofollow-import-to=PySide6",
+		"--nofollow-import-to=tests",
 		"--nofollow-import-to=*.tests",
 		"--noinclude-pytest-mode=nofollow",
 		"--noinclude-setuptools-mode=nofollow",

@@ -80,6 +80,7 @@ python -m nuitka \
   --nofollow-import-to=pyqt4 \
   --nofollow-import-to=pyqt5 \
   --nofollow-import-to=pyqt6 \
+  --nofollow-import-to=tests \
   --nofollow-import-to=*.tests \
   --noinclude-pytest-mode=nofollow \
   --noinclude-setuptools-mode=nofollow \
