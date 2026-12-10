@@ -12,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SETUP_PY = ROOT / "setup.py"
 PYPROJECT_TOML = ROOT / "pyproject.toml"
+TEST_WORKFLOW = ROOT / ".github" / "workflows" / "test.yml"
 
 PYTHON_CLASSIFIER_PREFIX = "Programming Language :: Python :: "
 RUFF_TARGET_RE = re.compile(r"^py(\d+)(\d+)$")
@@ -20,6 +21,10 @@ VERSION_SHORT_RE = re.compile(r"^(\d+)\.(\d+)")
 SETUP_PYTHON_REQUIRES_RE = re.compile(
 	r"""python_requires\s*=\s*["']([^"']+)["']""",
 )
+MATRIX_RE = re.compile(r"^(\s*)matrix:\s*$")
+WORKFLOW_PYTHON_KEY_RE = re.compile(r"^(\s*)python-version:\s*(.*)$")
+LIST_ITEM_RE = re.compile(r"^\s*-\s*[\"']?(\d+\.\d+)[\"']?\s*$")
+INLINE_VERSION_RE = re.compile(r"[\"']?(\d+\.\d+)[\"']?")
 
 GREEN = "\033[32m"
 RED = "\033[31m"
@@ -121,6 +126,63 @@ def replace_setup_python_requires(value: str) -> None:
 	SETUP_PY.write_text(new_text, encoding="utf-8")
 
 
+def indent_width(line: str) -> int:
+	return len(line) - len(line.lstrip())
+
+
+def read_workflow_list(
+	lines: list[str],
+	start: int,
+	key_indent: int,
+) -> tuple[list[PythonVersion], int]:
+	versions: list[PythonVersion] = []
+	index = start
+	while index < len(lines):
+		line = lines[index]
+		if not line.strip():
+			index += 1
+			continue
+		if indent_width(line) <= key_indent:
+			break
+		match = LIST_ITEM_RE.match(line)
+		if match is None:
+			break
+		versions.append(PythonVersion.parse(match.group(1)))
+		index += 1
+	return versions, index
+
+
+def read_workflow_versions() -> list[PythonVersion]:
+	lines = TEST_WORKFLOW.read_text(encoding="utf-8").splitlines()
+	versions: set[PythonVersion] = set()
+	index = 0
+	while index < len(lines):
+		matrix_match = MATRIX_RE.match(lines[index])
+		if matrix_match is None:
+			index += 1
+			continue
+		matrix_indent = len(matrix_match.group(1))
+		index += 1
+		while index < len(lines):
+			line = lines[index]
+			if line.strip() and indent_width(line) <= matrix_indent:
+				break
+			key_match = WORKFLOW_PYTHON_KEY_RE.match(line)
+			if key_match is None:
+				index += 1
+				continue
+			key_indent = len(key_match.group(1))
+			inline_value = key_match.group(2).strip()
+			if inline_value:
+				for version in INLINE_VERSION_RE.findall(inline_value):
+					versions.add(PythonVersion.parse(version))
+				index += 1
+				continue
+			listed_versions, index = read_workflow_list(lines, index + 1, key_indent)
+			versions.update(listed_versions)
+	return sorted(versions)
+
+
 def read_pyproject() -> dict:
 	with PYPROJECT_TOML.open("rb") as file:
 		return tomllib.load(file)
@@ -174,7 +236,10 @@ def classifier_gap_versions(versions: list[PythonVersion]) -> list[PythonVersion
 	return [item for item in expected if item not in versions]
 
 
-def fix_classifiers(min_version: PythonVersion) -> None:
+def fix_classifiers(
+	min_version: PythonVersion,
+	extra_versions: tuple[PythonVersion, ...] = (),
+) -> None:
 	lines = PYPROJECT_TOML.read_text(encoding="utf-8").splitlines(keepends=True)
 	new_lines: list[str] = []
 	in_classifiers = False
@@ -189,11 +254,12 @@ def fix_classifiers(min_version: PythonVersion) -> None:
 			if line.strip() == "]":
 				in_classifiers = False
 				kept_versions = sorted(
-					(
+					{
 						version
 						for _, version in python_classifier_lines
 						if version is not None and version >= min_version
-					),
+					}
+					| {version for version in extra_versions if version >= min_version},
 					key=lambda item: (item.major, item.minor),
 				)
 				if not any(version == min_version for version in kept_versions):
@@ -338,10 +404,60 @@ def classifier_gap_check(classifiers: list[str] | None) -> CheckResult | None:
 	return CheckResult("project.classifiers (contiguous)", expected, actual)
 
 
+def workflow_extra_check(
+	workflow_versions: list[PythonVersion],
+	classifiers: list[str] | None,
+) -> CheckResult | None:
+	if classifiers is None:
+		return None
+	classifier_versions = python_classifiers(classifiers)
+	extra = [
+		version for version in classifier_versions if version not in workflow_versions
+	]
+	expected = classifier_versions_display(classifier_versions)
+	if extra:
+		actual = f"missing from test workflow: {classifier_versions_display(extra)}"
+	elif not workflow_versions:
+		actual = "no Python versions found in test workflow"
+	else:
+		actual = expected
+	return CheckResult(
+		"test workflow includes all project.classifiers versions",
+		expected,
+		actual,
+	)
+
+
+def workflow_missing_check(
+	workflow_versions: list[PythonVersion],
+	classifiers: list[str] | None,
+) -> CheckResult | None:
+	if classifiers is None:
+		return None
+	classifier_versions = python_classifiers(classifiers)
+	missing = [
+		version for version in workflow_versions if version not in classifier_versions
+	]
+	expected = classifier_versions_display(workflow_versions)
+	if missing:
+		actual = (
+			f"missing from project.classifiers: {classifier_versions_display(missing)}"
+		)
+	else:
+		actual = expected
+	return CheckResult(
+		"project.classifiers includes all test workflow versions",
+		expected,
+		actual,
+	)
+
+
 def collect_checks() -> tuple[PythonVersion, list[CheckResult]]:
 	project = read_pyproject()
 	requires_python = project["project"]["requires-python"]
 	min_version = min_version_from_requires(requires_python)
+	classifiers = get_str_list(project, "project", "classifiers")
+	workflow_versions = read_workflow_versions()
 
 	checks: list[CheckResult] = [
 		CheckResult(
@@ -364,8 +480,10 @@ def collect_checks() -> tuple[PythonVersion, list[CheckResult]]:
 			min_version,
 			get_str(project, "tool", "pylint", "main", "py-version"),
 		),
-		classifier_check(min_version, get_str_list(project, "project", "classifiers")),
-		classifier_gap_check(get_str_list(project, "project", "classifiers")),
+		classifier_check(min_version, classifiers),
+		classifier_gap_check(classifiers),
+		workflow_extra_check(workflow_versions, classifiers),
+		workflow_missing_check(workflow_versions, classifiers),
 	):
 		if check is not None:
 			checks.append(check)
@@ -393,20 +511,23 @@ def apply_fixes(min_version: PythonVersion) -> None:
 		replace_pyproject_line_if_present("py-version", min_version.short)
 
 	if get_str_list(project, "project", "classifiers") is not None:
-		fix_classifiers(min_version)
+		fix_classifiers(min_version, tuple(read_workflow_versions()))
 
 
 def main() -> int:
 	parser = argparse.ArgumentParser(
 		description=(
-			"Check that Python version settings match project.requires-python "
-			"in pyproject.toml."
+			"Check that Python version settings in setup.py, pyproject.toml "
+			"and the test workflow are consistent."
 		),
 	)
 	parser.add_argument(
 		"--fix",
 		action="store_true",
-		help="Update setup.py and pyproject.toml tool sections to match requires-python.",
+		help=(
+			"Update setup.py, pyproject.toml and classifiers to match "
+			"requires-python and the test workflow."
+		),
 	)
 	args = parser.parse_args()
 
@@ -445,7 +566,8 @@ def main() -> int:
 
 	if failures:
 		print(
-			"\nRun with --fix to update setup.py and pyproject.toml from project.requires-python.",
+			"\nRun with --fix to update setup.py, pyproject.toml and classifiers "
+			"from project.requires-python and the test workflow.",
 			file=sys.stderr,
 		)
 		return 1
