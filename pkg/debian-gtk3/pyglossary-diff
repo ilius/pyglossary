@@ -1,0 +1,5 @@
+#!/usr/bin/python3
+from pyglossary.ui.tools.diff_glossary import main
+
+if __name__ == "__main__":
+	main()
