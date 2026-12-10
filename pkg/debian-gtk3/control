@@ -1,0 +1,41 @@
+Source: pyglossary
+Section: utils
+Priority: optional
+Maintainer: Saeed Rasooli <saeed.gnu@gmail.com>
+Build-Depends: debhelper-compat (= 13),
+               dh-python,
+               python3,
+               python3-all,
+Standards-Version: 4.6.2
+Homepage: https://github.com/ilius/pyglossary
+Rules-Requires-Root: no
+
+Package: pyglossary-gtk3
+Architecture: all
+Depends: ${misc:Depends},
+         ${python3:Depends},
+         python3,
+         adwaita-icon-theme | hicolor-icon-theme,
+         gir1.2-gtk-3.0,
+         librsvg2-common,
+         python3-biplist,
+         python3-bs4,
+         python3-gi,
+         python3-gi-cairo,
+         python3-html5lib,
+         python3-icu,
+         python3-lxml,
+         python3-lzo,
+         python3-markdown-it,
+         python3-marisa,
+         python3-mistune,
+         python3-polib,
+         python3-prompt-toolkit,
+         python3-pyparsing,
+         python3-xxhash,
+Suggests: python3-tk
+Description: Dictionary and glossary conversion tool (Gtk3 UI)
+ PyGlossary is a tool for converting dictionary files aka glossaries
+ between many different formats used by dictionary applications.
+ .
+ This package provides the GTK 3 user interface.

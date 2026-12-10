@@ -1,0 +1,52 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@ --with python3
+
+# The package is pure Python and installed below from the source tree, so the
+# default setuptools/pybuild build steps are not used.
+override_dh_auto_clean:
+	rm -rf build pyglossary.egg-info
+
+override_dh_auto_configure:
+
+override_dh_auto_build:
+
+override_dh_auto_test:
+
+override_dh_auto_install:
+	install -d debian/pyglossary-gtk3/usr/lib/python3/dist-packages
+	cp -a pyglossary debian/pyglossary-gtk3/usr/lib/python3/dist-packages/
+	find debian/pyglossary-gtk3 -type d -name '__pycache__' -prune -exec rm -rf {} +
+	find debian/pyglossary-gtk3 -type f \( -name '*.pyc' -o -name '*.pyo' \) -delete
+
+	# Do not ship test packages or test modules.
+	find debian/pyglossary-gtk3/usr/lib/python3/dist-packages/pyglossary \
+		-type d -name 'tests' -prune -exec rm -rf {} +
+	find debian/pyglossary-gtk3/usr/lib/python3/dist-packages/pyglossary \
+		-type f \( -name 'test.py' -o -name '*_test.py' \) -delete
+
+	install -d debian/pyglossary-gtk3/usr/share/pyglossary
+	cp -a about AUTHORS _license-dialog config.toml help LICENSE plugins-meta res \
+		debian/pyglossary-gtk3/usr/share/pyglossary/
+
+	install -Dm755 debian/pyglossary debian/pyglossary-gtk3/usr/bin/pyglossary
+	install -Dm755 debian/pyglossary-diff debian/pyglossary-gtk3/usr/bin/pyglossary-diff
+	install -Dm755 debian/pyglossary-view debian/pyglossary-gtk3/usr/bin/pyglossary-view
+
+	install -Dm644 res/pyglossary-256x256.png \
+		debian/pyglossary-gtk3/usr/share/icons/hicolor/256x256/apps/pyglossary.png
+	install -Dm644 res/pyglossary.svg \
+		debian/pyglossary-gtk3/usr/share/icons/hicolor/scalable/apps/pyglossary.svg
+	install -Dm644 debian/pyglossary-gtk3.desktop \
+		debian/pyglossary-gtk3/usr/share/applications/pyglossary-gtk3.desktop
+
+	install -d debian/pyglossary-gtk3/usr/share/doc/pyglossary
+	cp -a doc/. debian/pyglossary-gtk3/usr/share/doc/pyglossary/
+	cp README.md debian/pyglossary-gtk3/usr/share/doc/pyglossary/
+	rm -f debian/pyglossary-gtk3/usr/share/doc/pyglossary/releases/dev.md
+
+# Keep the documentation and release notes uncompressed so the Debian
+# changelog can point at the exact installed paths and relative links work.
+override_dh_compress:
+	dh_compress -X 'share/doc/pyglossary/'

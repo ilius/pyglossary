@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=PyGlossary (Gtk3)
+GenericName=Glossary Converter
+Comment=Dictionary and glossary conversion tool
+Exec=pyglossary --ui=gtk3
+Icon=pyglossary
+Terminal=false
+Categories=Education;Office;Utility;
+StartupNotify=true
