@@ -69,7 +69,7 @@ def renderTable(rows):
 	"""rows[0] must be headers."""
 	lines = [".. list-table::", "   :header-rows: 1", ""]
 	cellIndent = "       "
-	for _rowI, row in enumerate(rows):
+	for row in rows:
 		for colI, cell in enumerate(row):
 			prefix = "   * -" if colI == 0 else "     -"
 			cellLines = cell.split("\n")

@@ -159,7 +159,7 @@ class Reader:
 		self._formatter = self._newFormatter()
 		# an empty chain means this is the top-level file, not an XInclude
 		isTopLevel = not self._includeChain
-		self._includeChain = self._includeChain | {realpath(filename)}
+		self._includeChain |= {realpath(filename)}
 		cfile = compressionOpen(filename, mode="rb")
 		try:
 			if cfile.seekable():

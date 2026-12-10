@@ -106,7 +106,7 @@ class Writer:
 		return text
 
 	def open(self, filename: str) -> None:
-		if self._mode not in ("clean", "html"):
+		if self._mode not in {"clean", "html"}:
 			raise ValueError(f"mode {self._mode!r}: want clean or html")
 		base = filename[:-3] if filename.lower().endswith(".md") else filename
 		header = self._header(os.path.basename(base))

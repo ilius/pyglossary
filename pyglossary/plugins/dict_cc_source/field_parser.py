@@ -9,6 +9,7 @@ from __future__ import annotations
 from collections import namedtuple
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
+from itertools import starmap
 
 if TYPE_CHECKING:
 	import pyparsing as pyparsing_module
@@ -184,7 +185,7 @@ class FieldParser:
 			)
 
 			for other_abbreviation in abbreviations[1:]:
-				find_expr = find_expr | (
+				find_expr |= (
 					pp.WordStart()
 					+ loc_marker("start")
 					+ pp.Literal(other_abbreviation)
@@ -355,22 +356,19 @@ class FieldParser:
 			]
 
 			if build_words is None:
-				build_words = {
-					SourceWord(replacement, is_replacement)
-					for replacement, is_replacement in current_replacements
-				}
+				build_words = set(starmap(SourceWord, current_replacements))
 				continue
 
 			old_build_words = set(build_words)
 			build_words.clear()
 			for build_word in old_build_words:
-				for replacement, is_replacement in current_replacements:
-					build_words.add(
-						SourceWord(
-							f"{build_word.word}{replacement}",
-							build_word.has_replacements or is_replacement,
-						),
+				build_words.update(
+					SourceWord(
+						f"{build_word.word}{replacement}",
+						build_word.has_replacements or is_replacement,
 					)
+					for replacement, is_replacement in current_replacements
+				)
 
 		return build_words or set()
 

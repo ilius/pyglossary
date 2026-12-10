@@ -662,7 +662,7 @@ progressbar, progressbar progress, progressbar trough
 			ext = ext.rstrip("/")
 			if not ext:
 				ext = plugin.ext
-		if ext and ext[0] not in (".", "-"):
+		if ext and ext[0] not in {".", "-"}:
 			ext = "." + ext
 		inPath = self.inputFileBox.get_text()
 		stem = splitext(basename(inPath))[0] if inPath else ""

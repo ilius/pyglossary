@@ -44,7 +44,6 @@ class UnknownLength:
     """Unknown Length."""
 
 
-
 def format_updatable(updatable, pbar):
     if hasattr(updatable, 'update'):
         return updatable.update(pbar)

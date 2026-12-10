@@ -23,6 +23,7 @@ This module is used in plugins.
 from __future__ import annotations
 
 import logging
+import string
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, cast
 from urllib.parse import quote
@@ -107,7 +108,7 @@ _OPEN_HTML = {
 	"br": "<br/>",
 }
 
-_HREF_SAFE = "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~"
+_HREF_SAFE = string.punctuation
 
 
 def _urlencode(value: str) -> str:

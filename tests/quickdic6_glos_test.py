@@ -115,7 +115,7 @@ class TestGlossaryQuickDic6(TestGlossaryBase):
 			"lemon",
 		]
 		for seed in range(3):
-			shuffled = terms[:]
+			shuffled = terms.copy()
 			random.Random(seed).shuffle(shuffled)
 			self.assertNotEqual(shuffled, sorted(terms))
 

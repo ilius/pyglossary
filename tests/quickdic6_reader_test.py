@@ -17,8 +17,7 @@ class ExtractRowsTest(unittest.TestCase):
 		rows = []
 		for i in range(count):
 			start_index = len(rows)
-			rows.append((1, i))
-			rows.append((1, i + 1) if i + 1 < count else (0, 42))
+			rows.extend(((1, i), (1, i + 1) if i + 1 < count else (0, 42)))
 			index_entries.append((f"t{i}", start_index, 1, "", []))
 
 		index = EntryIndexTuple(

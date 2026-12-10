@@ -17,7 +17,9 @@ import bisect
 import codecs
 import gzip
 import io
+import operator
 import re
+import string
 import sys
 import tempfile
 import unicodedata
@@ -426,7 +428,7 @@ def _script_end(s: str, i: int) -> int:
 			state, i = 1, m.end() - 2  # its dashes may end it: <!-->
 		elif t == "--!>":
 			i = m.end()
-		elif t in ("-->", "<"):
+		elif t in {"-->", "<"}:
 			state, i = 0, m.end()
 		elif t[1] != "/":
 			state, i = 2, m.end()
@@ -565,7 +567,7 @@ class Node:
 # A foreign (SVG, MathML) element is `svg` or `math`, or `#svg-` or `#math-`
 # and its name, so no HTML rule matches it by name.
 def _foreign(n: Node) -> bool:
-	return n.tag in ("svg", "math") or n.tag.startswith(("#svg-", "#math-"))
+	return n.tag in {"svg", "math"} or n.tag.startswith(("#svg-", "#math-"))
 
 
 def _integration(n: Node, tag: str | None) -> bool:
@@ -573,13 +575,13 @@ def _integration(n: Node, tag: str | None) -> bool:
 	A token that is HTML inside foreign element n: a start tag (tag) in an
 	integration point, text (None) in an HTML one.
 	"""
-	if n.tag in ("#svg-foreignobject", "#svg-desc", "#svg-title"):
+	if n.tag in {"#svg-foreignobject", "#svg-desc", "#svg-title"}:
 		return True
-	if n.tag in ("#math-mi", "#math-mo", "#math-mn", "#math-ms", "#math-mtext"):
-		return tag is not None and tag not in ("mglyph", "malignmark")
+	if n.tag in {"#math-mi", "#math-mo", "#math-mn", "#math-ms", "#math-mtext"}:
+		return tag is not None and tag not in {"mglyph", "malignmark"}
 	if n.tag == "#math-annotation-xml":
 		enc = (n.attr("encoding") or "").lower()
-		return tag == "svg" or enc in ("text/html", "application/xhtml+xml")
+		return tag == "svg" or enc in {"text/html", "application/xhtml+xml"}
 	return False
 
 
@@ -824,7 +826,7 @@ class _Builder:
 		if not _foreign(cur) or _integration(cur, tag):
 			return False
 		breakout = tag in _BREAKOUT or (
-			tag == "font" and any(k in ("color", "face", "size") for k, _ in attrs)
+			tag == "font" and any(k in {"color", "face", "size"} for k, _ in attrs)
 		)
 		if not breakout:
 			svg = cur.tag == "svg" or cur.tag.startswith("#svg-")
@@ -851,7 +853,7 @@ class _Builder:
 			if t in same:
 				del stack[i:]
 				break
-			if t in _SPECIAL and t not in ("address", "div", "p"):
+			if t in _SPECIAL and t not in {"address", "div", "p"}:
 				break
 
 	def _start_option(self, tag: str) -> None:
@@ -902,7 +904,7 @@ class _Builder:
 			if self.cur.tag in _HEADINGS:
 				self.stack.pop()
 			return False
-		if tag in ("li", "dd", "dt"):
+		if tag in {"li", "dd", "dt"}:
 			self._start_li(tag)
 			return False
 		if tag == "button":
@@ -916,11 +918,11 @@ class _Builder:
 		return self._start_specific_other(tag)
 
 	def _start_specific_other(self, tag: str) -> bool:
-		if tag in ("option", "optgroup", "hr"):
+		if tag in {"option", "optgroup", "hr"}:
 			self._start_option(tag)
-		elif tag in ("rb", "rtc", "rp", "rt"):
+		elif tag in {"rb", "rtc", "rp", "rt"}:
 			if self._scope(("ruby",)) > 0:
-				self._implied_end("rtc" if tag in ("rp", "rt") else "")
+				self._implied_end("rtc" if tag in {"rp", "rt"} else "")
 		elif tag == "a":
 			self._start_a()
 		return False
@@ -949,14 +951,14 @@ class _Builder:
 		self, tag: str, attrs: list[tuple[str, str]], self_closing: bool
 	) -> None:
 		attrs = self._start_formatting(tag, attrs)
-		push = tag not in _VOID and not (self_closing and tag in ("svg", "math"))
+		push = tag not in _VOID and not (self_closing and tag in {"svg", "math"})
 		node = self._add(tag, attrs, push)
 		self._start_append(tag, node)
 
 	def start(self, tag: str, attrs: list[tuple[str, str]], self_closing: bool) -> None:
 		if self._start_foreign(tag, attrs, self_closing):
 			return
-		if tag in ("html", "body", "head", "frame", "frameset"):
+		if tag in {"html", "body", "head", "frame", "frameset"}:
 			return
 		if tag == "image":
 			tag = "img"
@@ -1009,7 +1011,7 @@ class _Builder:
 	def _table_start_tr(
 		self, tag: str, attrs: list[tuple[str, str]], self_closing: bool
 	) -> bool:
-		if tag in ("td", "th"):
+		if tag in {"td", "th"}:
 			self._clear(_ROW_CTX)
 			self._add(tag, attrs)
 			self.active.append(_MARKER)
@@ -1027,7 +1029,7 @@ class _Builder:
 			self._clear(_TBODY_CTX)
 			self._add(tag, attrs)
 			return True
-		if tag in ("td", "th"):
+		if tag in {"td", "th"}:
 			self._clear(_TBODY_CTX)
 			self._add("tr", [])
 			self.start(tag, attrs, self_closing)
@@ -1067,7 +1069,7 @@ class _Builder:
 		self, tag: str, attrs: list[tuple[str, str]], self_closing: bool, mode: str
 	) -> bool:
 		"""In a table mode: whether the start tag was dealt with."""
-		if mode in ("td", "th", "caption"):
+		if mode in {"td", "th", "caption"}:
 			return self._table_start_cell(tag, attrs, self_closing, mode)
 		if mode == "colgroup":
 			return self._table_start_colgroup(tag, attrs, self_closing)
@@ -1076,10 +1078,10 @@ class _Builder:
 				return True
 		elif mode in _TBODY and self._table_start_tbody(tag, attrs, self_closing):
 			return True
-		if tag in ("caption", "colgroup", *_TBODY):
+		if tag in {"caption", "colgroup", *_TBODY}:
 			self._table_start_section(tag, attrs)
 			return True
-		if tag in ("col", "td", "th", "tr"):
+		if tag in {"col", "td", "th", "tr"}:
 			self._table_start_implied(tag, attrs, self_closing)
 			return True
 		if tag == "table":
@@ -1092,7 +1094,7 @@ class _Builder:
 		stack = self.stack
 		if not _foreign(self.cur):
 			return False
-		if tag in ("br", "p"):
+		if tag in {"br", "p"}:
 			while _foreign(self.cur) and not _integration(self.cur, None):
 				stack.pop()
 			return False
@@ -1156,14 +1158,14 @@ class _Builder:
 			self._end_misc(tag)
 
 	def _end_misc(self, tag: str) -> None:
-		if tag in ("applet", "marquee", "object"):
+		if tag in {"applet", "marquee", "object"}:
 			if self._pop_until((tag,)):
 				self._clear_to_marker()
 		elif tag == "form":
 			self._end_form()
 		elif tag == "template":
 			self._end_template()
-		elif tag not in ("html", "body"):
+		elif tag not in {"html", "body"}:
 			self._end_other(tag)
 
 	def end(self, tag: str) -> None:
@@ -1191,11 +1193,11 @@ class _Builder:
 				return
 
 	def _table_end_cell(self, tag: str) -> None:
-		if tag in ("td", "th"):
+		if tag in {"td", "th"}:
 			if self._pop_until((tag,), _TABLE_SCOPE):
 				self._clear_to_marker()
 		elif (
-			tag not in ("caption", "col", "colgroup")
+			tag not in {"caption", "col", "colgroup"}
 			and self._scope((tag,), _TABLE_SCOPE) > 0
 		):
 			self._pop_until(("td", "th"), _TABLE_SCOPE)
@@ -1226,7 +1228,7 @@ class _Builder:
 
 	def _table_end(self, tag: str, mode: str) -> None:
 		"""A table end tag in the insertion mode of mode, a table element."""
-		if mode in ("td", "th"):
+		if mode in {"td", "th"}:
 			self._table_end_cell(tag)
 		elif mode == "tr":
 			self._table_end_tr(tag)
@@ -1355,7 +1357,7 @@ class _Builder:
 	def text(self, data: str) -> None:
 		cur = self.cur
 		if (
-			cur.tag in ("pre", "listing", "textarea")
+			cur.tag in {"pre", "listing", "textarea"}
 			and not cur.children
 			and data[:1] == "\n"
 		):
@@ -1437,7 +1439,7 @@ def media_src(n: Node) -> str:
 	def src(n: Node) -> str:
 		return go_trim_space(n.attr("src") or "")
 
-	if n.tag in ("audio", "video", "source"):
+	if n.tag in {"audio", "video", "source"}:
 		return src(n) or next(
 			(
 				s
@@ -1520,7 +1522,7 @@ def alternate(md: str) -> str:
 	lines = md.split("\n")
 	for i, line in enumerate(lines):
 		if line and line[0] != " ":
-			j = len(line) - len(line.lstrip("0123456789"))
+			j = len(line) - len(line.lstrip(string.digits))
 			if line[j : j + 1] == frm:
 				lines[i] = line[:j] + _ALTERNATE.get(frm, "") + line[j + 1 :]
 	return "\n".join(lines)
@@ -1546,14 +1548,14 @@ def cell_align(c: Node) -> str:
 	for k, raw in c.attrs:
 		v = go_trim_space(raw).lower()
 		if k == "align":
-			if v in ("left", "center", "right"):
+			if v in {"left", "center", "right"}:
 				return v
 		elif k == "style":
 			for decl in v.split(";"):
 				key, sep, val = decl.partition(":")
 				if sep and go_trim_space(key) == "text-align":
 					val = go_trim_space(val)
-					if val in ("left", "center", "right"):
+					if val in {"left", "center", "right"}:
 						return val
 	return ""
 
@@ -1567,9 +1569,9 @@ def _table_rows(t: Node, st: dict[str, int] | None) -> list[list[Node]]:
 				continue
 			if k.tag == "tr":
 				rows.append(
-					[c for c in k.children if c.kind == "el" and c.tag in ("td", "th")]
+					[c for c in k.children if c.kind == "el" and c.tag in {"td", "th"}]
 				)
-			elif k.tag in ("thead", "tbody", "tfoot"):
+			elif k.tag in {"thead", "tbody", "tfoot"}:
 				walk(k)
 
 	walk(t)
@@ -1670,7 +1672,7 @@ class Converter:
 			para.node(n)
 			return para
 		if n.tag in _UNWRAP or (
-			n.tag in ("ul", "ol", "blockquote") and depth >= MAX_NEST
+			n.tag in {"ul", "ol", "blockquote"} and depth >= MAX_NEST
 		):
 			para = self._flow_flush(para, out)
 			self._flow_add_all(out, self.flow(n.children, depth))
@@ -1720,7 +1722,7 @@ class Converter:
 			return Block(code_block(n), K_OTHER)
 		if tag == "blockquote":
 			return self._block_quote(n, depth)
-		if tag in ("ul", "ol"):
+		if tag in {"ul", "ol"}:
 			md, interrupts = self.list_block(n, depth + 1)
 			return Block(md, K_LIST, tag, interrupts) if md else None
 		if tag == "table":
@@ -1915,7 +1917,7 @@ class Inline:
 				self._element(n)
 
 	def _element_emphasis(self, n: Node) -> None:
-		d, name = ("**", "strong") if n.tag in ("strong", "b") else ("*", "em")
+		d, name = ("**", "strong") if n.tag in {"strong", "b"} else ("*", "em")
 		sub = self.sub(n.children)
 		inner = sub.done()
 		self.hoist(sub, True)
@@ -1933,7 +1935,7 @@ class Inline:
 		self.hoist(sub, False)
 
 	def _element_inline(self, n: Node) -> None:
-		name = "del" if n.tag in ("s", "strike") else n.tag
+		name = "del" if n.tag in {"s", "strike"} else n.tag
 		sub = self.sub(n.children)
 		self.hoist(sub, True)
 		if inner := sub.done():
@@ -2004,17 +2006,17 @@ class Inline:
 		if tag == "br":
 			if self.n:
 				self.brk = True
-		elif tag in ("em", "i", "strong", "b"):
+		elif tag in {"em", "i", "strong", "b"}:
 			self._element_emphasis(n)
-		elif tag in ("sup", "sub", "u", "small", "del", "s", "strike", "ins", "kbd"):
+		elif tag in {"sup", "sub", "u", "small", "del", "s", "strike", "ins", "kbd"}:
 			self._element_inline(n)
-		elif tag in ("code", "samp", "tt"):
+		elif tag in {"code", "samp", "tt"}:
 			self._element_code(n)
 		elif tag == "a":
 			self._element_link(n)
 		elif tag == "img":
 			self._element_img(n)
-		elif tag in ("audio", "video", "source", "object"):
+		elif tag in {"audio", "video", "source", "object"}:
 			self._element_media(n)
 		else:
 			self._element_other(n)
@@ -2058,7 +2060,7 @@ def clean_body(src: str, st: dict[str, int] | None = None) -> str:
 	if md.startswith("see:") and "\n" not in md:
 		md = "see\\:" + md[4:]
 	if md and any(
-		t.level == 0 and t.type == "heading_open" and t.tag in ("h1", "h2")
+		t.level == 0 and t.type == "heading_open" and t.tag in {"h1", "h2"}
 		for t in block_parse(md)
 	):
 		raise CleanError("a heading", "it would read as the start of an entry")
@@ -2111,11 +2113,11 @@ def _pre_texts(s: str) -> list[tuple[int, int]]:
 	"""Where the text of each pre, textarea or listing element lies."""
 	keep, depth = [], 0
 	for t in tokens(s):
-		if (t.kind == END or (t.kind == START and not t.self_closing)) and t.name in (
+		if (t.kind == END or (t.kind == START and not t.self_closing)) and t.name in {
 			"pre",
 			"textarea",
 			"listing",
-		):
+		}:
 			depth = depth + 1 if t.kind == START else max(depth - 1, 0)
 		elif t.kind == TEXT and depth:
 			keep.append((t.start, t.end))
@@ -2191,7 +2193,7 @@ _CSS_URL = re.compile(
 def _canon_attr(k: str, v: str) -> str:
 	if k == "style":
 		return _rewrite_css(v)
-	if k in ("srcset", "imagesrcset") or k.endswith(("-srcset", ":srcset")):
+	if k in {"srcset", "imagesrcset"} or k.endswith(("-srcset", ":srcset")):
 		return _rewrite_srcset(v)
 	if k[max(k.rfind("-"), k.rfind(":")) + 1 :] in _URL_ATTR:  # src, data-src, xlink:href
 		return canon_ref(clean_ref(v))
@@ -2255,7 +2257,7 @@ def heading_esc(s: str) -> str:
 def field_key(name: str) -> str:
 	"""R6.3: a source key as a header key, "" when nothing of it is usable."""
 	k = _NOT_KEY.sub("-", go_lower(name)).strip("-")
-	if k[:1].isdigit() or k in ("wudict", "from", "to", "meta"):
+	if k[:1].isdigit() or k in {"wudict", "from", "to", "meta"}:
 		k = "x-" + k
 	return k
 
@@ -2289,7 +2291,7 @@ def _html_block_type1(line: str) -> int:
 	for name in ("textarea", "script", "style", "pre"):
 		if line[1 : len(name) + 1].lower() == name:
 			rest = line[len(name) + 1 :]
-			if rest[:1] in ("", " ", "\t", "\r", ">") or rest.startswith("/>"):
+			if rest[:1] in {"", " ", "\t", "\r", ">"} or rest.startswith("/>"):
 				return 1
 			break
 	return 0
@@ -2314,13 +2316,13 @@ def _html_block_tag(
 		if name in _HTML6:
 			return 6
 		if (
-			name not in ("script", "style", "pre")
+			name not in {"script", "style", "pre"}
 			and not in_paragraph
 			and not (closing and t7[1])
 		):
 			return 7
 	if name in _HTML6 and (
-		rest[:1] in (" ", ">") or rest.startswith("/>") or (not rest and eof)
+		rest[:1] in {" ", ">"} or rest.startswith("/>") or (not rest and eof)
 	):
 		return 6
 	return 0
@@ -2779,9 +2781,9 @@ def plain(children: list[Token]) -> str:
 	"""R3.4: the text content of inline tokens."""
 	out = []
 	for c in children:
-		if c.type in ("text", "text_special", "code_inline"):
+		if c.type in {"text", "text_special", "code_inline"}:
 			out.append(c.content)
-		elif c.type in ("softbreak", "hardbreak"):
+		elif c.type in {"softbreak", "hardbreak"}:
 			out.append(" ")
 		elif c.type == "image":
 			out.append(plain(c.children or []))
@@ -2848,7 +2850,7 @@ class Document:
 		self._fold()
 		self.warnings = [
 			f"W-entry: {key[2]}: {msg}"
-			for key, msg in sorted(self._warns, key=lambda w: w[0])
+			for key, msg in sorted(self._warns, key=operator.itemgetter(0))
 		]
 		if self._desc:
 			tokens = parser().parse(self._desc, {"references": self.refs})
@@ -3005,7 +3007,7 @@ class Document:
 		self._title = tokens[1].content  # read again once every definition is known
 		if not self._heading_text(self._title):
 			raise FormatError("E-format", "the title on line 1 is empty")
-		if len(blocks) > 1 and tokens[blocks[1][0]].markup in ("-", "="):
+		if len(blocks) > 1 and tokens[blocks[1][0]].markup in {"-", "="}:
 			raise FormatError(
 				"E-format",
 				"the header must end at a blank line: "
@@ -3034,7 +3036,7 @@ class Document:
 				self._warns.append(((0, 0, i), msg + " are ignored"))
 				break
 			k, v = kv
-			if k in ("from", "to"):
+			if k in {"from", "to"}:
 				meta[k] = meta[k] or v
 			elif k != "wudict":
 				meta["fields"].append((k, v))

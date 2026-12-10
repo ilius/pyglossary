@@ -61,7 +61,7 @@ log = logging.getLogger("pyglossary")
 isFlatpak = exists("/.flatpak-info") or os.getenv(
 	"PYGLOSSARY_FLATPAK",
 	"",
-).lower() in ("1", "true", "yes")
+).lower() in {"1", "true", "yes"}
 logo = join(appResDir, "pyglossary.png")
 aboutText = fread(join(dataDir, "about"))
 licenseText = fread(join(dataDir, "_license-dialog"))
@@ -104,8 +104,8 @@ class UIBase:
 			data = tomllib.load(file)
 		if user and isfile(confFile):
 			try:
-				with open(confFile, mode="rb") as _file:
-					userData = tomllib.load(_file)
+				with open(confFile, mode="rb") as file_:
+					userData = tomllib.load(file_)
 			except Exception:
 				log.exception(
 					f"error while loading user config file {confFile!r}",

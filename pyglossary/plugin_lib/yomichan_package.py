@@ -334,7 +334,7 @@ def readTermMeta(
 	term, mode, data = item
 	if not isinstance(term, str) or not isinstance(mode, str):
 		return None
-	if mode in ("freq", "frequency"):
+	if mode in {"freq", "frequency"}:
 		return _readTermMetaFrequency(term, data)
 	if not isinstance(data, dict):
 		return None

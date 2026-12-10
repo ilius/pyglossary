@@ -810,9 +810,7 @@ def _file_stems(files: list[str]) -> set[str]:
 		stems.add(splitext(path_.name)[0])
 		parts = pathStr.split(os.sep)
 		for i in range(len(parts)):
-			for j in range(i + 1, len(parts) + 1):
-				# print(join(*parts[i:j]))
-				stems.add(join(*parts[i:j]))
+			stems.update(join(*parts[i:j]) for j in range(i + 1, len(parts) + 1))
 	return stems
 
 
