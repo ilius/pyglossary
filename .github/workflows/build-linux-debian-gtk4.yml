@@ -66,9 +66,9 @@ jobs:
         run: |
           set -euo pipefail
           # Debian tooling expects the packaging metadata in debian/ at the top
-          # of the source tree, while this repository keeps it in pkg/debian/.
+          # of the source tree, while this repository keeps it in pkg/debian-gtk4/.
           rm -rf debian
-          ln -s pkg/debian debian
+          ln -s pkg/debian-gtk4 debian
 
       - name: Generate Debian changelog and set version
         run: |
