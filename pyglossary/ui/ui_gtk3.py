@@ -1629,7 +1629,7 @@ class MainWindow(gtk.Dialog):
 			ext = ext.rstrip("/")
 			if not ext:
 				ext = plugin.ext
-		if ext and ext[0] not in (".", "-"):
+		if ext and ext[0] not in {".", "-"}:
 			ext = "." + ext
 		inPath = self.convertInputEntry.get_text()
 		stem = splitext(basename(inPath))[0] if inPath else ""

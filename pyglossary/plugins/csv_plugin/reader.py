@@ -54,7 +54,7 @@ def _splitAlts(text: str) -> list[str]:
 	while i < len(text):
 		char = text[i]
 		if char == "\\":
-			if i + 1 < len(text) and text[i + 1] in ("\\", ","):
+			if i + 1 < len(text) and text[i + 1] in {"\\", ","}:
 				current.append(text[i + 1])
 				i += 2
 				continue

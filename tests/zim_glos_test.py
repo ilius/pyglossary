@@ -227,7 +227,7 @@ class TestGlossaryZimWrite(TestGlossaryBase):
 		]
 		expected = sorted(terms)
 		for seed in range(3):
-			shuffled = terms[:]
+			shuffled = terms.copy()
 			random.Random(seed).shuffle(shuffled)
 			self.assertNotEqual(shuffled, expected)
 

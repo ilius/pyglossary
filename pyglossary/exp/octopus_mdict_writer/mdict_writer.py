@@ -217,7 +217,7 @@ class MDictWriter:
 		self._encrypt_index = encrypt_index
 		self._encrypt = encrypt_key is not None
 		self._encrypt_key = encrypt_key
-		if register_by not in ["email", "device_id", None]:
+		if register_by not in {"email", "device_id", None}:
 			raise ParameterError("Unknown register_by type")
 		self._register_by = register_by
 		self._user_email = user_email
@@ -229,7 +229,7 @@ class MDictWriter:
 
 		self._setup_encoding(encoding, is_mdd)
 
-		if version not in ["2.0", "1.2"]:
+		if version not in {"2.0", "1.2"}:
 			raise ParameterError("Unknown version")
 		self._version = version
 
@@ -240,11 +240,11 @@ class MDictWriter:
 		"""Set up encoding parameters."""
 		if not is_mdd:
 			encoding = encoding.lower()
-			if encoding in ["utf8", "utf-8"]:
+			if encoding in {"utf8", "utf-8"}:
 				self._python_encoding = "utf_8"
 				self._encoding = "UTF-8"
 				self._encoding_length = 1
-			elif encoding in ["utf16", "utf-16"]:
+			elif encoding in {"utf16", "utf-16"}:
 				self._python_encoding = "utf_16_le"
 				self._encoding = "UTF-16"
 				self._encoding_length = 2
@@ -507,9 +507,9 @@ class MDictWriter:
 		"""Write the XML header."""
 		encrypted = 0
 		if self._encrypt_index:
-			encrypted = encrypted | 2
+			encrypted |= 2
 		if self._encrypt:
-			encrypted = encrypted | 1
+			encrypted |= 1
 
 		if self._encrypt and self._register_by == "email":
 			register_by_str = "EMail"

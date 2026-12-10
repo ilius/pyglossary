@@ -105,8 +105,7 @@ class _Builder:
 		result: list[Node] = []
 		for tag in tags:
 			kind = "label" if tag.kind == "lbl" else "usage"
-			result.append(Tag(kind, self._inline_nodes(tag.children)))
-			result.append(Text(" "))
+			result.extend((Tag(kind, self._inline_nodes(tag.children)), Text(" ")))
 		return result
 
 	def _note_nodes(self, note: list[P.Inline]) -> list[Node]:
