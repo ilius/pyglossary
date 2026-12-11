@@ -13,6 +13,8 @@ from freezegun import freeze_time
 rootDir = dirname(dirname(abspath(__file__)))
 sys.path.insert(0, rootDir)
 
+import pathlib
+
 from glossary_v2_test import TestGlossaryBase
 
 from pyglossary.glossary_v2 import ConvertArgs, Glossary
@@ -174,8 +176,7 @@ class TestGlossaryEPUB2(TestGlossaryBase):
 
 	def test_convert_special_prefix(self):
 		inputFilename = self.newTempFilePath("special-prefix.txt")
-		with open(inputFilename, mode="w", encoding="utf-8") as file:
-			file.write("1term\tdefinition\n")
+		pathlib.Path(inputFilename).write_text("1term\tdefinition\n", encoding="utf-8")
 		outputFilename = self.newTempFilePath("special-prefix.epub")
 		glos = self.glos = Glossary()
 		glos.convert(

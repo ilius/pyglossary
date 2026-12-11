@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import base64
 import logging
+import pathlib
 import re
 from os.path import join
 
@@ -98,8 +99,7 @@ def extractInlineHtmlImages(
 	images: list[tuple[str, str]] = []
 	for imgFname, imgData in imageDataList:
 		imgPath = join(outDir, imgFname)
-		with open(imgPath, mode="wb") as file:
-			file.write(imgData)
+		pathlib.Path(imgPath).write_bytes(imgData)
 		images.append((imgFname, imgPath))
 
 	return defi, images

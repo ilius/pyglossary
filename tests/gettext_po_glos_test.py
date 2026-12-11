@@ -7,6 +7,8 @@ from os.path import abspath, dirname, isdir, isfile, join
 rootDir = dirname(dirname(abspath(__file__)))
 sys.path.insert(0, rootDir)
 
+import pathlib
+
 from glossary_v2_test import (
 	ConvertArgs,
 	Glossary,
@@ -91,8 +93,9 @@ class TestGlossaryGetttestPo(TestGlossaryBase):
 		from pyglossary.plugins.gettext_po.reader import Reader
 
 		inputFilename = self.newTempFilePath("4-en-en-unterminated.po")
-		with open(inputFilename, mode="w", encoding="utf-8") as file:
-			file.write('msgid "unterminated\nmsgstr "value"\n')
+		pathlib.Path(inputFilename).write_text(
+			'msgid "unterminated\nmsgstr "value"\n', encoding="utf-8"
+		)
 
 		reader = Reader(Glossary())
 		reader.open(inputFilename)
@@ -109,8 +112,9 @@ class TestGlossaryGetttestPo(TestGlossaryBase):
 			inputFilename,
 		)
 		os.makedirs(join(f"{inputFilename}_res", "sub"))
-		with open(join(f"{inputFilename}_res", "sub", "image.png"), "wb") as file:
-			file.write(b"image")
+		pathlib.Path(join(f"{inputFilename}_res", "sub", "image.png")).write_bytes(
+			b"image"
+		)
 
 		outputFilename = self.newTempFilePath("4-en-en-res-out.po")
 		glos = self.glos = Glossary(ui=DummyUI())

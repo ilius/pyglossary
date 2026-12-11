@@ -10,6 +10,8 @@ from unittest import mock
 rootDir = dirname(dirname(abspath(__file__)))
 sys.path.insert(0, rootDir)
 
+import pathlib
+
 from glossary_v2_test import TestGlossaryBase, testLocalDataDir
 
 from pyglossary.glossary_v2 import ConvertArgs, Glossary
@@ -117,11 +119,7 @@ class TestGlossaryAppleDict(TestGlossaryBase):
 			("non-dict", plistlib.dumps(["not", "a", "dict"])),
 		):
 			inputDirPath = self._copyAppledictFixture(f"appledict-plist-{name}")
-			with open(
-				join(inputDirPath, "6-en-en-appledict.plist"),
-				mode="wb",
-			) as file:
-				file.write(data)
+			pathlib.Path(join(inputDirPath, "6-en-en-appledict.plist")).write_bytes(data)
 
 			glos = Glossary()
 			self.assertTrue(glos.directRead(inputDirPath, formatName="AppleDict"))
@@ -138,8 +136,9 @@ class TestGlossaryAppleDict(TestGlossaryBase):
 		reader.open(inputDirPath)
 		reader.close()
 
-		with open(join(inputDirPath, "second.xml"), mode="w", encoding="utf-8") as file:
-			file.write("<d:dictionary/>")
+		pathlib.Path(join(inputDirPath, "second.xml")).write_text(
+			"<d:dictionary/>", encoding="utf-8"
+		)
 		with self.assertRaises(LookupError):
 			reader.open(inputDirPath)
 

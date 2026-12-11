@@ -64,10 +64,6 @@ jsonText = json.dumps(
 	indent="\t",
 	ensure_ascii=True,
 )
-with open(
-	join(rootDir, "plugins-meta", "index.json"),
-	mode="w",
-	encoding="utf-8",
-	newline="\n",
-) as _file:
-	_file.write(jsonText)
+Path(join(rootDir, "plugins-meta", "index.json")).write_text(
+	jsonText, encoding="utf-8", newline="\n"
+)
