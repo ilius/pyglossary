@@ -1,4 +1,5 @@
 import hashlib
+import pathlib
 import shutil
 import unittest
 from bisect import bisect_left
@@ -117,8 +118,9 @@ class TestGlossaryDictOrg(TestGlossaryBase):
 				if hyphenated:
 					with open(f"{base}.index", encoding="utf-8") as file:
 						index = file.read()
-					with open(f"{base}.index", "w", encoding="utf-8") as file:
-						file.write(index.replace("00database", "00-database-"))
+					pathlib.Path(f"{base}.index").write_text(
+						index.replace("00database", "00-database-"), encoding="utf-8"
+					)
 
 				glos = self.glos = Glossary()
 				reader = Reader(glos)

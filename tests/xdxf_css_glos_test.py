@@ -1,3 +1,4 @@
+import pathlib
 import unittest
 
 from glossary_v2_test import TestGlossaryBase
@@ -30,8 +31,7 @@ class TestGlossaryXDXF(TestGlossaryBase):
 				'<script type="text/javascript" src="js/xdxf.js"></script></body></html>',
 			)
 			fpath2 = self.newTempFilePath("expected-compact.txt")
-			with open(fpath2, mode="w", encoding="utf-8") as file:
-				file.write(text)
+			pathlib.Path(fpath2).write_text(text, encoding="utf-8")
 		super().compareTextFiles(fpath1, fpath2, showDiff=showDiff)
 
 	def convert_xdxf_txt(self, fname, fname2, sha1sum=None, **convertArgs):

@@ -28,6 +28,7 @@ against the Jing RELAX NG schema when enabled.
 from __future__ import annotations
 
 import os
+import pathlib
 import pkgutil
 import shutil
 import sys
@@ -233,15 +234,15 @@ def _write_css(fname: str, css_file: str) -> None:
 
 
 def _write_makefile(fname: str, fileNameBase: str) -> None:
-	with open(fname, mode="w", encoding="utf-8") as toFile:
-		toFile.write(
-			toStr(
-				pkgutil.get_data(
-					__name__,
-					"templates/Makefile",
-				),
-			).format(dict_name=fileNameBase),
-		)
+	pathlib.Path(fname).write_text(
+		toStr(
+			pkgutil.get_data(
+				__name__,
+				"templates/Makefile",
+			),
+		).format(dict_name=fileNameBase),
+		encoding="utf-8",
+	)
 
 
 def _write_plist(  # noqa: PLR0913
@@ -256,35 +257,35 @@ def _write_plist(  # noqa: PLR0913
 ) -> None:
 	# if DCSDictionaryXSL provided but DCSDictionaryDefaultPrefs <dict/> not
 	# present in Info.plist, Dictionary.app will crash.
-	with open(fname, mode="w", encoding="utf-8") as toFile:
-		frontMatterReferenceID = (
-			"<key>DCSDictionaryFrontMatterReferenceID</key>\n"
-			"\t<string>front_back_matter</string>"
-			if front_back_matter
-			else ""
-		)
-		bundle_id = glos.getInfo("CFBundleIdentifier")
-		if not bundle_id:
-			bundle_id = fileNameBase.replace(" ", "")
-		toFile.write(
-			toStr(
-				pkgutil.get_data(
-					__name__,
-					"templates/Info.plist",
-				),
-			).format(
-				# identifier must be unique
-				CFBundleIdentifier=bundle_id,
-				CFBundleDisplayName=glos.getInfo("name"),
-				CFBundleName=fileNameBase,
-				DCSDictionaryCopyright=copyright_,
-				DCSDictionaryManufacturerName=glos.author,
-				DCSDictionaryXSL=basename(xsl) if xsl else "",
-				DCSDictionaryDefaultPrefs=_format_default_prefs(default_prefs),
-				DCSDictionaryPrefsHTML=basename(prefs_html) if prefs_html else "",
-				DCSDictionaryFrontMatterReferenceID=frontMatterReferenceID,
+	frontMatterReferenceID = (
+		"<key>DCSDictionaryFrontMatterReferenceID</key>\n"
+		"\t<string>front_back_matter</string>"
+		if front_back_matter
+		else ""
+	)
+	bundle_id = glos.getInfo("CFBundleIdentifier")
+	if not bundle_id:
+		bundle_id = fileNameBase.replace(" ", "")
+	pathlib.Path(fname).write_text(
+		toStr(
+			pkgutil.get_data(
+				__name__,
+				"templates/Info.plist",
 			),
-		)
+		).format(
+			# identifier must be unique
+			CFBundleIdentifier=bundle_id,
+			CFBundleDisplayName=glos.getInfo("name"),
+			CFBundleName=fileNameBase,
+			DCSDictionaryCopyright=copyright_,
+			DCSDictionaryManufacturerName=glos.author,
+			DCSDictionaryXSL=basename(xsl) if xsl else "",
+			DCSDictionaryDefaultPrefs=_format_default_prefs(default_prefs),
+			DCSDictionaryPrefsHTML=basename(prefs_html) if prefs_html else "",
+			DCSDictionaryFrontMatterReferenceID=frontMatterReferenceID,
+		),
+		encoding="utf-8",
+	)
 
 
 class Writer:

@@ -170,5 +170,4 @@ text = template.render(
 	readCheck=readCheck,
 	writeCheck=writeCheck,
 )
-with open("Formats.md", mode="w", encoding="utf-8") as _file:
-	_file.write(text)
+Path("Formats.md").write_text(text, encoding="utf-8")

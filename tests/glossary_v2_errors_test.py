@@ -7,6 +7,8 @@ from os.path import abspath, dirname, isfile, join, relpath
 rootDir = dirname(dirname(abspath(__file__)))
 sys.path.insert(0, rootDir)
 
+import pathlib
+
 from glossary_v2_test import TestGlossaryBase, appTmpDir
 
 from pyglossary.core_test import getMockLogger
@@ -448,8 +450,7 @@ class TestGlossaryErrors(TestGlossaryErrorsBase):
 	def test_convert_dirExists(self):
 		glos = Glossary()
 		tempFilePath = self.newTempFilePath("test_convert_dirExists")
-		with open(tempFilePath, mode="w", encoding="utf-8") as file:
-			file.write("")
+		pathlib.Path(tempFilePath).write_text("", encoding="utf-8")
 		err = None
 		try:
 			glos.convert(
