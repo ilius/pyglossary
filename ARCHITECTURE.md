@@ -17,7 +17,7 @@ Interfaces differ in how they collect paths, formats, and options, but they conv
 | Area | Role |
 | ---- | ---- |
 | [`pyglossary/glossary_v2.py`](pyglossary/glossary_v2.py) | Canonical **`Glossary`** type: conversion orchestration, `ConvertArgs`, direct/indirect reading, SQLite mode, progress hooks. |
-| [`pyglossary/glossary.py`](pyglossary/glossary.py) | Compatibility import path that re-exports **`glossary_v2.Glossary`**. |
+| [`pyglossary/glossary.py`](pyglossary/glossary.py) | Compatibility import path; a symbolic link to `glossary_v2.py`. |
 | [`pyglossary/plugin_handler.py`](pyglossary/plugin_handler.py) | Discovers plugins, maps extensions to formats, loads **`PluginProp`** metadata. |
 | [`pyglossary/plugin_prop.py`](pyglossary/plugin_prop.py) | Describes one format plugin: name, extensions, options, lazy **`Reader`** / **`Writer`** classes, optional dependencies. |
 | [`pyglossary/plugins/`](pyglossary/plugins/) | One package per format (typically **`__init__.py`** with module-level metadata plus **`reader.py`** / **`writer.py`** as needed). |

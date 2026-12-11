@@ -20,7 +20,7 @@ These modules are the supported public surface for third-party plugins.
 | Module | Public names | Purpose |
 | ------ | ------------ | ------- |
 | `pyglossary` | `Glossary`, `__version__` | Package entry point. |
-| `pyglossary.glossary` | `Glossary` | Compatibility import path for the current glossary API. |
+| `pyglossary.glossary` | `Glossary` | Compatibility import path; a symbolic link to `glossary_v2.py`. |
 | `pyglossary.glossary_v2` | `Glossary`, `GlossaryCommon`, `ConvertArgs`, `Error`, `ReadError`, `WriteError` | Current glossary/conversion API and public exceptions. |
 | `pyglossary.entry` | `Entry`, `DataEntry` | Entry and data-entry types passed between readers, filters, and writers. |
 | `pyglossary.option` | `Option`, `BoolOption`, `DictOption`, `EncodingOption`, `FileSizeOption`, `FloatOption`, `HtmlColorOption`, `IntOption`, `ListOption`, `NewlineOption`, `StrOption`, `UnicodeErrorsOption`, `optionFromDict` | Option classes used in a plugin's `optionsProp`. |
