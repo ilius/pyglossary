@@ -109,6 +109,8 @@ class Writer:
 		self._filename = ""
 		self._tmpDir = ""
 		self._terms: list[str] = []
+		self._data: list[tuple[str, bytes]] = []
+		self._data_entry_count = 0
 		self._img_pattern = re.compile(
 			'<img src="([^<>"]*?)"( [^<>]*?)?>',
 			re.DOTALL,
@@ -194,25 +196,21 @@ class Writer:
 			)
 		return rows
 
-	def _collect_data(
-		self,
-	) -> Generator[None, EntryType, tuple[list[str], list[tuple[str, bytes]], int]]:
-		dataEntryCount = 0
-		allTerms: list[str] = []
+	def _collect_data(self) -> Generator[None, EntryType, None]:
+		self._data_entry_count = 0
+		self._terms = []
 		# TODO: switch to SQLite, like StarDict writer
-		data: list[tuple[str, bytes]] = []
+		self._data = []
 
 		while True:
 			entry = yield
 			if entry is None:
 				break
 			if entry.isData():
-				dataEntryCount += 1
+				self._data_entry_count += 1
 				continue
-			allTerms += entry.l_term
-			data += self._entry_to_data(entry)
-
-		return allTerms, data, dataEntryCount
+			self._terms += entry.l_term
+			self._data += self._entry_to_data(entry)
 
 	@staticmethod
 	def _write_group(
@@ -267,13 +265,16 @@ class Writer:
 	def write_groups(self) -> Generator[None, EntryType, None]:
 		htmlHeader = '<?xml version="1.0" encoding="utf-8"?><html>\n'
 
-		allTerms, data, dataEntryCount = yield from self._collect_data()
+		yield from self._collect_data()
+		data = self._data
+		dataEntryCount = self._data_entry_count
 
 		log.info("Kobo: sorting entries...")
 		data.sort(key=itemgetter(0))
 
 		log.info("Kobo: writing entries...")
 		self._write_data_groups(data, htmlHeader)
+		self._data = []
 		del data
 
 		if dataEntryCount > 0:
@@ -281,8 +282,6 @@ class Writer:
 				f"ignored {dataEntryCount} files (data entries)"
 				" and replaced '<img ...' tags in definitions with placeholders",
 			)
-
-		self._terms = allTerms
 
 	def open(self, filename: str) -> None:
 		try:

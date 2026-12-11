@@ -241,8 +241,18 @@ mccabe.max-complexity = 13
 "pyglossary/plugins/*/__init__.py" = [
 	"RUF067", # `__init__` module should only contain docstrings and re-exports
 ]
+"pyglossary/exp/**/__init__.py" = [
+	"RUF067", # `__init__` module should only contain docstrings and re-exports
+]
 # only for __*__ vars, should be able to remove this later:
 "pyglossary/ui/progressbar/__init__.py" = ["RUF067"]
+
+"tests/aard2_slob*_test.py" = [
+	"PLC2701", # Tests import private plugin internals
+]
+"tests/pocketbook_sdic_test.py" = [
+	"PLC2701", # Tests import private plugin internals
+]
 
 
 "pyglossary/ui/progressbar/*.py" = [

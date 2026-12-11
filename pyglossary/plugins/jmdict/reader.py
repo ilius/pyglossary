@@ -184,6 +184,27 @@ class Reader:
 					hf.write(desc)
 			hf.write(self._br())
 
+	def _writeExample(self, hf: T_htmlfile, elem: Element) -> None:
+		# one ex_srce (id?), one ex_text, and two ex_sent tags
+		textElem = elem.find("ex_text")
+		if textElem is None or not textElem.text:
+			return
+		text = textElem.text
+		sentList: list[str] = []
+		for sentElem in elem.findall("ex_sent"):
+			if not sentElem.text:
+				continue
+			sentList.append(sentElem.text)
+		with hf.element("li"):
+			style: dict[str, str] = {}
+			if self._example_color:
+				style["color"] = self._example_color
+			with hf.element("span", attrib=style):
+				hf.write(text)
+				for sent in sentList:
+					hf.write(self._br())
+					hf.write(sent)
+
 	def _writeSenseExamples(self, hf: T_htmlfile, sense: Element) -> None:
 		examples = sense.findall("example")
 		if not examples:
@@ -202,27 +223,7 @@ class Reader:
 						continue
 					if i > 0:
 						hf.write(" ")
-					# one ex_srce (id?), one ex_text, and two ex_sent tags
-					textElem = elem.find("ex_text")
-					if textElem is None:
-						continue
-					if not textElem.text:
-						continue
-					text = textElem.text
-					sentList: list[str] = []
-					for sentElem in elem.findall("ex_sent"):
-						if not sentElem.text:
-							continue
-						sentList.append(sentElem.text)
-					with hf.element("li"):
-						style: dict[str, str] = {}
-						if self._example_color:
-							style["color"] = self._example_color
-						with hf.element("span", attrib=style):
-							hf.write(text)
-							for sent in sentList:
-								hf.write(self._br())
-								hf.write(sent)
+					self._writeExample(hf, elem)
 
 	def writeSense(
 		self,

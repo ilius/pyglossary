@@ -352,9 +352,10 @@ def _resolve_metadata_file(
 	return os.path.join(defaults_dir, filename)
 
 
-def _collect_entries() -> Generator[None, EntryType, list[tuple[str, str]]]:
-	"""Consume glossary entries, returning (term, definition) pairs."""
-	entries: list[tuple[str, str]] = []
+def _collect_entries(
+	entries: list[tuple[str, str]],
+) -> Generator[None, EntryType, None]:
+	"""Consume glossary entries, appending (term, definition) pairs."""
 	data_count = 0
 	while True:
 		entry = yield
@@ -372,8 +373,6 @@ def _collect_entries() -> Generator[None, EntryType, list[tuple[str, str]]]:
 			f" entr{'ies' if data_count != 1 else 'y'}"
 			f" (not supported by SDIC format)",
 		)
-
-	return entries
 
 
 def _sort_entries(
@@ -539,7 +538,8 @@ class Writer:
 	def write(self) -> Generator[None, EntryType, None]:
 		collate, morphems, keyboard, metadata_section = self._load_config()
 
-		entries = yield from _collect_entries()
+		entries: list[tuple[str, str]] = []
+		yield from _collect_entries(entries)
 		if not entries:
 			log.warning("No entries to write")
 			return

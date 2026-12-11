@@ -1081,16 +1081,17 @@ def categorize_commit(  # noqa: C901, PLR0912, PLR0911
 		return "feature_ui", "New user interface features"
 
 	# CLI tool detection: subject OR file-path signals
+	has_cli_signal = CLI_RE.search(subject) or cli_files
+	has_cli_subject = (
+		"view-glossary" in subject
+		or "diff-glossary" in subject
+		or subject.lower().startswith("add --")
+	)
 	if (
-		(CLI_RE.search(subject) or cli_files)
+		has_cli_signal
 		and not UI_RE.search(subject)
 		and not ui_files
-		and (
-			cli_files
-			or "view-glossary" in subject
-			or "diff-glossary" in subject
-			or subject.lower().startswith("add --")
-		)
+		and (cli_files or has_cli_subject)
 	):
 		return "feature_cli", "New command-line features"
 
@@ -1111,13 +1112,10 @@ def categorize_commit(  # noqa: C901, PLR0912, PLR0911
 
 	# File-path-based improvement detection for plugin changes without
 	# a subject-line keyword
+	is_existing_plugin_change = plugin_files and existing_modules and not new_modules
 	if (
-		(
-			plugin_files
-			and existing_modules
-			and not new_modules
-			and not FIX_RE.search(subject)
-		)
+		is_existing_plugin_change
+		and not FIX_RE.search(subject)
 		and "add" not in subject.lower()
 		and not SECURITY_RE.search(subject)
 	):
