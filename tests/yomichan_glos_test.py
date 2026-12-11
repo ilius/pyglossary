@@ -14,7 +14,7 @@ sys.path.insert(0, rootDir)
 from glossary_v2_test import TestGlossaryBase
 
 from pyglossary.glossary_v2 import ConvertArgs, Glossary
-from pyglossary.plugins.yomichan.reader import _readSubStructuredContent
+from pyglossary.plugins import yomichan
 
 testTimeEpoch = 1730579400
 testTime = datetime.datetime.fromtimestamp(testTimeEpoch, tz=datetime.UTC)
@@ -253,7 +253,7 @@ class TestGlossaryYomichan(TestGlossaryBase):
 			"。",
 		]
 		self.assertEqual(
-			_readSubStructuredContent(content),
+			yomichan.reader._readSubStructuredContent(content),
 			'盛る<span class="bracket paren_close" style="">）</span>'
 			'竹製の蓋<span class="furigana furigana_paren" style="">'
 			'<span class="furigana_reading" style="">ふた</span></span>'

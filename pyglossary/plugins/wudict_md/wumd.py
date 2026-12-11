@@ -224,15 +224,11 @@ def is_asset_name(ref: str) -> bool:
 def cross_ref(v: str) -> str | None:
 	"""The lookup link a relative link href stands for (R5.4), or None."""
 	v = v.strip(_HSPACE)
-	if (
-		not v
-		or v[0] in "#?/"
-		or scheme_ref(v)
-		or is_asset_name(v)
-		or fold_eq_prefix(v, "res/")
-		or fold_eq_prefix(v, "assets/")
-		or not dec(v.partition("#")[0]).strip(" \t")
-	):
+	if not v or v[0] in "#?/" or scheme_ref(v) or is_asset_name(v):
+		return None
+	if fold_eq_prefix(v, "res/") or fold_eq_prefix(v, "assets/"):
+		return None
+	if not dec(v.partition("#")[0]).strip(" \t"):
 		return None
 	return entry_ref(v)
 
@@ -409,7 +405,10 @@ def _tag(s: str, i: int) -> tuple[int, str, list[tuple[str, str]], int] | None:
 			continue
 		m = _ATTR.match(s, k)
 		k = m.end()
-		if k >= n or m[3] == "" or m[5] == "":  # EOF, or an unclosed quote
+		unclosed_quote = (m[3] is not None and not m[3]) or (
+			m[5] is not None and not m[5]
+		)
+		if k >= n or unclosed_quote:  # EOF, or an unclosed quote
 			return None
 		key, v, vd = _tag_attr(m)
 		if key not in seen:
@@ -448,22 +447,21 @@ def _token_slash(s: str, j: int, n: int) -> Iterator[Tok]:
 	c = s[j + 2 : j + 3]
 	if not c:
 		yield Tok(TEXT, j, n)
-		return n
+		return
 	if c == ">":
 		i = j + 3
 		yield Tok(COMMENT, j, i)
-		return i
+		return
 	if c.isascii() and c.isalpha():
 		t = _tag(s, j + 2)
 		if t is None:
 			yield Tok(ERROR, j, n)
-			return n
+			return
 		i = t[0]
 		yield Tok(END, j, i, t[1])
-		return i
+		return
 	i = _close_angle(s, j + 2)
 	yield Tok(COMMENT, j, i)
-	return i
 
 
 def _token_bang(s: str, j: int, n: int) -> Iterator[Tok]:
@@ -471,11 +469,10 @@ def _token_bang(s: str, j: int, n: int) -> Iterator[Tok]:
 		e = _COMMENT_OPEN_END.match(s, j + 4) or _COMMENT_END.search(s, j + 4)
 		i = e.end() if e else n
 		yield Tok(COMMENT, j, i)
-		return i
+		return
 	i = _close_angle(s, j + 2)
 	doctype = s[j + 2 : j + 9].isascii() and s[j + 2 : j + 9].lower() == "doctype"
 	yield Tok(DOCTYPE if doctype else COMMENT, j, i)
-	return i
 
 
 def _raw_end(s: str, name: str, i: int, n: int) -> int:
@@ -493,7 +490,7 @@ def _token_start(
 	t = _tag(s, j + 1)
 	if t is None:
 		yield Tok(ERROR, j, n)
-		return n
+		return
 	i, name, attrs, vend = t
 	sc = s[i - 2] == "/" and (not attrs or i - 2 != vend - 1)
 	yield Tok(START, j, i, name, attrs, sc)
@@ -501,21 +498,21 @@ def _token_start(
 		e = _raw_end(s, name, i, n)
 		if e > i:
 			yield Tok(TEXT, i, e, name)
-		i = e
-	return i
 
 
 def _token_at(s: str, j: int, n: int, plain: Callable[[], bool] | None) -> Iterator[Tok]:
 	c = s[j + 1]
 	if c == "/":
-		return (yield from _token_slash(s, j, n))
+		yield from _token_slash(s, j, n)
+		return
 	if c == "!":
-		return (yield from _token_bang(s, j, n))
+		yield from _token_bang(s, j, n)
+		return
 	if c == "?":
 		i = _close_angle(s, j + 2)
 		yield Tok(COMMENT, j, i)
-		return i
-	return (yield from _token_start(s, j, n, plain))
+		return
+	yield from _token_start(s, j, n, plain)
 
 
 def tokens(s: str, plain: Callable[[], bool] | None = None) -> Iterator[Tok]:
@@ -532,7 +529,9 @@ def tokens(s: str, plain: Callable[[], bool] | None = None) -> Iterator[Tok]:
 		j = m.start()
 		if j > i:
 			yield Tok(TEXT, i, j)
-		i = yield from _token_at(s, j, n, plain)
+		for tok in _token_at(s, j, n, plain):
+			i = tok.end
+			yield tok
 
 
 # ---------------------------------------------------------------------------
@@ -772,18 +771,13 @@ class _Builder:
 
 	def _insert(self, node: Node, foster: bool = True) -> None:
 		parent = self.cur
-		if (
-			foster
-			and parent.tag in _TABLE_CTX
-			and (
-				(node.kind == "el" and node.tag not in _TABLE_OK)
-				or (node.kind == "text" and node.data.strip(_HSPACE))
-			)
-		):
-			self._foster(node)
-		elif (
-			node.kind == "text" and parent.children and parent.children[-1].kind == "text"
-		):
+		if foster and parent.tag in _TABLE_CTX:
+			misplaced_element = node.kind == "el" and node.tag not in _TABLE_OK
+			misplaced_text = node.kind == "text" and bool(node.data.strip(_HSPACE))
+			if misplaced_element or misplaced_text:
+				self._foster(node)
+				return
+		if node.kind == "text" and parent.children and parent.children[-1].kind == "text":
 			parent.children[-1].data += node.data
 		else:
 			node.parent = parent
@@ -1491,7 +1485,7 @@ def styled_block(st: dict[str, int] | None, n: Node) -> bool:
 
 
 def formatting(n: Node) -> bool:
-	return link_href(n) != "" if n.tag == "a" else n.tag in _MARKUP
+	return bool(link_href(n)) if n.tag == "a" else n.tag in _MARKUP
 
 
 def text_content(n: Node) -> str:
