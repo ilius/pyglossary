@@ -8,6 +8,8 @@ from os.path import abspath, dirname, isdir, isfile, join
 rootDir = dirname(dirname(abspath(__file__)))
 sys.path.insert(0, rootDir)
 
+import pathlib
+
 from glossary_v2_test import (
 	ConvertArgs,
 	Glossary,
@@ -224,8 +226,9 @@ class TestGlossaryCSV(TestGlossaryBase):
 			inputFilename,
 		)
 		os.makedirs(join(f"{inputFilename}_res", "sub"))
-		with open(join(f"{inputFilename}_res", "sub", "image.png"), "wb") as file:
-			file.write(b"image")
+		pathlib.Path(join(f"{inputFilename}_res", "sub", "image.png")).write_bytes(
+			b"image"
+		)
 
 		outputFilename = self.newTempFilePath("2-en-en-csv-edge-res.csv")
 		glos = self.glos = Glossary(ui=DummyUI())
@@ -263,8 +266,7 @@ class TestGlossaryCSV(TestGlossaryBase):
 			data = file.read()
 
 		def writeFifo():
-			with open(fifoFilename, "wb") as file:
-				file.write(data)
+			pathlib.Path(fifoFilename).write_bytes(data)
 
 		thread = threading.Thread(target=writeFifo, daemon=True)
 		thread.start()

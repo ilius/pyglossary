@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import logging
 import os
+import pathlib
 import re
 import shutil
 from os.path import dirname, getsize
@@ -61,8 +62,7 @@ class DataEntry(BaseEntry):  # noqa: PLR0904
 	) -> None:
 		if data is not None and tmpPath:
 			os.makedirs(dirname(tmpPath), mode=0o755, exist_ok=True)
-			with open(tmpPath, "wb") as toFile:
-				toFile.write(data)
+			pathlib.Path(tmpPath).write_bytes(data)
 			data = b""
 
 		self._fname = fname
@@ -109,8 +109,7 @@ class DataEntry(BaseEntry):  # noqa: PLR0904
 				shutil.move(self._tmpPath, fpath)
 				self._tmpPath = fpath
 			else:
-				with open(fpath, "wb") as toFile:
-					toFile.write(self._data or b"")  # NESTED 4
+				pathlib.Path(fpath).write_bytes(self._data or b"")  # NESTED 4
 		except FileNotFoundError as e:
 			log.error(f"error in DataEntry.save: {e}")
 		except Exception:

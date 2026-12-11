@@ -144,9 +144,4 @@ text = template.render(
 	sortKeyTable=sortKeyTable,
 	localeIntro=localeIntro,
 )
-with open(
-	join(rootDir, "doc", "sort-key.md"),
-	mode="w",
-	encoding="utf-8",
-) as _file:
-	_file.write(text)
+Path(join(rootDir, "doc", "sort-key.md")).write_text(text, encoding="utf-8")

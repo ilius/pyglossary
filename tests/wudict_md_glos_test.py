@@ -1,5 +1,6 @@
 import gzip
 import os
+import pathlib
 import tempfile
 import unittest
 import zipfile
@@ -131,12 +132,10 @@ class TestGlossaryWudictMd(TestGlossaryBase):
 		base = self.newTempFilePath("5-en-en.wudict")
 		with open(src, "rb") as f:
 			data = f.read()
-		with open(base + ".md", "wb") as f:
-			f.write(data)
+		pathlib.Path(base + ".md").write_bytes(data)
 		resDir = base + ".files"
 		os.makedirs(os.path.join(resDir, "images"), exist_ok=True)
-		with open(os.path.join(resDir, "images", "icon.bin"), "wb") as f:
-			f.write(b"PNG")
+		pathlib.Path(os.path.join(resDir, "images", "icon.bin")).write_bytes(b"PNG")
 		glos = self.glos = Glossary()
 		glos.directRead(base + ".md")
 		dataFiles = {entry.getFileName(): entry.data for entry in glos if entry.isData()}
@@ -414,8 +413,7 @@ class TestWudictPluginEdges(unittest.TestCase):
 	def test_reader_zip_resources(self):
 		with tempfile.TemporaryDirectory() as d:
 			base = os.path.join(d, "foo.wudict")
-			with open(base + ".md", "wb") as f:
-				f.write(b"# T\nwudict: 1\n\n## a\nbody\n")
+			pathlib.Path(base + ".md").write_bytes(b"# T\nwudict: 1\n\n## a\nbody\n")
 			with zipfile.ZipFile(base + ".files.zip", "w") as z:
 				z.writestr("images/", b"")
 				z.writestr("../escape.txt", b"a")
@@ -432,12 +430,10 @@ class TestWudictPluginEdges(unittest.TestCase):
 	def test_reader_skips_symlink_resources(self):
 		with tempfile.TemporaryDirectory() as d:
 			base = os.path.join(d, "foo.wudict")
-			with open(base + ".md", "wb") as f:
-				f.write(b"# T\nwudict: 1\n\n## a\nbody\n")
+			pathlib.Path(base + ".md").write_bytes(b"# T\nwudict: 1\n\n## a\nbody\n")
 			res = base + ".files"
 			os.makedirs(res)
-			with open(os.path.join(res, "ok.bin"), "wb") as f:
-				f.write(b"ok")
+			pathlib.Path(os.path.join(res, "ok.bin")).write_bytes(b"ok")
 			os.symlink("/etc/hosts", os.path.join(res, "link.bin"))
 			r = Reader(Glossary())
 			r.open(base + ".md")

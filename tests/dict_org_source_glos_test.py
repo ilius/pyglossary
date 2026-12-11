@@ -1,4 +1,5 @@
 import os
+import pathlib
 import unittest
 
 from glossary_v2_test import TestGlossaryBase
@@ -69,11 +70,9 @@ class TestGlossaryDictOrg(TestGlossaryBase):
 			"gamma\tthird entry\n"
 		)
 		inputFilename = self.newTempFilePath("3-en-en.dtxt")
-		with open(inputFilename, "w", encoding="utf-8") as file:
-			file.write(inputText)
+		pathlib.Path(inputFilename).write_text(inputText, encoding="utf-8")
 		expectedFilename = self.newTempFilePath("3-en-en.expected.txt")
-		with open(expectedFilename, "w", encoding="utf-8") as file:
-			file.write(expectedText)
+		pathlib.Path(expectedFilename).write_text(expectedText, encoding="utf-8")
 		outputFilename = self.newTempFilePath("3-en-en-2.txt")
 		glos = self.glos = Glossary()
 		result = glos.convert(

@@ -7,6 +7,8 @@ from os.path import abspath, dirname, join
 rootDir = dirname(dirname(abspath(__file__)))
 sys.path.insert(0, rootDir)
 
+import pathlib
+
 from glossary_v2_test import TestGlossaryBase
 
 from pyglossary.glossary_v2 import ConvertArgs, Glossary
@@ -40,8 +42,7 @@ class TestGlossaryDSL(TestGlossaryBase):
 	):
 		dsl_fname = self.newTempFilePath("string.dsl")
 		txt_fname = self.newTempFilePath("string.txt")
-		with open(dsl_fname, "w", encoding="utf-8") as file:
-			file.write(dsl)
+		pathlib.Path(dsl_fname).write_text(dsl, encoding="utf-8")
 
 		glos = self.glos = Glossary()
 		# glos.config = config
@@ -111,8 +112,7 @@ class TestGlossaryDSL(TestGlossaryBase):
 			'#CONTENTS_LANGUAGE "German"\n\nabbr\n\tabbreviation\n',
 		}
 		for name, text in files.items():
-			with open(join(self.tempDir, name), "w", encoding="utf-8") as file:
-				file.write(text)
+			pathlib.Path(join(self.tempDir, name)).write_text(text, encoding="utf-8")
 		glos = self.glos = Glossary()
 		glos.directRead(join(self.tempDir, "main.dsl"))
 		terms = [entry.s_term for entry in glos]
@@ -127,23 +127,27 @@ class TestGlossaryDSL(TestGlossaryBase):
 		os.makedirs(join(dictDir, "sub"))
 		os.makedirs(outsideDir)
 		outsideDsl = join(outsideDir, "secret.dsl")
-		with open(outsideDsl, "w", encoding="utf-8") as file:
-			file.write('#NAME "secret"\n\nsecret term\n\tsecret def\n')
-		with open(join(dictDir, "sub", "ok.dsl"), "w", encoding="utf-8") as file:
-			file.write('#NAME "ok"\n\nok term\n\tok def\n')
-		with open(join(dictDir, "sub", "mid.dsl"), "w", encoding="utf-8") as file:
-			file.write('#INCLUDE "../../outside/secret.dsl"\n\nmid term\n\tmid def\n')
+		pathlib.Path(outsideDsl).write_text(
+			'#NAME "secret"\n\nsecret term\n\tsecret def\n', encoding="utf-8"
+		)
+		pathlib.Path(join(dictDir, "sub", "ok.dsl")).write_text(
+			'#NAME "ok"\n\nok term\n\tok def\n', encoding="utf-8"
+		)
+		pathlib.Path(join(dictDir, "sub", "mid.dsl")).write_text(
+			'#INCLUDE "../../outside/secret.dsl"\n\nmid term\n\tmid def\n',
+			encoding="utf-8",
+		)
 		main = join(dictDir, "main.dsl")
-		with open(main, "w", encoding="utf-8") as file:
-			file.write(
-				'#NAME "main"\n#INDEX_LANGUAGE "English"\n'
-				'#CONTENTS_LANGUAGE "English"\n'
-				'#INCLUDE "../outside/secret.dsl"\n'
-				f'#INCLUDE "{outsideDsl}"\n'
-				'#INCLUDE "sub/ok.dsl"\n'
-				'#INCLUDE "sub/mid.dsl"\n\n'
-				"main term\n\tmain def\n"
-			)
+		pathlib.Path(main).write_text(
+			'#NAME "main"\n#INDEX_LANGUAGE "English"\n'
+			'#CONTENTS_LANGUAGE "English"\n'
+			'#INCLUDE "../outside/secret.dsl"\n'
+			f'#INCLUDE "{outsideDsl}"\n'
+			'#INCLUDE "sub/ok.dsl"\n'
+			'#INCLUDE "sub/mid.dsl"\n\n'
+			"main term\n\tmain def\n",
+			encoding="utf-8",
+		)
 
 		glos = self.glos = Glossary()
 		glos.directRead(main)
@@ -155,12 +159,10 @@ class TestGlossaryDSL(TestGlossaryBase):
 
 	def test_resource_outside_dict_dir_is_not_read(self):
 		secretPath = join(self.tempDir, "secret.txt")
-		with open(secretPath, "w", encoding="utf-8") as file:
-			file.write("TOP SECRET")
+		pathlib.Path(secretPath).write_text("TOP SECRET", encoding="utf-8")
 		dictDir = join(self.tempDir, "dict")
 		os.makedirs(join(dictDir, "sub"))
-		with open(join(dictDir, "sub", "ok.png"), "wb") as file:
-			file.write(b"\x89PNG-ok")
+		pathlib.Path(join(dictDir, "sub", "ok.png")).write_bytes(b"\x89PNG-ok")
 		try:
 			os.symlink(secretPath, join(dictDir, "link.png"))
 		except (OSError, NotImplementedError):
@@ -175,8 +177,7 @@ class TestGlossaryDSL(TestGlossaryBase):
 			"\t[s]link.png[/s]\n"
 			"\t[s]sub/ok.png[/s]\n"
 		)
-		with open(dslPath, "w", encoding="utf-8") as file:
-			file.write(dsl)
+		pathlib.Path(dslPath).write_text(dsl, encoding="utf-8")
 
 		reader = Reader(Glossary())
 		reader.open(dslPath)
@@ -197,8 +198,7 @@ class TestGlossaryDSL(TestGlossaryBase):
 			"hello\n"
 			"\t[s]img/photo.png[/s]\n"
 		)
-		with open(dslPath, "w", encoding="utf-8") as file:
-			file.write(dsl)
+		pathlib.Path(dslPath).write_text(dsl, encoding="utf-8")
 		with zipfile.ZipFile(dslPath + ".files.zip", mode="w") as zf:
 			zf.writestr("img/photo.png", b"\x89PNG-zipped")
 
@@ -223,8 +223,7 @@ class TestGlossaryDSL(TestGlossaryBase):
 			"hello\n"
 			"\t[s]missing.png[/s]\n"
 		)
-		with open(dslPath, "w", encoding="utf-8") as file:
-			file.write(dsl)
+		pathlib.Path(dslPath).write_text(dsl, encoding="utf-8")
 
 		reader = Reader(Glossary())
 		reader.open(dslPath)
@@ -585,8 +584,7 @@ class TestGlossaryDSL(TestGlossaryBase):
 			"\t[s][/s]\n"
 			"\t[s].[/s]\n"
 		)
-		with open(dslPath, "w", encoding="utf-8") as file:
-			file.write(dsl)
+		pathlib.Path(dslPath).write_text(dsl, encoding="utf-8")
 
 		reader = Reader(Glossary())
 		reader.open(dslPath)
@@ -605,28 +603,23 @@ class TestGlossaryDSL(TestGlossaryBase):
 
 	def test_detect_encoding_failure(self):
 		dslPath = join(self.tempDir, "bad.dsl")
-		with open(dslPath, "wb") as file:
-			file.write(b"\xff\xfe\x00")
+		pathlib.Path(dslPath).write_bytes(b"\xff\xfe\x00")
 
 		reader = Reader(Glossary())
 		with self.assertRaises(ValueError):
 			reader.open(dslPath)
 
 	def test_abbrev_file_with_resource(self):
-		with open(join(self.tempDir, "main.dsl"), "w", encoding="utf-8") as file:
-			file.write(
-				'#NAME "main"\n#INDEX_LANGUAGE "English"\n'
-				'#CONTENTS_LANGUAGE "English"\n\n'
-				"term\n\t[p]abbr[/p] def\n"
-			)
-		with open(
-			join(self.tempDir, "main_abrv.dsl"),
-			"w",
+		pathlib.Path(join(self.tempDir, "main.dsl")).write_text(
+			'#NAME "main"\n#INDEX_LANGUAGE "English"\n'
+			'#CONTENTS_LANGUAGE "English"\n\n'
+			"term\n\t[p]abbr[/p] def\n",
 			encoding="utf-8",
-		) as file:
-			file.write('#NAME "abbr"\n\nabbr\n\t[s]x.wav[/s]\n')
-		with open(join(self.tempDir, "x.wav"), "wb") as file:
-			file.write(b"RIFF")
+		)
+		pathlib.Path(join(self.tempDir, "main_abrv.dsl")).write_text(
+			'#NAME "abbr"\n\nabbr\n\t[s]x.wav[/s]\n', encoding="utf-8"
+		)
+		pathlib.Path(join(self.tempDir, "x.wav")).write_bytes(b"RIFF")
 
 		glos = self.glos = Glossary()
 		glos.directRead(join(self.tempDir, "main.dsl"))

@@ -1,6 +1,7 @@
 import gc
 import gzip
 import os
+import pathlib
 import unittest
 import warnings
 
@@ -104,12 +105,10 @@ class TestGlossaryJSON(TestGlossaryBase):
 		ui=None,
 	):
 		inputFilename = self.newTempFilePath(inputName)
-		with open(inputFilename, "w", encoding="utf-8") as file:
-			file.write(inputText)
+		pathlib.Path(inputFilename).write_text(inputText, encoding="utf-8")
 
 		expectedFilename = self.newTempFilePath(f"{inputName}.expected.txt")
-		with open(expectedFilename, "w", encoding="utf-8") as file:
-			file.write(expectedText)
+		pathlib.Path(expectedFilename).write_text(expectedText, encoding="utf-8")
 
 		outputFilename = self.newTempFilePath(f"{inputName}.out.txt")
 		glos = self.glos = Glossary(ui=ui)
@@ -196,8 +195,7 @@ class TestGlossaryJSON(TestGlossaryBase):
 		)
 		resFilename = os.path.join(f"{inputFilename}_res", "image.png")
 		os.makedirs(os.path.dirname(resFilename), exist_ok=True)
-		with open(resFilename, "wb") as file:
-			file.write(b"png")
+		pathlib.Path(resFilename).write_bytes(b"png")
 
 		# Re-run now that the resource directory has been populated.
 		glos = self.glos = Glossary()
@@ -219,12 +217,12 @@ class TestGlossaryJSON(TestGlossaryBase):
 
 		resDir = os.path.join(os.path.dirname(inputFilename), "2-en-en.json_res")
 		os.makedirs(resDir, exist_ok=True)
-		with open(os.path.join(resDir, "image.png"), "wb") as file:
-			file.write(b"png")
+		pathlib.Path(os.path.join(resDir, "image.png")).write_bytes(b"png")
 
 		expectedFilename = self.newTempFilePath("2-en-en.expected.txt")
-		with open(expectedFilename, "w", encoding="utf-8") as file:
-			file.write("##name\tCompressed\none\t1\n")
+		pathlib.Path(expectedFilename).write_text(
+			"##name\tCompressed\none\t1\n", encoding="utf-8"
+		)
 
 		outputFilename = self.newTempFilePath("2-en-en.out.txt")
 		glos = self.glos = Glossary()
@@ -255,8 +253,7 @@ class TestGlossaryJSON(TestGlossaryBase):
 			for index, (inputText, exception) in enumerate(cases):
 				with self.subTest(inputText=inputText):
 					inputFilename = self.newTempFilePath(f"invalid-{index}.json")
-					with open(inputFilename, "w", encoding="utf-8") as file:
-						file.write(inputText)
+					pathlib.Path(inputFilename).write_text(inputText, encoding="utf-8")
 					outputFilename = self.newTempFilePath(f"invalid-{index}.txt")
 					glos = self.glos = Glossary()
 					with self.assertRaises(exception):

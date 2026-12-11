@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 
+import pathlib
 import sys
 from datetime import datetime
 from os.path import abspath, dirname, join
@@ -21,8 +22,7 @@ def main():
 			text = file.read()
 		pos = text.find("© ")
 		text = text[: pos + 7] + str(datetime.now().year) + text[pos + 11 :]
-		with open(fname, "w", encoding="utf-8") as file:
-			file.write(text)
+		pathlib.Path(fname).write_text(text, encoding="utf-8")
 
 
 def replaceVar(fname: str, name: str, value: str) -> None:
