@@ -32,14 +32,14 @@ if TYPE_CHECKING:
 
 
 __all__ = [
+	"NextBlockResultType",
 	"TextFilePosWrapper",
 	"TextGlossaryReader",
-	"nextBlockResultType",
 ]
 
 log = logging.getLogger("pyglossary")
 
-type nextBlockResultType = (
+type NextBlockResultType = (
 	tuple[str | list[str], str, list[tuple[str, str]] | None] | None
 )
 # (
@@ -334,5 +334,5 @@ class TextGlossaryReader:
 	def fixInfoWord(cls, word: str) -> str:
 		raise NotImplementedError
 
-	def nextBlock(self) -> nextBlockResultType:
+	def nextBlock(self) -> NextBlockResultType:
 		raise NotImplementedError

@@ -28,7 +28,7 @@ These modules are the supported public surface for third-party plugins.
 | `pyglossary.core` (limited set) | `log`, `pip`, `exc_note`, `trace`, `VERSION`, `isDebug`, `rootDir`, `dataDir`, `appResDir`, `confDir`, `cacheDir`, `pluginsDir`, `userPluginsDir`, `tmpDir`, `homeDir`, `confFile`, `rootConfFile` | Logging, version, dependency-install hints, and read-only path constants. Do not use `checkCreateConfDir` or other setup internals. |
 | `pyglossary.info` | `c_name`, `c_sourceLang`, `c_targetLang`, `c_author`, `c_copyright`, `c_publisher`, `c_creationTime`, `infoKeysAliasDict` | Canonical glossary metadata key names. |
 | `pyglossary.compress` | `compressionOpen`, `compressionOpenFunc`, `stdCompressions`, `compress`, `uncompress` | Open glossary files with standard compression extensions. |
-| `pyglossary.text_reader` | `TextGlossaryReader`, `TextFilePosWrapper`, `nextBlockResultType` | Base class and helpers for tab-separated text readers. |
+| `pyglossary.text_reader` | `TextGlossaryReader`, `TextFilePosWrapper`, `NextBlockResultType` | Base class and helpers for tab-separated text readers. |
 | `pyglossary.text_writer` | `TextGlossaryWriter`, `writeTxt` | Base class and helper for tab-separated text writers. |
 | `pyglossary.langs` | `Lang`, `langDict` | Language codes and names. |
 | `pyglossary.langs.writing_system` | `getWritingSystemFromText` | Detect a writing system/script from text. |

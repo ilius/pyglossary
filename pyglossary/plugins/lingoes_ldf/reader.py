@@ -17,7 +17,7 @@ from pyglossary.utils.file_utils import fileCountLines
 from pyglossary.utils.text_utils import splitByBar
 
 if TYPE_CHECKING:
-	from pyglossary.text_reader import nextBlockResultType
+	from pyglossary.text_reader import NextBlockResultType
 
 __all__ = ["Reader"]
 
@@ -56,7 +56,7 @@ class Reader(TextGlossaryReader):
 
 		return word
 
-	def nextBlock(self) -> nextBlockResultType:
+	def nextBlock(self) -> NextBlockResultType:
 		if not self._file:
 			raise StopIteration
 		entryLines: list[str] = []
