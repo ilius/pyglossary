@@ -152,7 +152,6 @@ ignore = [
 	"DOC",
 	"D400", # First line should end with a period
 	"D415", # First line should end with a period, question mark, or exclamation point
-	"PYI042",  # Type alias `...` should be CamelCase FIXME
 	"CPY", # flake8-copyright
 	"EM", # Exception must not use an f-string literal, assign to variable first!! why?
 	"S", # bandit
