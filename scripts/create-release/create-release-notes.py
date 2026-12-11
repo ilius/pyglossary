@@ -980,7 +980,7 @@ def is_doc_or_meta_commit(files: list[str], subject: str) -> bool:
 	)
 
 
-def categorize_commit(  # noqa: C901, PLR0912, PLR0911
+def categorize_commit(  # noqa: C901, PLR0912, PLR0911, PLR0915
 	commit: Commit,
 	plugins_before: set[str],
 	plugins_meta: dict[str, dict[str, PluginMeta]],
