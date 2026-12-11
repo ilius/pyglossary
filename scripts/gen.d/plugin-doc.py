@@ -363,13 +363,9 @@ for p in plugins:
 		text = text.replace("\n\n\n", "\n\n")
 	if text.endswith("\n\n"):
 		text = text[:-1]
-	with open(
-		join(rootDir, "doc", "p", f"{p.lname}.md"),
-		mode="w",
-		encoding="utf-8",
-		newline="\n",
-	) as _file:
-		_file.write(text)
+	Path(join(rootDir, "doc", "p", f"{p.lname}.md")).write_text(
+		text, encoding="utf-8", newline="\n"
+	)
 
 indexText = renderTableNoPadding(
 	[("Description", "Name", "Doc Link")]
@@ -383,10 +379,6 @@ indexText = renderTableNoPadding(
 	],
 )
 
-with open(
-	join(rootDir, "doc", "p", "__index__.md"),
-	mode="w",
-	encoding="utf-8",
-	newline="\n",
-) as _file:
-	_file.write(indexText + "\n")
+Path(join(rootDir, "doc", "p", "__index__.md")).write_text(
+	indexText + "\n", encoding="utf-8", newline="\n"
+)

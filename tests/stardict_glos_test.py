@@ -8,6 +8,8 @@ from unittest.mock import patch
 rootDir = dirname(dirname(abspath(__file__)))
 sys.path.insert(0, rootDir)
 
+import pathlib
+
 from glossary_v2_errors_test import TestGlossaryErrorsBase
 
 from pyglossary.glossary_v2 import ConvertArgs, Error, Glossary
@@ -490,16 +492,16 @@ class TestGlossaryErrorsStarDict(TestGlossaryErrorsBase):
 		inputFilename = self.newTempFilePath(f"{fname}.ifo")
 		outputFilename = self.newTempFilePath(f"{fname}.txt")
 
-		with open(inputFilename, mode="w", encoding="utf-8") as file:
-			file.write(
-				"""StarDict's dict ifo file
+		pathlib.Path(inputFilename).write_text(
+			"""StarDict's dict ifo file
 version=3.0.0
 bookname=Test
 wordcount=123
 idxfilesize=1234
 sametypesequence=abcd
 """,
-			)
+			encoding="utf-8",
+		)
 
 		glos = self.glos = Glossary()
 
@@ -543,16 +545,13 @@ sametypesequence=abcd
 		]
 		if sametypesequence is not None:
 			ifoLines.append(f"sametypesequence={sametypesequence}")
-		with open(ifoPath, mode="w", encoding="utf-8") as file:
-			file.write("\n".join(ifoLines) + "\n")
-		with open(idxPath, mode="wb") as file:
-			file.write(idxBytes)
+		pathlib.Path(ifoPath).write_text("\n".join(ifoLines) + "\n", encoding="utf-8")
+		pathlib.Path(idxPath).write_bytes(idxBytes)
 		if dictzip:
 			with gzip.open(dictPath, mode="wb") as file:
 				file.write(dictBytes)
 		else:
-			with open(dictPath, mode="wb") as file:
-				file.write(dictBytes)
+			pathlib.Path(dictPath).write_bytes(dictBytes)
 
 		return ifoPath
 

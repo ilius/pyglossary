@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import html
 import os
+import pathlib
 import pkgutil
 import re
 import struct
@@ -275,8 +276,7 @@ class Writer:
 			)
 			if data is None:
 				raise RuntimeError("failed to load templates/Dictionary.css")
-		with open(cssPath, "wb") as toFile:
-			toFile.write(data)
+		pathlib.Path(cssPath).write_bytes(data)
 
 	def _write_plist(self, path: str, fileNameBase: str) -> None:
 		import plistlib
@@ -459,10 +459,8 @@ class Writer:
 		bodyData = _finish_heap(bodyHeap)
 		keyTextData = _finish_heap(keyHeap)
 
-		with open(join(contentsPath, "Body.data"), "wb") as toFile:
-			toFile.write(bodyData)
-		with open(join(contentsPath, "KeyText.data"), "wb") as toFile:
-			toFile.write(keyTextData)
+		pathlib.Path(join(contentsPath, "Body.data")).write_bytes(bodyData)
+		pathlib.Path(join(contentsPath, "KeyText.data")).write_bytes(keyTextData)
 
 		self._write_css(contentsPath, cssData)
 

@@ -11,6 +11,8 @@ from freezegun import freeze_time
 rootDir = dirname(dirname(abspath(__file__)))
 sys.path.insert(0, rootDir)
 
+import pathlib
+
 from glossary_v2_test import TestGlossaryBase
 
 from pyglossary.glossary_v2 import ConvertArgs, Glossary
@@ -80,8 +82,7 @@ class TestGlossaryYomichan(TestGlossaryBase):
 
 	def writeOptionsFixturePath(self) -> str:
 		path = join(self.tempDir, "6-ja-en.txt")
-		with open(path, mode="w", encoding="utf-8") as file:
-			file.write(writeOptionsFixture)
+		pathlib.Path(path).write_text(writeOptionsFixture, encoding="utf-8")
 		return path
 
 	def readTermBanks(self, filename: str) -> list[list[list]]:

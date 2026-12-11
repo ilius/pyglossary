@@ -11,6 +11,7 @@ import encodings
 import io
 import logging
 import os
+import pathlib
 import random
 import tempfile
 import unicodedata
@@ -601,16 +602,14 @@ class TestMultiFileReader(BaseTest):
 		for name in "abcdef":
 			path = os.path.join(self.tmpdir.name, name)
 			fnames.append(path)
-			with open(path, "wb") as f:
-				f.write(name.encode(UTF8))
+			pathlib.Path(path).write_bytes(name.encode(UTF8))
 		with MultiFileReader(*fnames) as m:
 			self.assertEqual(m.read().decode(UTF8), "abcdef")
 
 	def test_seek_and_read(self):
 		def mkfile(basename, content):
 			part = os.path.join(self.tmpdir.name, basename)
-			with open(part, "wb") as f:
-				f.write(content)
+			pathlib.Path(part).write_bytes(content)
 			return part
 
 		content = b"abc\nd\nefgh\nij"
@@ -637,8 +636,7 @@ class TestFormatErrors(BaseTest):
 
 	def test_wrong_file_type(self):
 		name = os.path.join(self.tmpdir.name, "1")
-		with open(name, "wb") as f:
-			f.write(b"123")
+		pathlib.Path(name).write_bytes(b"123")
 		self.assertRaises(UnknownFileFormat, Slob, name)
 
 	def test_truncated_file(self):
@@ -652,8 +650,7 @@ class TestFormatErrors(BaseTest):
 		with open(name, "rb") as f:
 			all_bytes = f.read()
 
-		with open(name, "wb") as f:
-			f.write(all_bytes[:-1])
+		pathlib.Path(name).write_bytes(all_bytes[:-1])
 
 		self.assertRaises(IncorrectFileSize, Slob, name)
 

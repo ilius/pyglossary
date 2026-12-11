@@ -10,6 +10,7 @@ mobile dictionary builds.
 from __future__ import annotations
 
 import os
+import pathlib
 import re
 from os.path import join
 from typing import TYPE_CHECKING
@@ -96,20 +97,21 @@ class Writer:
 			self._dirname,
 			"DictionaryForMIDs.properties",
 		)
-		with open(probsPath, mode="w", newline="\n", encoding="utf-8") as fileObj:
-			fileObj.write(
-				PROP_TEMPLATE.format(
-					name=glos.getInfo("name"),
-					author=glos.author,
-					indexFileMaxSize=self.indexFileMaxSize,
-					entryCount=self.entryCount,
-					directoryPostfix=self.directoryPostfix,
-					dicMaxSize=self.dicMaxSize + 1,
-					language2FilePostfix="fa",  # FIXME
-					sourceLang=glos.sourceLangName,
-					targetLang=glos.targetLangName,
-				),
-			)
+		pathlib.Path(probsPath).write_text(
+			PROP_TEMPLATE.format(
+				name=glos.getInfo("name"),
+				author=glos.author,
+				indexFileMaxSize=self.indexFileMaxSize,
+				entryCount=self.entryCount,
+				directoryPostfix=self.directoryPostfix,
+				dicMaxSize=self.dicMaxSize + 1,
+				language2FilePostfix="fa",  # FIXME
+				sourceLang=glos.sourceLangName,
+				targetLang=glos.targetLangName,
+			),
+			newline="\n",
+			encoding="utf-8",
+		)
 
 	def nextIndex(self) -> None:
 		try:

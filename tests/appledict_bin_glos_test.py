@@ -12,6 +12,8 @@ from os.path import abspath, dirname, join
 rootDir = dirname(dirname(abspath(__file__)))
 sys.path.insert(0, rootDir)
 
+import pathlib
+
 from glossary_v2_test import TestGlossaryBase, testLocalDataDir
 
 from pyglossary.glossary_v2 import ConvertArgs, Glossary
@@ -259,8 +261,7 @@ class TestGlossaryAppleDictBin(TestGlossaryBase):
 			self._openReader(missingPlist)
 
 		badPlist = self._copyBinFixture("appledict-bin-bad-plist")
-		with open(join(badPlist, "Contents", "Info.plist"), "wb") as file:
-			file.write(b"not a plist")
+		pathlib.Path(join(badPlist, "Contents", "Info.plist")).write_bytes(b"not a plist")
 		with self.assertRaises(OSError):
 			self._openReader(badPlist)
 
@@ -300,8 +301,7 @@ class TestGlossaryAppleDictBin(TestGlossaryBase):
 
 	def test_reader_body_errors(self):
 		def writeBody(dirPath, data):
-			with open(join(dirPath, "Contents", "Body.data"), "wb") as file:
-				file.write(data)
+			pathlib.Path(join(dirPath, "Contents", "Body.data")).write_bytes(data)
 
 		noEntry = self._copyBinFixture("appledict-bin-no-entry")
 		writeBody(noEntry, _heapBytes([b"no entry tag here"]))
@@ -392,8 +392,7 @@ class TestGlossaryAppleDictBin(TestGlossaryBase):
 		keyTextPath = join(inputDir, "Contents", "KeyText.data")
 		with open(keyTextPath, "rb") as file:
 			rawKeyText = file.read()
-		with open(keyTextPath, "wb") as file:
-			file.write(_compressKeyText(rawKeyText))
+		pathlib.Path(keyTextPath).write_bytes(_compressKeyText(rawKeyText))
 
 		def addCompression(metadata):
 			firstIndex = metadata["IDXDictionaryIndexes"][0]
@@ -428,8 +427,7 @@ class TestGlossaryAppleDictBin(TestGlossaryBase):
 			return edit
 
 		def writeKeyText(dirPath, data):
-			with open(join(dirPath, "Contents", "KeyText.data"), "wb") as file:
-				file.write(data)
+			pathlib.Path(join(dirPath, "Contents", "KeyText.data")).write_bytes(data)
 
 		twoFields = self._copyBinFixture("appledict-bin-two-fixed-fields")
 		self._editPlist(twoFields, setFixedFields(2))

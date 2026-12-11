@@ -275,7 +275,6 @@ def loadFcdDir() -> str:
 
 def saveFcdDir(path: str) -> None:
 	try:
-		with open(_FCD_SAVE_PATH, mode="w", encoding="utf-8") as fp:
-			fp.write(path)
+		Path(_FCD_SAVE_PATH).write_text(path, encoding="utf-8")
 	except Exception:
 		log.exception("")

@@ -22,6 +22,7 @@ from os.path import (
 	isfile,
 	join,
 )
+from pathlib import Path
 
 from . import logger
 from .logger import TRACE, trace
@@ -80,11 +81,8 @@ def checkCreateConfDir() -> None:
 		except Exception as e:
 			log.warning(f"failed to create user plugins directory: {e}")
 	if not isfile(confFile):
-		with (
-			open(rootConfFile, encoding="utf-8") as srcF,
-			open(confFile, "w", encoding="utf-8") as usrF,
-		):
-			usrF.write(srcF.read())
+		with open(rootConfFile, encoding="utf-8") as srcF:
+			Path(confFile).write_text(srcF.read(), encoding="utf-8")
 
 
 def _in_virtualenv() -> bool:

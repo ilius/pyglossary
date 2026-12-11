@@ -1,4 +1,5 @@
 import gzip
+import pathlib
 import struct
 import unittest
 import zlib
@@ -183,8 +184,7 @@ class TestGlossaryBGL(TestGlossaryBase):
 
 	def _write_bgl_bytes(self, data: bytes) -> str:
 		path = self.newTempFilePath("custom.bgl")
-		with open(path, "wb") as file:
-			file.write(data)
+		pathlib.Path(path).write_bytes(data)
 		return path
 
 	def _wrap_gzip(self, raw: bytes) -> bytes:
@@ -224,8 +224,7 @@ class TestGlossaryBGL(TestGlossaryBase):
 		from pyglossary.plugins.babylon_bgl.reader_io import FileOffS
 
 		path = self.newTempFilePath("offs.bin")
-		with open(path, "wb") as file:
-			file.write(b"0123456789")
+		pathlib.Path(path).write_bytes(b"0123456789")
 		fileObj = FileOffS(path, 2)
 		try:
 			self.assertEqual(fileObj.tell(), 0)

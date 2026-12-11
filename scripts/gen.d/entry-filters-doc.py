@@ -8,6 +8,8 @@ from mako.template import Template
 rootDir = dirname(dirname(dirname(abspath(__file__))))
 sys.path.insert(0, rootDir)
 
+import pathlib
+
 from pyglossary.entry_filters import entryFiltersRules
 from pyglossary.ui.base import UIBase
 from pyglossary.ui.config import configDefDict
@@ -102,9 +104,4 @@ entryFiltersTable = "## Entry Filters\n\n" + renderTable(
 text = template.render(
 	entryFiltersTable=entryFiltersTable,
 )
-with open(
-	join(rootDir, "doc", "entry-filters.md"),
-	mode="w",
-	encoding="utf-8",
-) as _file:
-	_file.write(text)
+pathlib.Path(join(rootDir, "doc", "entry-filters.md")).write_text(text, encoding="utf-8")

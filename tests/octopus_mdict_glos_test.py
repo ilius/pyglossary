@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import pathlib
 import shutil
 import unittest
 from os.path import join
@@ -134,8 +135,7 @@ class TestGlossaryOctopusMdict(TestGlossaryBase):
 				return [(b"main", defi.encode("utf-8"))]
 
 		filename = self.newTempFilePath("percent-links.mdx")
-		with open(filename, "wb") as file:
-			file.write(b"")
+		pathlib.Path(filename).write_bytes(b"")
 
 		glos = self.glos = Glossary()
 		with mock.patch.object(readmdict, "MDX", FakeMdx):
@@ -200,8 +200,7 @@ class TestGlossaryOctopusMdict(TestGlossaryBase):
 			self.downloadFile("8-en-en.mdd"),
 			join(dirPath, "8-en-en.mdd"),
 		)
-		with open(join(dirPath, "extra.txt"), "wb") as file:
-			file.write(b"extra resource")
+		pathlib.Path(join(dirPath, "extra.txt")).write_bytes(b"extra resource")
 		os.makedirs(join(dirPath, "subdir"))
 
 		glos = self.glos = Glossary()
@@ -231,8 +230,7 @@ class TestGlossaryOctopusMdict(TestGlossaryBase):
 		dirPath = join(self.tempDir, "broken-mdd")
 		os.makedirs(dirPath)
 		shutil.copyfile(srcMdx, join(dirPath, FIXTURE))
-		with open(join(dirPath, "8-en-en.mdd"), "wb") as file:
-			file.write(b"broken")
+		pathlib.Path(join(dirPath, "8-en-en.mdd")).write_bytes(b"broken")
 
 		glos = self.glos = Glossary()
 		with mock.patch.object(readmdict, "MDD", return_value=BrokenMdd()):

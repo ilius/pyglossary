@@ -3,6 +3,8 @@ from os.path import dirname, realpath, splitext
 
 sys.path.insert(0, dirname(dirname(dirname(realpath(__file__)))))
 
+import pathlib
+
 from pyglossary.utils.apple_utils import substituteAppleCSS
 
 for fpath in sys.argv[1:]:
@@ -13,7 +15,6 @@ for fpath in sys.argv[1:]:
 	with open(fpath, "rb") as _file:
 		text = _file.read()
 	text = substituteAppleCSS(text)
-	with open(fpathNew, "wb") as _file:
-		_file.write(text)
+	pathlib.Path(fpathNew).write_bytes(text)
 	print("Created", fpathNew)
 	print()

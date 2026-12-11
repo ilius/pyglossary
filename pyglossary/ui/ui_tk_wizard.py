@@ -1177,8 +1177,7 @@ class UI(tk.Frame, UIBase):
 	def save_fcd_dir(self) -> None:
 		if not self.fcd_dir:
 			return
-		with open(self.fcd_dir_save_path, mode="w", encoding="utf-8") as fp:
-			fp.write(self.fcd_dir)
+		Path(self.fcd_dir_save_path).write_text(self.fcd_dir, encoding="utf-8")
 
 	def readOptionsClicked(self) -> None:
 		formatDesc = self.formatButtonInputConvert.get()

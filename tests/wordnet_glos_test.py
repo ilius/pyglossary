@@ -1,6 +1,7 @@
 import contextlib
 import io
 import os
+import pathlib
 import shutil
 import unittest
 from os.path import join
@@ -96,8 +97,9 @@ class TestGlossaryWordNet(TestGlossaryBase):
 		line = (
 			f'{offset:08d} 03 n 02 A&B 0 C<D 0 0 | rock & roll <tag>; "quoted example"\n'
 		)
-		with open(join(inputDir, "data.noun"), "w", encoding="utf-8") as file:
-			file.write(header + line)
+		pathlib.Path(join(inputDir, "data.noun")).write_text(
+			header + line, encoding="utf-8"
+		)
 		wordnet = WordNet(inputDir, "green", term_title=True)
 		with contextlib.redirect_stdout(io.StringIO()):
 			wordnet.prepare()
@@ -154,8 +156,9 @@ class TestGlossaryWordNet(TestGlossaryBase):
 		indexPath = join(inputDir, "index.noun")
 		with open(indexPath, encoding="utf-8") as file:
 			text = file.read()
-		with open(indexPath, "w", encoding="utf-8") as file:
-			file.write(text.replace("Copyright 2011", "Copyright unknown"))
+		pathlib.Path(indexPath).write_text(
+			text.replace("Copyright 2011", "Copyright unknown"), encoding="utf-8"
+		)
 		reader = Reader(Glossary())
 		reader.open(inputDir)
 		self.assertIn("Princeton University", reader._glos.getInfo("copyright"))

@@ -1,4 +1,5 @@
 import os
+import pathlib
 import sys
 import unicodedata
 import unittest
@@ -193,8 +194,7 @@ class TestGlossarySlobWrite(TestGlossaryBase):
 		writer.finish()
 
 		path = self.newTempFilePath("existing.slob")
-		with open(path, "wb") as f:
-			f.write(b"old")
+		pathlib.Path(path).write_bytes(b"old")
 		writer = PluginWriter(glos)
 		writer.open(path)
 		writer.finish()

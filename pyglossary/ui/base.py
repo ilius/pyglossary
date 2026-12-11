@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import logging
 import os
+import pathlib
 from os.path import exists, isfile, join
 from typing import Any
 
@@ -156,6 +157,5 @@ class UIBase:
 			else:
 				raise TypeError(f"invalid config value type: {key}={value!r}")
 			lines.append(f"{json.dumps(key)} = {valueStr}")
-		with open(confFile, mode="w", encoding="utf-8") as file:
-			file.write("\n".join(lines) + "\n")
+		pathlib.Path(confFile).write_text("\n".join(lines) + "\n", encoding="utf-8")
 		log.info(f"saved {confFile!r}")

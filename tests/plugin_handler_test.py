@@ -11,6 +11,8 @@ from os.path import abspath, dirname, join
 rootDir = dirname(dirname(abspath(__file__)))
 sys.path.insert(0, rootDir)
 
+import pathlib
+
 from pyglossary.plugin_handler import PluginLoader
 
 
@@ -53,11 +55,10 @@ class TestDisabledPluginFromJson(unittest.TestCase):
 		pluginDir = join(pluginsDir, moduleName)
 		os.makedirs(pluginDir)
 		markerPath = join(self.tempDir, "imported")
-		with open(join(pluginDir, "__init__.py"), "w", encoding="utf-8") as file:
-			file.write(
-				"from pathlib import Path\n"
-				f"Path({markerPath!r}).write_text('imported')\n",
-			)
+		pathlib.Path(join(pluginDir, "__init__.py")).write_text(
+			f"from pathlib import Path\nPath({markerPath!r}).write_text('imported')\n",
+			encoding="utf-8",
+		)
 
 		PluginLoader.loadPluginsFromJson(jsonPath, skipDisabled=True)
 		plugins = PluginLoader.loadPlugins(pluginsDir, skipDisabled=True)
