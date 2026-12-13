@@ -2,11 +2,12 @@
 """
 Shared logic for building PyGlossary ``.deb`` packages locally.
 
-The packaging metadata lives in ``pkg/debian-<ui>/``.  This module copies the
-source tree into a temporary directory, generates the Debian changelog from the
-Git tags, runs ``dpkg-buildpackage`` there and copies the resulting ``.deb``
-file to the requested output directory.  Building outside the checkout keeps
-Debian's generated files out of ``pkg/``.
+The shared packaging metadata lives in ``pkg/debian/`` and the UI-specific
+overrides in ``pkg/debian-<ui>/``.  This module copies the source tree into a
+temporary directory, generates the Debian changelog from the Git tags, runs
+``dpkg-buildpackage`` there and copies the resulting ``.deb`` file to the
+requested output directory.  Building outside the checkout keeps Debian's
+generated files out of ``pkg/``.
 """
 
 from __future__ import annotations
@@ -22,7 +23,7 @@ from pathlib import Path
 ROOT_DIR = Path(__file__).resolve().parents[2]
 SCRIPTS_DIR = ROOT_DIR / "scripts"
 
-# Files and directories installed by pkg/debian-<ui>/rules.
+# Files and directories installed by pkg/debian/rules.
 SOURCE_ITEMS = (
 	"pyglossary",
 	"about",
@@ -95,10 +96,23 @@ def prepare_source(build_dir: Path, ui: str) -> Path:
 		else:
 			shutil.copy2(src, dst)
 
+	shared_dir = ROOT_DIR / "pkg" / "debian"
 	packaging_dir = ROOT_DIR / "pkg" / f"debian-{ui}"
-	if not packaging_dir.is_dir():
-		raise SystemExit(f"missing packaging directory: {packaging_dir}")
-	shutil.copytree(packaging_dir, src_dir / "debian", symlinks=True)
+	for path in (shared_dir, packaging_dir):
+		if not path.is_dir():
+			raise SystemExit(f"missing packaging directory: {path}")
+	shutil.copytree(shared_dir, src_dir / "debian", symlinks=True)
+	shutil.copytree(
+		packaging_dir,
+		src_dir / "debian",
+		symlinks=True,
+		dirs_exist_ok=True,
+	)
+
+	# The Debian rules install the shared desktop file from pkg/.
+	desktop_dir = src_dir / "pkg"
+	desktop_dir.mkdir()
+	shutil.copy2(ROOT_DIR / "pkg" / "pyglossary.desktop", desktop_dir)
 	return src_dir
 
 
