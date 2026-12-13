@@ -191,6 +191,9 @@ def step_nuitka_build() -> None:
 		"--standalone",
 		"--assume-yes-for-downloads",
 		"--follow-imports",
+		"--python-flag=no_docstrings,no_asserts",
+		"--lto=yes",
+		"--no-pyi-file",
 		"--macos-create-app-bundle",
 		"--macos-app-icon=res/pyglossary.icns",
 		f"--macos-signed-app-name={APPNAME}",
@@ -250,6 +253,7 @@ NOINCLUDE_DEV_DATA = [
 	"--noinclude-data-files=pyglossary/*.sh",
 	"--noinclude-data-files=pyglossary/*.DS_Store",
 	"--noinclude-data-files=pyglossary/*/.ruff_cache/*",
+	"--noinclude-data-files=pyglossary/*.cover*",
 	"--noinclude-data-files=pyglossary/ui/ui_slint/*.png",
 ]
 

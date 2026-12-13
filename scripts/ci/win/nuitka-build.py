@@ -35,8 +35,6 @@ def main() -> None:
 	elif default_ui in {"qt", "qt6"}:
 		ui_opts = [
 			"--enable-plugin=pyside6",
-			"--include-package=PySide6",
-			"--include-package-data=PySide6",
 			"--nofollow-import-to=pyglossary.ui.ui_tk",
 			"--nofollow-import-to=pyglossary.ui.ui_tk_wizard",
 			"--nofollow-import-to=pyglossary.ui.ui_wx",
@@ -71,6 +69,9 @@ def main() -> None:
 		"--plugin-enable=dll-files",
 		"--plugin-enable=anti-bloat",
 		"--follow-imports",
+		"--python-flag=no_docstrings,no_asserts",
+		"--lto=yes",
+		"--no-pyi-file",
 		"--windows-console-mode=disable",
 		"--windows-icon-from-ico=res/pyglossary.ico",
 		*ui_opts,
@@ -91,6 +92,7 @@ def main() -> None:
 		"--noinclude-data-files=pyglossary/*.sh",
 		"--noinclude-data-files=pyglossary/*.DS_Store",
 		"--noinclude-data-files=pyglossary/*/.ruff_cache/*",
+		"--noinclude-data-files=pyglossary/*.cover*",
 		"--noinclude-data-files=pyglossary/ui/ui_slint/*.png",
 		"--include-data-files=about=about",
 		"--include-data-files=_license-dialog=_license-dialog",
