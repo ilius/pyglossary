@@ -66,11 +66,12 @@ jobs:
       - name: Prepare Debian packaging directory
         run: |
           set -euo pipefail
-          # Debian tooling expects the packaging metadata in debian/ at the top
-          # of the source tree, while this repository keeps the GTK3 packaging
-          # in pkg/debian-gtk3/.
+          # Debian tooling expects all packaging metadata in debian/ at the top
+          # of the source tree. This repository keeps the shared files in
+          # pkg/debian/ and the GTK3-specific overrides in pkg/debian-gtk3/.
           rm -rf debian
-          ln -s pkg/debian-gtk3 debian
+          cp -a pkg/debian debian
+          cp -a pkg/debian-gtk3/. debian/
 
       - name: Generate Debian changelog and set version
         run: |
@@ -115,11 +116,13 @@ jobs:
           sudo apt-get install -y "./$DEB_NAME"
           pyglossary --version
 
-          # Launch the GTK3 UI under a virtual display. It should stay alive
-          # until the timeout kills it; a quick exit means a startup failure.
+          # Launch the default UI under a virtual display, without --ui, to
+          # verify that /usr/bin/pyglossary sets PYGLOSSARY_DEFAULT_UI. It
+          # should stay alive until the timeout kills it; a quick exit means a
+          # startup failure.
           set +e
           xvfb-run -a timeout 20 env GDK_BACKEND=x11 \
-            pyglossary --ui=gtk3 > "$RUNNER_TEMP/gtk3-ui.log" 2>&1
+            pyglossary > "$RUNNER_TEMP/gtk3-ui.log" 2>&1
           status=$?
           set -e
 

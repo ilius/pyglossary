@@ -33,7 +33,6 @@ Depends: ${misc:Depends},
          python3-prompt-toolkit,
          python3-pyparsing,
          python3-xxhash,
-Suggests: python3-tk
 Description: Dictionary and glossary conversion tool (Gtk3 UI)
  PyGlossary is a tool for converting dictionary files aka glossaries
  between many different formats used by dictionary applications.

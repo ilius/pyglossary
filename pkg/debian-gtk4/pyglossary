@@ -1,4 +1,8 @@
 #!/usr/bin/python3
+import os
+
+os.environ.setdefault("PYGLOSSARY_DEFAULT_UI", "gtk4")
+
 from pyglossary.ui.main import main
 
 if __name__ == "__main__":
