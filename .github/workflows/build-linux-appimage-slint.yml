@@ -115,6 +115,9 @@ jobs:
             --standalone \
             --assume-yes-for-downloads \
             --follow-imports \
+            --python-flag=no_docstrings,no_asserts \
+            --lto=yes \
+            --no-pyi-file \
             --include-package=pyglossary \
             --include-package=slint \
             --include-package-data=slint \
@@ -150,6 +153,7 @@ jobs:
             --noinclude-data-files='pyglossary/*.sh' \
             --noinclude-data-files='pyglossary/*.DS_Store' \
             --noinclude-data-files='pyglossary/*/.ruff_cache/*' \
+            --noinclude-data-files='pyglossary/*.cover*' \
             --noinclude-data-files='pyglossary/ui/ui_slint/*.png' \
             --include-data-files=about=about \
             --include-module=_json \
