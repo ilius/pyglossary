@@ -41,8 +41,6 @@ elif [ "${DEFAULT_UI:-tk}" = "slint" ]; then
 elif [ "${DEFAULT_UI:-tk}" = "qt" ] || [ "${DEFAULT_UI:-tk}" = "qt6" ]; then
 	NUITKA_UI_OPTS=(
 		--enable-plugin=pyside6
-		--include-package=PySide6
-		--include-package-data=PySide6
 		--nofollow-import-to=pyglossary.ui.ui_tk
 		--nofollow-import-to=pyglossary.ui.ui_tk_wizard
 		--nofollow-import-to=pyglossary.ui.ui_wx
@@ -65,6 +63,9 @@ python -m nuitka \
   --standalone \
   --assume-yes-for-downloads \
   --follow-imports \
+  --python-flag=no_docstrings,no_asserts \
+  --lto=yes \
+  --no-pyi-file \
   --macos-create-app-bundle \
   --macos-app-icon=res/pyglossary.icns \
   --macos-signed-app-name="$APPNAME" \
@@ -93,6 +94,7 @@ python -m nuitka \
   --include-module=icu \
   --include-module=colorize_pinyin \
   --include-package-data=pyglossary \
+  --noinclude-data-files='pyglossary/*.cover*' \
   --include-data-files=about=about \
   --include-module=_json \
   --include-module=_bisect \
