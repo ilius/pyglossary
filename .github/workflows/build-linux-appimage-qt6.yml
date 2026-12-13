@@ -224,6 +224,7 @@ jobs:
           Exec=AppRun
           Icon=pyglossary
           Terminal=false
+          StartupWMClass=pyglossary
           Categories=Office;Utility;
           DESKTOP
           cp "$APPDIR/pyglossary.desktop" \

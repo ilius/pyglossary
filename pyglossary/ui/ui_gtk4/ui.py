@@ -42,7 +42,7 @@ __all__ = ["UI"]
 
 log = logging.getLogger("pyglossary")
 
-glib.set_prgname("PyGlossary (Gtk4)")
+glib.set_prgname("pyglossary")
 gtk.Window.set_default_icon_name("pyglossary")
 
 # ~/.local/share/icons/hicolor/scalable/apps/pyglossary.svg must exist
