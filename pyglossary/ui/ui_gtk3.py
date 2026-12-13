@@ -87,8 +87,9 @@ __all__ = ["UI"]
 
 log = logging.getLogger("pyglossary")
 
-glib.set_prgname("PyGlossary (Gtk3)")
+glib.set_prgname("pyglossary")
 glib.set_application_name("PyGlossary (Gtk3)")
+gdk.set_program_class("pyglossary")
 gtk.Window.set_default_icon_from_file(logo)
 
 _ = str  # later replace with translator function

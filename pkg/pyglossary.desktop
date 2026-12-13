@@ -7,6 +7,7 @@ Exec=pyglossary
 Terminal=false
 Type=Application
 StartupNotify=true
+StartupWMClass=pyglossary
 Icon=pyglossary
 Categories=Education;
 X-GNOME-FullName=Glossary Converter

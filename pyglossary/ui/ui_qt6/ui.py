@@ -80,6 +80,11 @@ __all__ = ["UI"]
 log = logging.getLogger("pyglossary")
 
 
+def _set_app_identity(app: QApplication) -> None:
+	app.setApplicationName("pyglossary")
+	app.setDesktopFileName("pyglossary")
+
+
 def _read_file_name_filters() -> list[str]:
 	per_format: list[str] = []
 	for plugin in sorted(Glossary.plugins.values(), key=lambda p: p.description):
@@ -220,6 +225,7 @@ class UI(UIBase):
 		self._qt_app = QApplication.instance()
 		if self._qt_app is None:
 			self._qt_app = QApplication(sys.argv)
+		_set_app_identity(self._qt_app)
 
 		self._qt_app_icon: QIcon | None = None
 		logo_abs = ""
@@ -846,6 +852,7 @@ class UI(UIBase):
 		app = QApplication.instance()
 		if app is None:
 			app = QApplication(sys.argv)
+		_set_app_identity(app)
 		self._qt_app = app
 		self._mw.resize(840, 480)
 		self._mw.show()

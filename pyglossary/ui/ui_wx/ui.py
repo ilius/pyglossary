@@ -53,6 +53,13 @@ __all__ = ["UI"]
 log = logging.getLogger("pyglossary")
 
 
+def _set_app_identity(app: wx.App) -> None:
+	app.SetAppName("pyglossary")
+	app.SetClassName("pyglossary")
+	if sys.platform in ("darwin", "win32"):
+		app.SetAppDisplayName("PyGlossary (wx)")
+
+
 class _FileDropTarget(wx.FileDropTarget):
 	"""Internal file drop target."""
 
@@ -96,6 +103,7 @@ class UI(UIBase):
 	def __init__(self, progressbar: bool = True) -> None:  # noqa: ARG002 — API parity
 		UIBase.__init__(self)
 		self._app = wx.App() if wx.GetApp() is None else wx.GetApp()
+		_set_app_identity(self._app)
 
 		logo_abs = ""
 		if logo and Path(logo).is_file():
