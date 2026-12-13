@@ -134,10 +134,11 @@ jobs:
             --standalone \
             --assume-yes-for-downloads \
             --follow-imports \
+            --python-flag=no_docstrings,no_asserts \
+            --lto=yes \
+            --no-pyi-file \
             --enable-plugin=pyside6 \
             --include-package=pyglossary \
-            --include-package=PySide6 \
-            --include-package-data=PySide6 \
             --nofollow-import-to=pyglossary.ui.ui_gtk \
             --nofollow-import-to=pyglossary.ui.ui_gtk4 \
             --nofollow-import-to=pyglossary.ui.ui_slint \
@@ -170,6 +171,7 @@ jobs:
             --noinclude-data-files='pyglossary/*.sh' \
             --noinclude-data-files='pyglossary/*.DS_Store' \
             --noinclude-data-files='pyglossary/*/.ruff_cache/*' \
+            --noinclude-data-files='pyglossary/*.cover*' \
             --noinclude-data-files='pyglossary/ui/ui_slint/*.png' \
             --include-data-files=about=about \
             --include-module=_json \
