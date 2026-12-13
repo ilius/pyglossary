@@ -83,6 +83,32 @@ def install_packages() -> None:
 	run(command)
 
 
+def remove_ignored_files(src_dir: Path) -> None:
+	"""Drop files that Git ignores (for example ``doc/releases/dev.md``)."""
+	result = subprocess.run(
+		[
+			"git",
+			"-C",
+			str(ROOT_DIR),
+			"ls-files",
+			"--others",
+			"--ignored",
+			"--exclude-standard",
+			"--",
+			*SOURCE_ITEMS,
+		],
+		check=True,
+		capture_output=True,
+		text=True,
+	)
+	for line in result.stdout.splitlines():
+		path = src_dir / line
+		if path.is_dir():
+			shutil.rmtree(path)
+		elif path.exists() or path.is_symlink():
+			path.unlink()
+
+
 def prepare_source(build_dir: Path, ui: str) -> Path:
 	src_dir = build_dir / "src"
 	src_dir.mkdir()
@@ -95,6 +121,8 @@ def prepare_source(build_dir: Path, ui: str) -> Path:
 			shutil.copytree(src, dst, symlinks=True)
 		else:
 			shutil.copy2(src, dst)
+
+	remove_ignored_files(src_dir)
 
 	shared_dir = ROOT_DIR / "pkg" / "debian"
 	packaging_dir = ROOT_DIR / "pkg" / f"debian-{ui}"
