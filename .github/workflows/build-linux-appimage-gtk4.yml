@@ -190,11 +190,11 @@ jobs:
 
           DIST_PATH="${DIST_DIR}/${APPNAME}.dist"
           APPDIR="$RUNNER_TEMP/${APPNAME}.AppDir"
-          ICON="$APPDIR/${APPNAME}.png"
           ARCH="${{ matrix.arch }}"
 
           test -x "${DIST_PATH}/${APPNAME}"
           test -f res/pyglossary.png
+          test -f pkg/pyglossary-appimage.desktop
 
           rm -rf "$APPDIR"
           mkdir -p "$APPDIR/usr/bin"
@@ -211,19 +211,11 @@ jobs:
             fi
           done
 
-          cp res/pyglossary.png "$ICON"
-
-          cat > "$APPDIR/${APPNAME}.desktop" <<DESKTOP
-          [Desktop Entry]
-          Version=1.0
-          Type=Application
-          Name=PyGlossary (Gtk4)
-          Comment=Dictionary and glossary conversion tool
-          Exec=${APPNAME}
-          Icon=${APPNAME}
-          Terminal=false
-          Categories=Office;Utility;
-          DESKTOP
+          cp res/pyglossary.png "$APPDIR/pyglossary.png"
+          cp pkg/pyglossary-appimage.desktop "$APPDIR/pyglossary.desktop"
+          # linuxdeploy creates the AppRun symlink from the desktop Exec entry,
+          # so it has to name the frozen application executable here.
+          sed -i "s|^Exec=.*|Exec=${APPNAME}|" "$APPDIR/pyglossary.desktop"
 
           # linuxdeploy's GTK plugin bundles GTK4 modules, GSettings schemas,
           # typelibs, pixbuf loaders and sets the matching runtime env vars in
@@ -258,8 +250,8 @@ jobs:
           DEPLOY_GTK_VERSION=4 APPIMAGE_EXTRACT_AND_RUN=1 \
             "$LINUXDEPLOY" --appdir "$APPDIR" \
               --executable "$APPDIR/usr/bin/$APPNAME" \
-              --desktop-file "$APPDIR/${APPNAME}.desktop" \
-              --icon-file "$ICON" \
+              --desktop-file "$APPDIR/pyglossary.desktop" \
+              --icon-file "$APPDIR/pyglossary.png" \
               --library "$GTK_LIBRARY" \
               --library "$GIREPOSITORY_LIBRARY" \
               --plugin gtk
