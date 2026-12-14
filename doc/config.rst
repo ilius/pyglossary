@@ -157,6 +157,11 @@ Configuration Parameters
      - str
      - ``""``
      - Slint UI: widget style/theme, empty means system default (applied on next launch)
+   * - ``ui.tk.theme``
+     -
+     - str
+     - ``""``
+     - Tkinter: ttk theme, empty means system default, see https://wiki.tcl-lang.org/page/List+of+ttk+Themes
    * - ``ui.tk.progressbar.color.fill``
      -
      - str

@@ -36,6 +36,7 @@ from pyglossary.ui.base import (
 from pyglossary.ui.version import getAboutHeader
 
 from .utils import (
+	getThemeColors,
 	newLabelWithImage,
 	newReadOnlyText,
 )
@@ -58,6 +59,7 @@ class VerticalNotebook(ttk.Frame):
 		ttk.Frame.__init__(self, parent, **kwargs)
 		self.rowconfigure(0, weight=1)
 		self.columnconfigure(2, weight=1)
+		self._style = ttk.Style(self)
 		# scrollable tabs
 		self._listbox = tk.Listbox(
 			self,
@@ -67,7 +69,7 @@ class VerticalNotebook(ttk.Frame):
 			justify="center",
 			font=font,
 		)
-		self._listbox.configure()
+		self._apply_theme()
 
 		# list of widgets associated with the tabs
 		self._tabs = []
@@ -76,7 +78,24 @@ class VerticalNotebook(ttk.Frame):
 		self._listbox.grid(row=0, column=1, sticky="ns")
 		# binding to display the selected tab
 		self._listbox.bind("<<ListboxSelect>>", self._on_listbox_select)
+		# ttk widgets receive this event when the configured theme is applied
+		self.bind("<<ThemeChanged>>", self._on_theme_changed)
 		self._maxWidth = 0
+
+	def _apply_theme(self) -> None:
+		"""Match the tk Listbox colors to the active ttk theme."""
+		colors = getThemeColors(self._style)
+		self._listbox.configure(
+			background=colors["frameBackground"],
+			foreground=colors["frameForeground"],
+			selectbackground=colors["selectBackground"],
+			selectforeground=colors["selectForeground"],
+			highlightbackground=colors["frameBackground"],
+			highlightcolor=colors["selectBackground"],
+		)
+
+	def _on_theme_changed(self, _event: tk.Event | None = None) -> None:
+		self._apply_theme()
 
 	# add tab
 	def add(self, widget: tk.Widget, text: str) -> None:
