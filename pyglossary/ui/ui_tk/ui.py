@@ -46,6 +46,7 @@ from .info import PreConvertInfoDialog
 from .log_handler import TkTextLogHandler
 from .progressbar import ProgressBar
 from .utils import (
+	apply_theme,
 	centerWindow,
 	decodeGeometry,
 	encodeLocation,
@@ -739,6 +740,7 @@ class UI(tk.Frame, UIBase):
 	) -> None:
 		config = config or {}
 		self.config = config
+		apply_theme(ttk.Style(), config.get("ui.tk.theme", ""))
 
 		if inputFilename:
 			self.entryInputConvert.insert(0, abspath2(inputFilename))
