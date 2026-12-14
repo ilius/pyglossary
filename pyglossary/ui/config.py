@@ -162,6 +162,13 @@ configDefDict: dict[str, Option] = {
 		" (applied on next launch)",
 	),
 	# Tkinter
+	"ui.tk.theme": StrOption(
+		hasFlag=False,
+		comment=(
+			"Tkinter: ttk theme, empty means system default"
+			" (see ttk.Style().theme_names())"
+		),
+	),
 	"ui.tk.progressbar.color.fill": StrOption(
 		hasFlag=False,
 		comment="Tkinter: progressbar fill color",

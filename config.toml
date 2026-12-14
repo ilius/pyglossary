@@ -40,6 +40,9 @@ color = -1
 [ui.slint]
 theme = ""
 
+[ui.tk]
+theme = ""
+
 [ui.tk.progressbar]
 font = "Sans"
 
