@@ -23,6 +23,7 @@ backend modules.
 
 from __future__ import annotations
 
+import logging
 import tkinter as tk
 from tkinter import ttk
 from typing import TYPE_CHECKING, Any
@@ -33,6 +34,7 @@ if TYPE_CHECKING:
 	from collections.abc import Callable
 
 __all__ = [
+	"apply_theme",
 	"centerWindow",
 	"decodeGeometry",
 	"encodeGeometry",
@@ -43,6 +45,49 @@ __all__ = [
 	"set_window_icon",
 	"showConfirmation",
 ]
+
+log = logging.getLogger("pyglossary")
+
+
+def apply_theme(style: ttk.Style, theme_name: str) -> str | None:
+	"""Apply a ttk theme by name, warning on unknown names."""
+	theme_name = theme_name.strip()
+	if not theme_name:
+		return None
+	try:
+		style.theme_use(theme_name)
+	except tk.TclError:
+		log.warning(
+			"unknown Tk theme %r; available: %s",
+			theme_name,
+			", ".join(style.theme_names()),
+		)
+		return None
+	return theme_name
+
+
+def getThemeColors(style: ttk.Style) -> dict[str, str]:
+	"""Return frame, content and selection colors for the active ttk theme."""
+
+	def lookup(styleName: str, option: str, state: list[str] | None = None) -> str:
+		return style.lookup(styleName, option, state) or ""
+
+	frameBackground = lookup("TFrame", "background") or lookup(".", "background")
+	frameForeground = lookup("TLabel", "foreground") or lookup(".", "foreground")
+	contentBackground = lookup("Treeview", "background") or frameBackground
+	contentForeground = lookup("Treeview", "foreground") or frameForeground
+	return {
+		"frameBackground": frameBackground,
+		"frameForeground": frameForeground,
+		"contentBackground": contentBackground,
+		"contentForeground": contentForeground,
+		"selectBackground": (
+			lookup("Treeview", "background", ["selected"]) or contentBackground
+		),
+		"selectForeground": (
+			lookup("Treeview", "foreground", ["selected"]) or contentForeground
+		),
+	}
 
 
 def set_window_icon(window: tk.Toplevel) -> None:
@@ -136,6 +181,22 @@ def newReadOnlyText(
 	)
 	widget.insert(1.0, text)
 	widget.pack()
+	style = ttk.Style(parent)
+
+	def applyTheme(_event: tk.Event | None = None) -> None:
+		colors = getThemeColors(style)
+		widget.configure(
+			background=colors["contentBackground"],
+			foreground=colors["contentForeground"],
+			selectbackground=colors["selectBackground"],
+			selectforeground=colors["selectForeground"],
+			insertbackground=colors["contentForeground"],
+			highlightbackground=colors["contentBackground"],
+		)
+
+	applyTheme()
+	# ttk widgets receive this event when the configured theme is applied
+	parent.bind("<<ThemeChanged>>", applyTheme, add="+")
 
 	# widget.bind("<Key>", lambda e: break)
 	widget.configure(state=tk.DISABLED)
