@@ -194,6 +194,7 @@ jobs:
 
           test -x "${DIST_PATH}/${APPNAME}"
           test -f res/pyglossary.png
+          test -f pkg/pyglossary-appimage.desktop
 
           rm -rf "$APPDIR"
           mkdir -p \
@@ -218,18 +219,7 @@ jobs:
             "$APPDIR/usr/share/icons/hicolor/64x64/apps/pyglossary.png"
           ln -s pyglossary.png "$APPDIR/.DirIcon"
 
-          cat > "$APPDIR/pyglossary.desktop" <<'DESKTOP'
-          [Desktop Entry]
-          Version=1.0
-          Type=Application
-          Name=PyGlossary (Qt6)
-          Comment=Dictionary and glossary conversion tool
-          Exec=AppRun
-          Icon=pyglossary
-          Terminal=false
-          StartupWMClass=pyglossary
-          Categories=Office;Utility;
-          DESKTOP
+          cp pkg/pyglossary-appimage.desktop "$APPDIR/pyglossary.desktop"
           cp "$APPDIR/pyglossary.desktop" \
             "$APPDIR/usr/share/applications/pyglossary.desktop"
 
