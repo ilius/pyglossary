@@ -136,7 +136,7 @@ def defineFlags(parser: argparse.ArgumentParser, config: ConfigType) -> None:
 		nargs=0,
 		const="gtk3",
 		default=None,
-		help="use Gtk4-based user interface",
+		help="use Gtk3-based user interface",
 	)
 	parser.add_argument(
 		"--gtk4",
