@@ -7,6 +7,7 @@ builds a ``ConfigType`` instance from parsed ``argparse`` results.
 
 from __future__ import annotations
 
+import argparse
 import os
 from typing import TYPE_CHECKING, Any
 
@@ -15,12 +16,52 @@ from .config import configDefDict
 from .option_ui import registerConfigOption
 
 if TYPE_CHECKING:
-	import argparse
 	import logging
 
 	from pyglossary.stubs.config_types import ConfigType
 
-__all__ = ["configFromArgs", "defineFlags", "validateFlags"]
+__all__ = ["UIAction", "configFromArgs", "defineFlags", "validateFlags"]
+
+
+class UIAction(argparse.Action):
+	"""Store the selected UI and record every UI flag passed on the command line."""
+
+	def __init__(
+		self,
+		option_strings: str | list[str],
+		dest: str,
+		nargs: int | None = None,
+		const: Any = None,
+		**kwargs: Any,
+	) -> None:
+		if isinstance(option_strings, str):
+			option_strings = [option_strings]
+		super().__init__(
+			option_strings=option_strings,
+			dest=dest,
+			nargs=nargs,
+			const=const,
+			**kwargs,
+		)
+
+	def __call__(
+		self,
+		_parser: argparse.ArgumentParser,
+		namespace: argparse.Namespace,
+		values: Any,
+		option_string: str | None = None,
+	) -> None:
+		uiFlags = getattr(namespace, "uiFlags", None)
+		if uiFlags is None:
+			uiFlags = []
+			namespace.uiFlags = uiFlags
+		option = option_string or self.option_strings[0]
+		if self.nargs == 0:
+			uiFlags.append(option)
+			setattr(namespace, self.dest, self.const)
+			return
+		uiFlags.append(f"{option}={values}")
+		setattr(namespace, self.dest, values)
 
 
 def defineFlags(parser: argparse.ArgumentParser, config: ConfigType) -> None:
@@ -52,6 +93,7 @@ def defineFlags(parser: argparse.ArgumentParser, config: ConfigType) -> None:
 		"-u",
 		"--ui",
 		dest="ui_type",
+		action=UIAction,
 		default=os.getenv("PYGLOSSARY_DEFAULT_UI", "auto"),
 		choices=(
 			"cmd",
@@ -72,7 +114,8 @@ def defineFlags(parser: argparse.ArgumentParser, config: ConfigType) -> None:
 	parser.add_argument(
 		"--cmd",
 		dest="ui_type",
-		action="store_const",
+		action=UIAction,
+		nargs=0,
 		const="cmd",
 		default=None,
 		help="use command-line user interface",
@@ -80,7 +123,8 @@ def defineFlags(parser: argparse.ArgumentParser, config: ConfigType) -> None:
 	parser.add_argument(
 		"--gtk",
 		dest="ui_type",
-		action="store_const",
+		action=UIAction,
+		nargs=0,
 		const="gtk",
 		default=None,
 		help="use Gtk-based user interface",
@@ -88,7 +132,8 @@ def defineFlags(parser: argparse.ArgumentParser, config: ConfigType) -> None:
 	parser.add_argument(
 		"--gtk3",
 		dest="ui_type",
-		action="store_const",
+		action=UIAction,
+		nargs=0,
 		const="gtk3",
 		default=None,
 		help="use Gtk4-based user interface",
@@ -96,7 +141,8 @@ def defineFlags(parser: argparse.ArgumentParser, config: ConfigType) -> None:
 	parser.add_argument(
 		"--gtk4",
 		dest="ui_type",
-		action="store_const",
+		action=UIAction,
+		nargs=0,
 		const="gtk4",
 		default=None,
 		help="use Gtk4-based user interface",
@@ -104,7 +150,8 @@ def defineFlags(parser: argparse.ArgumentParser, config: ConfigType) -> None:
 	parser.add_argument(
 		"--qt",
 		dest="ui_type",
-		action="store_const",
+		action=UIAction,
+		nargs=0,
 		const="qt",
 		default=None,
 		help="use Qt 6 wizard user interface (same as --ui=qt)",
@@ -112,7 +159,8 @@ def defineFlags(parser: argparse.ArgumentParser, config: ConfigType) -> None:
 	parser.add_argument(
 		"--qt6",
 		dest="ui_type",
-		action="store_const",
+		action=UIAction,
+		nargs=0,
 		const="qt6",
 		default=None,
 		help="use Qt 6 wizard user interface (same as --ui=qt6)",
@@ -120,7 +168,8 @@ def defineFlags(parser: argparse.ArgumentParser, config: ConfigType) -> None:
 	parser.add_argument(
 		"--wx",
 		dest="ui_type",
-		action="store_const",
+		action=UIAction,
+		nargs=0,
 		const="wx",
 		default=None,
 		help="use wxPython wizard user interface (same as --ui=wx)",
@@ -128,7 +177,8 @@ def defineFlags(parser: argparse.ArgumentParser, config: ConfigType) -> None:
 	parser.add_argument(
 		"--tk",
 		dest="ui_type",
-		action="store_const",
+		action=UIAction,
+		nargs=0,
 		const="tk",
 		default=None,
 		help="use Tkinter-based user interface",
@@ -136,7 +186,8 @@ def defineFlags(parser: argparse.ArgumentParser, config: ConfigType) -> None:
 	parser.add_argument(
 		"--tkw",
 		dest="ui_type",
-		action="store_const",
+		action=UIAction,
+		nargs=0,
 		const="tk_wizard",
 		default=None,
 		help="use Tkinter-based user interface",
@@ -144,7 +195,8 @@ def defineFlags(parser: argparse.ArgumentParser, config: ConfigType) -> None:
 	parser.add_argument(
 		"--web",
 		dest="ui_type",
-		action="store_const",
+		action=UIAction,
+		nargs=0,
 		const="web",
 		default=None,
 		help="use web browser interface",
@@ -152,7 +204,8 @@ def defineFlags(parser: argparse.ArgumentParser, config: ConfigType) -> None:
 	parser.add_argument(
 		"--slint",
 		dest="ui_type",
-		action="store_const",
+		action=UIAction,
+		nargs=0,
 		const="slint",
 		default=None,
 		help="use Slint-based user interface",
@@ -356,6 +409,11 @@ def defineFlags(parser: argparse.ArgumentParser, config: ConfigType) -> None:
 
 def validateFlags(args: argparse.Namespace, log: logging.Logger) -> bool:
 	from pyglossary.sort_keys import lookupSortKey, namedSortKeyList
+
+	uiFlags = getattr(args, "uiFlags", None)
+	if uiFlags and len(uiFlags) > 1:
+		log.critical(f"Conflicting UI flags: {' and '.join(uiFlags)}")
+		return False
 
 	for param1, param2 in UIBase.conflictingParams:
 		if getattr(args, param1) and getattr(args, param2):

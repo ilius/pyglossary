@@ -97,6 +97,19 @@ class TestMainNoExit(unittest.TestCase):
 				returnCode, _stdout, _stderr = self.runMain(*argv)
 				self.assertEqual(returnCode, 2)
 
+	def test_conflicting_ui_flags_return_two(self) -> None:
+		cases = [
+			("--ui=gtk", "--ui=qt"),
+			("--qt", "--gtk"),
+			("-u", "gtk", "--slint"),
+			("--cmd", "--web"),
+		]
+		for argv in cases:
+			with self.subTest(argv=argv):
+				returnCode, _stdout, stderr = self.runMain(*argv)
+				self.assertEqual(returnCode, 2)
+				self.assertIn("Conflicting UI flags", stderr)
+
 	def test_malformed_options_return_two(self) -> None:
 		cases = [
 			("--read-options", "no_equals"),
