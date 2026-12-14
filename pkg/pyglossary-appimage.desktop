@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=PyGlossary
+GenericName=Glossary Converter
+Comment=Dictionary / glossary conversion tool
+Icon=pyglossary
+Exec=AppRun
+Terminal=false
+Categories=Education;Office;
+Keywords=glossary;dictionary;converter;
+StartupNotify=true
+StartupWMClass=pyglossary
+X-GNOME-FullName=Glossary Converter
