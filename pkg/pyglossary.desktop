@@ -1,13 +1,15 @@
 #!/usr/bin/env xdg-open
 [Desktop Entry]
+Type=Application
+Version=1.0
 Name=PyGlossary
 GenericName=Glossary Converter
-Comment=Working on glossaries
+Comment=Dictionary / glossary conversion tool
+Icon=pyglossary
 Exec=pyglossary
 Terminal=false
-Type=Application
+Categories=Education;Office;
+Keywords=glossary;dictionary;converter;
 StartupNotify=true
 StartupWMClass=pyglossary
-Icon=pyglossary
-Categories=Education;
 X-GNOME-FullName=Glossary Converter
