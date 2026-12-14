@@ -166,7 +166,7 @@ configDefDict: dict[str, Option] = {
 		hasFlag=False,
 		comment=(
 			"Tkinter: ttk theme, empty means system default"
-			" (see ttk.Style().theme_names())"
+			", see https://wiki.tcl-lang.org/page/List+of+ttk+Themes"
 		),
 	),
 	"ui.tk.progressbar.color.fill": StrOption(

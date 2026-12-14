@@ -17,3 +17,11 @@ theme = "clam"
 ```
 
 An empty value uses the system default.
+
+See [this page](https://wiki.tcl-lang.org/page/List+of+ttk+Themes) for a complete list of built-in and external themes.
+
+To see the existing themes on your system, run
+
+```sh
+python3 -c 'import tkinter.ttk as ttk;print(ttk.Style().theme_names())'
+```
