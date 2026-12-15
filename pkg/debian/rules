@@ -46,7 +46,6 @@ override_dh_auto_install:
 	install -d debian/$(PACKAGE)/usr/share/doc/pyglossary
 	cp -a doc/. debian/$(PACKAGE)/usr/share/doc/pyglossary/
 	cp README.md debian/$(PACKAGE)/usr/share/doc/pyglossary/
-	rm -f debian/$(PACKAGE)/usr/share/doc/pyglossary/releases/dev.md
 
 # Keep the documentation and release notes uncompressed so the Debian
 # changelog can point at the exact installed paths and relative links work.
