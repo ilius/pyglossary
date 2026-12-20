@@ -52,7 +52,7 @@ Web interface
 | Format | | Extension | Read | Write |
 | ------ | :-: | :-------: | :--: | :---: |
 | [Aard 2 (slob)](./doc/p/aard2_slob.md) | 🔢 | .slob | ✅ | ✅ |
-| [AppleDict Binary](./doc/p/appledict_bin.md) | 📁 | .dictionary | ✅ | ❌ |
+| [AppleDict Binary](./doc/p/appledict_bin.md) | 📁 | .dictionary | ✅ | |
 | [AppleDict Source](./doc/p/appledict.md) | 📁 | | ✅ | ✅ |
 | [Babylon BGL](./doc/p/babylon_bgl.md) | 🔢 | .bgl | ✅ | ✅ |
 | [CSV](./doc/p/csv.md) | 📝 | .csv | ✅ | ✅ |
@@ -70,10 +70,10 @@ Web interface
 | [Kobo E-Reader Dictfile](./doc/p/kobo_dictfile.md) | 📝 | .df | ✅ | ✅ |
 | [Lingoes Source](./doc/p/lingoes_ldf.md) | 📝 | .ldf | ✅ | ✅ |
 | [Mobipocket E-Book](./doc/p/mobi.md) | 🔢 | .mobi | ❌ | ✅ |
-| [Octopus MDict](./doc/p/octopus_mdict.md) | 🔢 | .mdx | ✅ | ❌ |
+| [Octopus MDict](./doc/p/octopus_mdict.md) | 🔢 | .mdx | ✅ | |
 | [PocketBook SDIC](./doc/p/pocketbook_sdic.md) | 🔢 | .dic | ❌ | ✅ |
 | [QuickDic version 6](./doc/p/quickdic6.md) | 🔢 | .quickdic | ✅ | ✅ |
-| [SQL](./doc/p/sql.md) | 📝 | .sql | ❌ | ✅ |
+| [SQL](./doc/p/sql.md) | 📝 | .sql | | ✅ |
 | [StarDict](./doc/p/stardict.md) | 📁 | (📝.ifo) | ✅ | ✅ |
 | [StarDict Textual File](./doc/p/stardict_textual.md) | 📝 | (.xml) | ✅ | ✅ |
 | [Tabfile](./doc/p/tabfile.md) | 📝 | .txt, .tab | ✅ | ✅ |
