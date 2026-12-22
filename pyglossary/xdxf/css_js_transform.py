@@ -135,7 +135,7 @@ class XdxfTransformer:
 				child = child.rstrip("\n")
 				trail = True
 			if not hasPrev:
-				child = child.lstrip()
+				child = child.lstrip(" \t\r\n\f\v")
 		elif child.startswith("\n") and hasPrev:
 			# child = child.lstrip()
 			addSep()

@@ -58,4 +58,7 @@ optionsProp: dict[str, Option] = {
 		maxim=10000,
 		step=10,
 	),
+	"tag_brackets": BoolOption(
+		comment="Show brackets around usage/label tags (HTML and XDXF only)",
+	),
 }

@@ -307,7 +307,7 @@ class XdxfTransformer:
 	def _onText(self, text: str) -> None:
 		item = self._stack[-1]
 		if item.lastBlock:
-			text = text.lstrip()
+			text = text.lstrip(" \t\r\n\f\v")
 		if text.startswith("\n"):
 			self._writeSep(item.tag)
 			text = text.lstrip("\n")

@@ -1000,6 +1000,11 @@
 				"minim": 0,
 				"maxim": 10000,
 				"step": 10
+			},
+			"tag_brackets": {
+				"class": "BoolOption",
+				"type": "bool",
+				"comment": "Show brackets around usage/label tags (HTML and XDXF only)"
 			}
 		},
 		"canRead": true,
@@ -1014,7 +1019,8 @@
 			"gram_color": "green",
 			"usage_color": "green",
 			"label_color": "darkblue",
-			"example_padding": 10
+			"example_padding": 10,
+			"tag_brackets": true
 		},
 		"readDepends": {
 			"lxml": "lxml"
