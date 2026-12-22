@@ -15,6 +15,8 @@ from pyglossary.glossary_v2 import ConvertArgs, Glossary
 try:
 	from libzim.reader import Archive
 except ModuleNotFoundError:
+	if os.environ.get("CI"):
+		raise
 	Archive = None
 
 
@@ -29,8 +31,9 @@ class TestGlossaryZimRead(TestGlossaryBase):
 
 	def setUp(self):
 		TestGlossaryBase.setUp(self)
+		if Archive is None:
+			self.skipTest("libzim is not installed")
 
-	@unittest.skipUnless(Archive, "libzim is not installed")
 	def test_convert_zim_txt(self):
 		fname = "9-en-en-zim"
 		self.convert(
@@ -39,7 +42,6 @@ class TestGlossaryZimRead(TestGlossaryBase):
 			compareText=f"{fname}.zim.txt",
 		)
 
-	@unittest.skipUnless(Archive, "libzim is not installed")
 	def test_convert_zim_txt_resources(self):
 		fname = "9-en-en-zim"
 		outputName = f"{fname}-res.txt"
@@ -70,6 +72,8 @@ class TestGlossaryZimWrite(TestGlossaryBase):
 
 	def setUp(self):
 		TestGlossaryBase.setUp(self)
+		if Archive is None:
+			self.skipTest("libzim is not installed")
 
 	@staticmethod
 	def _readTxtHeadwords(filename: str) -> list[str]:
@@ -91,7 +95,6 @@ class TestGlossaryZimWrite(TestGlossaryBase):
 				headwords.append(unquote(path[len("A/") :]))
 		return headwords
 
-	@unittest.skipUnless(Archive, "libzim is not installed")
 	def test_convert_txt_zim_1(self):
 		fname = "100-en-fa"
 		outputFilename = self.newTempFilePath(f"{fname}.zim")
@@ -122,7 +125,6 @@ class TestGlossaryZimWrite(TestGlossaryBase):
 		content = entry.get_item().content.tobytes().decode("utf-8")
 		self.assertIn('href="A/ABO%20system"', content)
 
-	@unittest.skipUnless(Archive, "libzim is not installed")
 	def test_convert_txt_zim_2_term_title(self):
 		fname = "100-en-fa"
 		outputFilename = self.newTempFilePath(f"{fname}.zim")
@@ -140,7 +142,6 @@ class TestGlossaryZimWrite(TestGlossaryBase):
 		content = entry.get_item().content.tobytes().decode("utf-8")
 		self.assertTrue(content.startswith("<b>a</b><br>"))
 
-	@unittest.skipUnless(Archive, "libzim is not installed")
 	def test_convert_txt_zim_compress_option(self):
 		fname = "100-en-fa"
 		sizes = {}
@@ -160,7 +161,6 @@ class TestGlossaryZimWrite(TestGlossaryBase):
 			self.assertIn("indefinite article", content.tobytes().decode("utf-8"))
 		self.assertGreater(sizes[False], sizes[True])
 
-	@unittest.skipUnless(Archive, "libzim is not installed")
 	def test_convert_bword_links_percent_encoded_and_fragment(self):
 		inputFilename = self.newTempFilePath("zim-bword-links.txt")
 		with open(inputFilename, mode="w", encoding="utf-8") as file:
@@ -182,7 +182,6 @@ class TestGlossaryZimWrite(TestGlossaryBase):
 			content.tobytes().decode("utf-8"),
 		)
 
-	@unittest.skipUnless(Archive, "libzim is not installed")
 	def test_convert_txt_zim_sort_ignored(self):
 		fname = "100-en-fa"
 
@@ -209,7 +208,6 @@ class TestGlossaryZimWrite(TestGlossaryBase):
 		self.assertEqual(plainPaths, sortedPaths)
 		self.assertEqual(sortedPaths, sorted(sortedPaths, key=lambda p: p.encode()))
 
-	@unittest.skipUnless(Archive, "libzim is not installed")
 	def test_convert_txt_zim_random_input_order(self):
 		# ASCII-only terms: ZIM sorts by percent-encoded path, which
 		# matches plain code point order for these.
@@ -249,7 +247,6 @@ class TestGlossaryZimWrite(TestGlossaryBase):
 				msg=f"{seed=}",
 			)
 
-	@unittest.skipUnless(Archive, "libzim is not installed")
 	def test_sort_key_zim_matches_zim_order(self):
 		# This fixture has no duplicate headwords or alternate terms.
 		fname = "100-en-de-v4"
@@ -296,7 +293,6 @@ class TestGlossaryZimWrite(TestGlossaryBase):
 		finally:
 			del os.environ["NO_SQLITE"]
 
-	@unittest.skipUnless(Archive, "libzim is not installed")
 	def test_convert_txt_zim_txt_matches_zim_sort_key(self):
 		# This fixture has no duplicate headwords or alternate terms.
 		fname = "100-en-de-v4"
