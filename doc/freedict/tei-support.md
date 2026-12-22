@@ -147,7 +147,7 @@ A single item is written inline; two or more items become a list.
 | Line break | `<br>` | newline | `<br/>` |
 | Link with target | `<a href>`; `entry://` links get `class="kref"`, other schemes get `class="external"` | `[text](url)` | `<kref k="...">` for `entry://`, otherwise `<iref href="...">` |
 | Link without target | `entry://` + link text | `entry://` + link text | `entry://` + link text |
-| Usage/label badge | `<span class="usage|label">[text]</span>` with a colored background | `**[text]**` | `<c class="usage|label" c="color">[text]</c>` |
+| Usage/label badge | `<span class="usage|label">[text]</span>` with a colored background; `tag_brackets = False` uses non-breaking spaces instead of brackets | `**[text]**` | `<c class="usage|label" c="color">[text]</c>`; `tag_brackets = False` uses non-breaking spaces instead of brackets |
 | Grammar word | `<font class="grammar">text</font>` | `*text*` | `<gr>text</gr>` |
 | Definition | `<span class="def">...</span>` | transparent span | `<span class="def">...</span>` |
 | Note | `<div class="note">...</div>` | block in order | `<div class="note">...</div>` |
@@ -172,6 +172,12 @@ The HTML and XDXF tag rendering uses `usage_color` and `label_color`, and the
 HTML pronunciation and grammar use `pron_color` and `gram_color`. The HTML
 example block uses `example_padding` (in pixels) as vertical padding. Markdown
 ignores the color options.
+
+The `tag_brackets` option controls the brackets around usage/label tags in HTML
+and XDXF output. It defaults to `True` (for example `[US informal]`); setting it
+to `False` replaces the brackets with non-breaking spaces inside the colored background
+(` US informal `). Markdown output is not affected and always keeps the
+brackets.
 
 ## Metadata
 

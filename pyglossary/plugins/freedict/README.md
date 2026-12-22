@@ -114,7 +114,7 @@ usage tags share the line of its first translation; the formatter only sees
 | `Text` | `text` | written as-is | written as-is | XML-escaped text |
 | `LineBreak` | – | `<br>` | line break | `<br/>` |
 | `Link` | `target`, `children` | `<a href="...">`; `entry://` targets get `class="kref"`, external URLs get `class="external"`; missing targets become `entry://text` | `[text](url)` | `<kref k="...">` for `entry://` targets, otherwise `<iref href="...">` |
-| `Tag` | `kind`, `children` | `<span class="usage" style="...">[children]</span>` or `class="label"`, colored by option | `**children**` | `<c c="...">[children]</c>`, colored by usage/label option |
+| `Tag` | `kind`, `children` | `<span class="usage" style="...">[children]</span>` or `class="label"`, colored by option; `tag_brackets = False` replaces the brackets with non-breaking spaces | `**children**` | `<c c="...">[children]</c>`, colored by usage/label option; `tag_brackets = False` replaces the brackets with non-breaking spaces |
 | `Grammar` | `text` | `<font class="grammar" color="...">text</font>` | `*text*` | `<gr>text</gr>` |
 | `InlineElement` | `tag`, `attrib`, `children` | element opened with the given tag/attributes | `<p>` adds paragraph breaks; `<div>`/`<span>` are transparent | `<p>`/`<div>` become block lines, `<span>` keeps its attributes |
 | `Block` | `attrib`, `children` | `<div>` with attributes; layout marks translations, notes, related and xref blocks with their own class | children in order | block line; attributes keep a `<div>` wrapper |
@@ -256,6 +256,7 @@ layer reads the options it needs:
 | `usage_color` | `green` | formatter (usage tag background) |
 | `label_color` | `darkblue` | formatter (label tag background) |
 | `example_padding` | `10` | formatter (example block padding, in px) |
+| `tag_brackets` | `True` | HTML and XDXF formatters (brackets around usage/label tags; `False` uses spaces instead; ignored by Markdown) |
 
 Included readers receive the same options through `Reader._copyOptionsTo`.
 

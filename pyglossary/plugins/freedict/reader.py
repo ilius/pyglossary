@@ -64,6 +64,7 @@ class Reader:
 	_usage_color: str = "green"
 	_label_color: str = "darkblue"
 	_example_padding: int = 10
+	_tag_brackets: bool = True
 
 	def _newFormatter(self) -> HtmlFormatter | MdFormatter | XdxfFormatter:
 		if self._defiFormat == "m":
@@ -83,6 +84,7 @@ class Reader:
 		other._usage_color = self._usage_color
 		other._label_color = self._label_color
 		other._example_padding = self._example_padding
+		other._tag_brackets = self._tag_brackets
 
 	def getEntryByElem(
 		self,

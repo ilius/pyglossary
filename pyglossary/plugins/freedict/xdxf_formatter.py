@@ -55,6 +55,10 @@ class XdxfFormatter(Formatter):
 	def _label_color(self) -> str:
 		return self._owner._label_color
 
+	@property
+	def _tag_brackets(self) -> bool:
+		return self._owner._tag_brackets
+
 	def formatDocument(self, document: Sequence[Node]) -> str:
 		self._parts = []
 		self._writeNodes(document)
@@ -99,12 +103,13 @@ class XdxfFormatter(Formatter):
 	def _writeTag(self, tag: Tag) -> None:
 		color = self._label_color if tag.kind == "label" else self._usage_color
 		classAttr = f" class={quoteattr(tag.kind)}"
+		open_, close = ("[", "]") if self._tag_brackets else ("\xa0", "\xa0")
 		if color:
-			self._write(f"<c{classAttr} c={quoteattr(color)}>[")
+			self._write(f"<c{classAttr} c={quoteattr(color)}>{open_}")
 		else:
-			self._write(f"<c{classAttr}>[")
+			self._write(f"<c{classAttr}>{open_}")
 		self._writeNodes(tag.children)
-		self._write("]</c>")
+		self._write(f"{close}</c>")
 
 	def _writeGrammar(self, grammar: Grammar) -> None:
 		self._write("<gr>")

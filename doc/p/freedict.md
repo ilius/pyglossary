@@ -34,6 +34,7 @@ To update, modify plugins/freedict/__init__.py file, then run ./scripts/gen
 | usage_color | `green` | str | Usage label color |
 | label_color | `darkblue` | str | Label color |
 | example_padding | `10` | int | Padding for examples (in px) |
+| tag_brackets | `True` | bool | Show brackets around usage/label tags (HTML and XDXF only) |
 
 ### Dependencies for reading
 

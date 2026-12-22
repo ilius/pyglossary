@@ -75,6 +75,10 @@ class HtmlFormatter(Formatter):
 	def _example_padding(self) -> int:
 		return self._owner._example_padding
 
+	@property
+	def _tag_brackets(self) -> bool:
+		return self._owner._tag_brackets
+
 	def formatDocument(self, document: Sequence[Node]) -> str:
 		from lxml import etree as ET
 
@@ -113,9 +117,10 @@ class HtmlFormatter(Formatter):
 				"style": style,
 			},
 		):
-			self._hf.write("[")
+			open_, close = ("[", "]") if self._tag_brackets else ("\xa0", "\xa0")
+			self._hf.write(open_)
 			self._writeNodes(tag.children)
-			self._hf.write("]")
+			self._hf.write(close)
 
 	def _writeGrammar(self, grammar: Grammar) -> None:
 		attrib = {"class": self.gramClass}
