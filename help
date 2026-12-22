@@ -99,7 +99,7 @@ PyGlossary is a tool for working with dictionary databases (glossaries)
     not possible when entries must be sorted, so PyGlossary automatically uses indirect mode
     in that case (and ignores --direct).
     These output formats always require sorted entries: StarDict, StarDict (Merge Syns),
-    EPUB-2, EPWING, Yomichan, DictionaryForMIDs.
+    EPUB-2, EPWING, Yomichan.
     Mobipocket E-Book is sorted by default, but you can disable sorting with --no-sort to
     allow direct mode.
 
@@ -134,7 +134,7 @@ PyGlossary is a tool for working with dictionary databases (glossaries)
         --sort-key=NAME       sort key name (default: headword_lower)
         --sort-encoding=ENC   encoding used for sorting (default: utf-8)
     Supported sort key names include: headword, headword_lower, headword_bytes_lower,
-    stardict, ebook, ebook_length3, dicformids, random. Locale-specific sorting is also
+    stardict, ebook, ebook_length3, random. Locale-specific sorting is also
     supported with NAME:LOCALE syntax, for example headword_lower:en_US.
 
 

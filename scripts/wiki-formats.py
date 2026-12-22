@@ -34,7 +34,6 @@ hasIconSet = {
 	"babylon_bgl",
 	"cc_cedict",
 	"csv",
-	"dicformids",
 	"dict_cc",
 	"dict_cc_split",
 	"dsl",

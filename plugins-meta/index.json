@@ -382,23 +382,6 @@
 		]
 	},
 	{
-		"module": "dicformids",
-		"lname": "dicformids",
-		"name": "Dicformids",
-		"description": "DictionaryForMIDs",
-		"extensions": [
-			".mids"
-		],
-		"singleFile": false,
-		"optionsProp": {},
-		"canRead": true,
-		"canWrite": true,
-		"sortOnWrite": "always",
-		"sortKeyName": "dicformids",
-		"readOptions": {},
-		"writeOptions": {}
-	},
-	{
 		"module": "dict_cc",
 		"lname": "dict_cc",
 		"name": "Dictcc",

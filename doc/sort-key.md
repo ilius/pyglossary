@@ -16,7 +16,6 @@ To update, modify plugins/*/__init__.py or pyglossary/sort_keys.py, then run ./s
 | `zim`                  | Zim (libzim path order)   | [Zim (.zim, for Kiwix)](./p/zim.md)                                                     | No              |
 | `ebook`                | E-Book (prefix length: 2) | [EPUB-2 E-Book](./p/epub2.md), [Mobipocket (.mobi) E-Book](./p/mobi.md)                 | No              |
 | `ebook_length3`        | E-Book (prefix length: 3) |                                                                                         | No              |
-| `dicformids`           | DictionaryForMIDs         | [DictionaryForMIDs](./p/dicformids.md)                                                  | No              |
 | `random`               | Random                    |                                                                                         | Yes             |
 
 ## Sort Locale

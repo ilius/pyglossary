@@ -59,7 +59,6 @@ Web interface
 | [DICT.org / Dictd server](./doc/p/dict_org.md) | 📁 | (📝.index) | ✅ | ✅ |
 | [DICT.org / dictfmt source](./doc/p/dict_org_source.md) | 📝 | (.dtxt) | ✅ | ✅ |
 | [dictunformat output file](./doc/p/dictunformat.md) | 📝 | (.dictunformat) | ✅ | |
-| [DictionaryForMIDs](./doc/p/dicformids.md) | 📁 | (📁.mids) | ✅ | ✅ |
 | [DIKT JSON](./doc/p/dikt_json.md) | 📝 | (.json) | | ✅ |
 | [EPUB-2 E-Book](./doc/p/epub2.md) | 📦 | .epub | ❌ | ✅ |
 | [FreeDict](./doc/p/freedict.md) | 📝 | .tei | ✅ | ❌ |
@@ -266,7 +265,6 @@ These output formats always require sorted entries:
 - [EPUB-2](./doc/p/epub2.md)
 - [EPWING](./doc/p/epwing.md)
 - [Yomichan](./doc/p/yomichan.md)
-- [DictionaryForMIDs](./doc/p/dicformids.md)
 
 [Mobipocket E-Book](./doc/p/mobi.md) is sorted by default, but you can disable sorting with
 `--no-sort` to allow direct mode.
