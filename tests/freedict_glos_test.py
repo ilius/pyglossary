@@ -304,6 +304,57 @@ class TestGlossaryFreeDict(TestGlossaryBase):
 		self.assertEqual(entry.defiFormat, "x")
 		self.assertIn('<c class="usage" c="green">[US informal]</c>', entry.defi)
 
+	def test_tag_brackets(self):
+		tei = """<?xml version="1.0" encoding="UTF-8"?>
+<TEI xmlns="http://www.tei-c.org/ns/1.0">
+	<teiHeader>
+		<fileDesc>
+			<titleStmt><title>tag brackets</title></titleStmt>
+			<publicationStmt><p>Synthetic sample for PyGlossary tests</p></publicationStmt>
+			<sourceDesc><p>Synthetic sample for PyGlossary tests</p></sourceDesc>
+		</fileDesc>
+	</teiHeader>
+	<text xml:lang="en"><body><entry>
+		<form><orth>hello</orth></form>
+		<sense>
+			<usg type="label">informal</usg>
+			<def>a greeting</def>
+		</sense>
+	</entry></body></text>
+</TEI>
+"""
+		inputFilename = self.newTempFilePath("inline-tag-brackets.tei")
+		with open(inputFilename, "w", encoding="utf-8") as file:
+			file.write(tei)
+		cases = [
+			("h", True, ">[informal]</span> a greeting"),
+			("h", False, ">\xa0informal\xa0</span> a greeting"),
+			("x", True, '<c class="usage" c="green">[informal]</c> a greeting'),
+			("x", False, '<c class="usage" c="green">\xa0informal\xa0</c> a greeting'),
+			("m", False, "**[informal]** a greeting"),
+		]
+		for defiFormat, tagBrackets, expected in cases:
+			with self.subTest(defiFormat=defiFormat, tagBrackets=tagBrackets):
+				glos = Glossary()
+				try:
+					self.assertTrue(
+						glos.directRead(
+							inputFilename,
+							defiFormat=defiFormat,
+							tag_brackets=tagBrackets,
+						),
+					)
+					entry = next(iter(glos))
+					self.assertIn(expected, entry.defi)
+					if defiFormat == "x" and not tagBrackets:
+						from pyglossary.xdxf.py_transform import XdxfTransformer
+
+						html = XdxfTransformer().transformByInnerString(entry.defi)
+						self.assertIn("\xa0informal\xa0</span> a greeting", html)
+				finally:
+					glos.cleanup()
+					glos.clear()
+
 	def test_trans_cit_format_same_entry_twice(self):
 		# Formatting the same entry element twice must give the same output,
 		# and the source <cit> must be left unchanged: the grammar and note

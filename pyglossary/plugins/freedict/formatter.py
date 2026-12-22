@@ -46,6 +46,7 @@ class FormatterOwner(Protocol):
 	_usage_color: str
 	_label_color: str
 	_example_padding: int
+	_tag_brackets: bool
 
 
 class Formatter:
