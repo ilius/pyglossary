@@ -276,22 +276,18 @@ class TestGlossaryZimWrite(TestGlossaryBase):
 				msg=f"{sqlite=}",
 			)
 
-		os.environ["NO_SQLITE"] = "1"
-		try:
-			outputName = f"{fname}-sort-key-nosqlite.txt"
-			self.convert(
-				f"{fname}.txt",
-				outputName,
-				sort=True,
-				sortKeyName="zim",
-				sqlite=False,
-			)
-			self.assertEqual(
-				self._readTxtHeadwords(join(self.tempDir, outputName)),
-				expected,
-			)
-		finally:
-			del os.environ["NO_SQLITE"]
+		outputName = f"{fname}-sort-key-nosqlite.txt"
+		self.convert(
+			f"{fname}.txt",
+			outputName,
+			sort=True,
+			sortKeyName="zim",
+			sqlite=False,
+		)
+		self.assertEqual(
+			self._readTxtHeadwords(join(self.tempDir, outputName)),
+			expected,
+		)
 
 	def test_convert_txt_zim_txt_matches_zim_sort_key(self):
 		# This fixture has no duplicate headwords or alternate terms.

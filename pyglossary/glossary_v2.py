@@ -1117,7 +1117,7 @@ class GlossaryCommon(GlossaryInfo, GlossaryProgress):  # noqa: PLR0904
 			self._switchToSQLite(
 				inputFilename=args.inputFilename,
 			)
-		elif not os.getenv("NO_SQLITE"):
+		else:
 			self._data = self._newInMemorySqEntryList()
 
 		self._data.setSortKey(

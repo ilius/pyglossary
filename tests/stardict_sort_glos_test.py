@@ -1,5 +1,4 @@
 import hashlib
-import os
 import unittest
 
 from glossary_v2_errors_test import TestGlossaryErrorsBase
@@ -89,9 +88,7 @@ class TestGlossaryStarDictSortCustom(TestGlossaryStarDictBase):
 		)
 
 	def test_convert_txt_stardict_enfa_5(self):
-		os.environ["NO_SQLITE"] = "1"
 		self.convert_txt_stardict_enfa("100-en-fa", sqlite=False)
-		del os.environ["NO_SQLITE"]
 
 	def test_write_manual(self):
 		gloss = Glossary()
