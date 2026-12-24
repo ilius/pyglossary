@@ -185,7 +185,7 @@ class GlossaryCommon(GlossaryInfo, GlossaryProgress):  # noqa: PLR0904
 		return SqEntryList(
 			entryToRaw=self._entryToRaw,
 			entryFromRaw=self._entryFromRaw,
-			database="file::memory:",  # or "file::memory:?cache=shared"
+			database=":memory:",
 			create=True,
 		)
 

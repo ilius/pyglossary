@@ -136,7 +136,7 @@ class GlossaryCreator:
 			if isfile(database):
 				os.remove(database)
 		else:
-			database = "file::memory:"
+			database = ":memory:"
 
 		entryList = SqEntryList(
 			entryToRaw=self._glos._entryToRaw,
