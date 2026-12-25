@@ -84,18 +84,19 @@ pattern_bar_us = re.compile(r"((?<!\\)(?:\\\\)*)\\\|")
 
 def _splitByBar(st: str) -> list[str]:
 	"""Split on unescaped ``|``, keeping escape sequences in each part."""
+	if "\\" not in st:
+		return st.split("|")
+	chunks = st.split("|")
 	parts: list[str] = []
-	start = 0
-	i = 0
-	while i < len(st):
-		if st[i] == "\\" and i + 1 < len(st) and st[i + 1] in "\\|":
-			i += 2
-			continue
-		if st[i] == "|":
-			parts.append(st[start:i])
-			start = i + 1
-		i += 1
-	parts.append(st[start:])
+	cur: list[str] = [chunks[0]]
+	for chunk in chunks[1:]:
+		prev = cur[-1]
+		if prev and prev[-1] == "\\" and (len(prev) - len(prev.rstrip("\\"))) & 1:
+			cur.append(chunk)
+		else:
+			parts.append(cur[0] if len(cur) == 1 else "|".join(cur))
+			cur = [chunk]
+	parts.append(cur[0] if len(cur) == 1 else "|".join(cur))
 	return parts
 
 
