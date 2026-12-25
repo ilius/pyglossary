@@ -1,8 +1,12 @@
 import gzip
 import os
+import re
 import unittest
+from os.path import join
 
 from glossary_v2_test import TestGlossaryBase
+
+from pyglossary.glossary_v2 import Glossary
 
 
 class TestGlossaryKobo(TestGlossaryBase):
@@ -63,6 +67,39 @@ class TestGlossaryKobo(TestGlossaryBase):
 			"鱝.html": "538c73d1e664988af8a70175c3159ea53328dd77",
 		}
 		self.convert_txt_kobo("100-ja-en", sha1sumDict)
+
+	def test_write_headword_with_comma(self):
+		glos = self.glos = Glossary()
+		for terms in (
+			["Washington, D.C."],
+			["like father, like son"],
+			["DC", "D.C.", "Washington, D.C."],
+			["愛", "あい"],
+		):
+			glos.addEntry(glos.newEntry(terms, "test", defiFormat="m"))
+		outputFpath = self.newTempFilePath("headword_with_comma.kobo")
+		glos.write(outputFpath, formatName="Kobo")
+
+		def getHeadwords(prefix):
+			fpath = join(outputFpath, f"{prefix}.html")
+			with gzip.open(fpath, "rt", encoding="utf-8") as file:
+				return re.findall('<a name="(.*?)" /><div><b>(.*?)</b>', file.read())
+
+		self.assertEqual(
+			getHeadwords("wa"),
+			[
+				("Washington, D.C.", "Washington, D.C."),
+				("Washington, D.C.", "DC, Washington, D.C."),
+			],
+		)
+		self.assertEqual(
+			getHeadwords("li"),
+			[("like father, like son", "like father, like son")],
+		)
+		self.assertEqual(getHeadwords("dc"), [("DC", "DC")])
+		self.assertEqual(getHeadwords("11"), [("D.C.", "DC, D.C.")])
+		self.assertEqual(getHeadwords("愛"), [("愛", "愛")])
+		self.assertEqual(getHeadwords("アイ"), [("アイ", "愛, あい")])
 
 
 if __name__ == "__main__":

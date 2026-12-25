@@ -153,10 +153,9 @@ class Writer:
 		# or else searching for hiragana-only words won't work
 		# See https://github.com/pgaskin/dictutil/issues/16
 		# and https://github.com/reader-dict/monolingual/issues/2750
-		headword_entry = headword.rsplit(", ", maxsplit=1)[-1]
-		if any(_is_kana(c) for c in headword_entry):
-			return _to_katakana(headword_entry)
-		return headword_entry
+		if any(_is_kana(c) for c in headword):
+			return _to_katakana(headword)
+		return headword
 
 	def _get_terms_by_prefix(self, terms: list[str]) -> dict[str, list[str]]:
 		termsByPrefix: dict[str, list[str]] = {}
@@ -175,8 +174,10 @@ class Writer:
 		rows: list[tuple[str, bytes]] = []
 		for prefix, p_terms in termsByPrefix.items():
 			headword, *variants = p_terms
+			# title is only displayed, headword is what Kobo looks up
+			title = headword
 			if headword != mainHeadword:
-				headword = f"{mainHeadword}, {headword}"
+				title = f"{mainHeadword}, {headword}"
 			rows.append(
 				(
 					prefix,
@@ -184,6 +185,7 @@ class Writer:
 						dumps(
 							(
 								headword,
+								title,
 								variants,
 								defi,
 							),
@@ -233,6 +235,7 @@ class Writer:
 	def _format_html_entry(
 		self,
 		headword: str,
+		title: str,
 		variants: list[str],
 		defi: str,
 	) -> str:
@@ -240,8 +243,8 @@ class Writer:
 		htmlVariants = "".join(
 			f'<variant name="{html.escape(v.strip().lower())}"/>' for v in variants
 		)
-		headword_html = html.escape(headword, quote=False)
-		body = f"<div><b>{headword_html}</b><var>{htmlVariants}</var><br/>{defi}</div>"
+		title_html = html.escape(title, quote=False)
+		body = f"<div><b>{title_html}</b><var>{htmlVariants}</var><br/>{defi}</div>"
 		return f'<w><a name="{headword_entry}" />{body}</w>\n'
 
 	def _write_data_groups(
@@ -253,14 +256,14 @@ class Writer:
 		htmlContents = htmlHeader
 		lastPrefix = ""
 		for prefix, row in data:
-			headword, variants, defi = loads(decompress(row))
+			headword, title, variants, defi = loads(decompress(row))
 			if lastPrefix and prefix != lastPrefix:
 				self._write_group(lastPrefix, htmlContents, groupCounter)
 				htmlContents = htmlHeader
 				groupCounter = 0
 			lastPrefix = prefix
 
-			htmlContents += self._format_html_entry(headword, variants, defi)
+			htmlContents += self._format_html_entry(headword, title, variants, defi)
 			groupCounter += 1
 
 		if groupCounter > 0:
