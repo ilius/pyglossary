@@ -10,6 +10,7 @@ This module is used in plugins.
 
 from __future__ import annotations
 
+import html
 import logging
 import os
 from os.path import isdir
@@ -170,7 +171,9 @@ class TextGlossaryWriter:
 		# if self._glos.alts:  # FIXME
 
 		if self._word_title:
-			defi = self._glos.wordTitleStr(entry.l_term[0]) + defi
+			defi = (
+				self._glos.wordTitleStr(html.escape(entry.l_term[0], quote=False)) + defi
+			)
 
 		if self._termListEncodeFunc is not None:
 			term = self._termListEncodeFunc(entry.l_term)

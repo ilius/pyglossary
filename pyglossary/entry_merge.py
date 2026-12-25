@@ -8,6 +8,7 @@ entry-filter pipeline when ``merge``-style options are enabled.
 
 from __future__ import annotations
 
+import html
 from typing import TYPE_CHECKING
 
 from .entry import Entry
@@ -36,13 +37,18 @@ def xdxf_transform(text: str) -> str:
 
 def getHtmlDefi(entry: EntryType) -> str:
 	if entry.defiFormat == "m":
-		return f"<pre>{entry.defi}</pre>"
+		return f"<pre>{html.escape(entry.defi, quote=False)}</pre>"
 	if entry.defiFormat == "x":
 		return xdxf_transform(entry.defi)
 	# now assume it's html
 	defi = entry.defi
 	if len(entry.l_term) > 1:
-		defi = "".join(f"<b>{term}</b><br/>" for term in entry.l_term) + defi
+		defi = (
+			"".join(
+				f"<b>{html.escape(term, quote=False)}</b><br/>" for term in entry.l_term
+			)
+			+ defi
+		)
 	return defi
 
 

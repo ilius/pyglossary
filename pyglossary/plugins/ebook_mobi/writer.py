@@ -26,6 +26,7 @@ legacy Mobipocket readers.
 
 from __future__ import annotations
 
+import html
 import os
 from datetime import datetime
 from os.path import join, split
@@ -57,6 +58,8 @@ class GroupStateBySize:
 
 	def add(self, entry: EntryType) -> None:
 		defi = entry.defi
+		if entry.detectDefiFormat() == "m":
+			defi = html.escape(defi, quote=False)
 		content = self.writer.format_group_content(
 			entry.l_term[0],
 			defi,
@@ -190,7 +193,7 @@ xmlns:oebpackage="http://openebook.org/namespaces/oeb-package/1.0/">
 		if variants:
 			iforms_list = [
 				self.GROUP_XHTML_WORD_IFORM_TEMPLATE.format(
-					inflword=variant,
+					inflword=html.escape(variant),
 					exact_str=' exact="yes"' if self._exact else "",
 				)
 				for variant in variants
@@ -199,13 +202,13 @@ xmlns:oebpackage="http://openebook.org/namespaces/oeb-package/1.0/">
 				iforms_str="\n".join(iforms_list),
 			)
 
-		headword = self.escape_if_needed(term)
+		headword = html.escape(term, quote=False)
 
 		defi = self.escape_if_needed(defi)
 
 		if hide_word_index:
 			headword_visible = ""
-			value_headword = f' value="{headword}"'
+			value_headword = f' value="{html.escape(term)}"'
 		else:
 			headword_visible = "\n" + self._glos.wordTitleStr(headword)
 			value_headword = ""

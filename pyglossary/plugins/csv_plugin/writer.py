@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import codecs
 import csv
+import html
 import os
 from os.path import isdir
 from typing import TYPE_CHECKING, cast
@@ -139,7 +140,7 @@ class Writer:
 			defi = entry.defi
 
 			if word_title:
-				defi = glos.wordTitleStr(terms[0]) + defi
+				defi = glos.wordTitleStr(html.escape(terms[0], quote=False)) + defi
 
 			row = [
 				term,

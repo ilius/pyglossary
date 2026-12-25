@@ -8,6 +8,7 @@ collation when sorting keys for the archive index.
 
 from __future__ import annotations
 
+import html
 import os
 import re
 import shutil
@@ -205,8 +206,9 @@ class Writer:
 		if self._word_title and defiFormat in {"h", "m"}:
 			if defiFormat == "m":
 				defiFormat = "h"
+				b_defi = html.escape(entry.defi, quote=False).encode("utf-8")
 			title = self._glos.wordTitleStr(
-				terms[0],
+				html.escape(terms[0], quote=False),
 			)
 			b_defi = title.encode("utf-8") + b_defi
 

@@ -26,6 +26,7 @@ e-reader dictionary slots.
 
 from __future__ import annotations
 
+import html
 import re
 import unicodedata
 from gzip import compress, decompress
@@ -166,7 +167,10 @@ class Writer:
 
 	def _entry_to_data(self, entry: EntryType) -> list[tuple[str, bytes]]:
 		termsByPrefix = self._get_terms_by_prefix(entry.l_term)
-		defi = self.fix_defi(entry.defi)
+		defi = entry.defi
+		if entry.detectDefiFormat() == "m":
+			defi = html.escape(defi, quote=False)
+		defi = self.fix_defi(defi)
 		mainHeadword = entry.l_term[0]
 		rows: list[tuple[str, bytes]] = []
 		for prefix, p_terms in termsByPrefix.items():
@@ -232,9 +236,12 @@ class Writer:
 		variants: list[str],
 		defi: str,
 	) -> str:
-		headword_entry = self.normalize_headword(headword)
-		htmlVariants = "".join(f'<variant name="{v.strip().lower()}"/>' for v in variants)
-		body = f"<div><b>{headword}</b><var>{htmlVariants}</var><br/>{defi}</div>"
+		headword_entry = html.escape(self.normalize_headword(headword))
+		htmlVariants = "".join(
+			f'<variant name="{html.escape(v.strip().lower())}"/>' for v in variants
+		)
+		headword_html = html.escape(headword, quote=False)
+		body = f"<div><b>{headword_html}</b><var>{htmlVariants}</var><br/>{defi}</div>"
 		return f'<w><a name="{headword_entry}" />{body}</w>\n'
 
 	def _write_data_groups(
