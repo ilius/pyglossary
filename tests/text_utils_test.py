@@ -76,7 +76,7 @@ class TestTextUtils(unittest.TestCase):
 		self.assertEqual(f("a|b"), ["a", "b"])
 		self.assertEqual(f("a\\|b|c"), ["a|b", "c"])
 		self.assertEqual(f("a\\\\1|b|c"), ["a\\1", "b", "c"])
-		# self.assertEqual(f("a\\\\|b|c"), ["a\\", "b", "c"])  # FIXME
+		self.assertEqual(f("a\\\\|b|c"), ["a\\", "b", "c"])
 		self.assertEqual(f("a\\\\1|b\\n|c\\t"), ["a\\1", "b\n", "c\t"])
 
 	def test_unescapeBar(self):
@@ -100,7 +100,7 @@ class TestTextUtils(unittest.TestCase):
 		self.assertEqual(f("a\\|b"), ["a|b"])
 		self.assertEqual(f("a\\|b|c"), ["a|b", "c"])
 		self.assertEqual(f("a\\\\1|b|c"), ["a\\1", "b", "c"])
-		# self.assertEqual(f("a\\\\|b|c"), ["a\\", "b", "c"])  # FIXME
+		self.assertEqual(f("a\\\\|b|c"), ["a\\", "b", "c"])
 
 	def test_joinByBar(self):
 		f = joinByBar
@@ -113,6 +113,7 @@ class TestTextUtils(unittest.TestCase):
 		self.assertEqual("a\\|b", f(["a|b"]))
 		self.assertEqual("a\\|b|c", f(["a|b", "c"]))
 		self.assertEqual("a\\\\1|b|c", f(["a\\1", "b", "c"]))
+		self.assertEqual(["a\\", "b"], splitByBar(f(["a\\", "b"])))
 
 	def test_uint32ToBytes(self):
 		f = uint32ToBytes
