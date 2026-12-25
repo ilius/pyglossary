@@ -1,8 +1,8 @@
 ##name	5-en-en-context-plural.po
 ##sourceLang	English
 ##targetLang	English
-open	show the contents of a file
-open	not closed
+open (menu)	show the contents of a file
+open (status)	not closed
 goose	a large bird\nlarge birds
-field mouse	a small rodent\nsmall rodents
+field mouse (name of an animal)	a small rodent\nsmall rodents
 ox	cattle
