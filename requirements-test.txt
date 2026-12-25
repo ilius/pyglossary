@@ -6,6 +6,7 @@ colorize-pinyin
 freezegun
 html5lib
 jaconv
+libzim>=4.0
 lxml>=6.1.0
 markdown-it-py
 marisa-trie
