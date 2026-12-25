@@ -12,6 +12,10 @@
 - At the end of every task, run `ruff format` and `ruff check --fix`. Resolve any remaining Ruff errors before completing the task.
 - To run tests for a plugin, for example FreeDict, `cd tests` then run `python -m unittest freedict_glos_test.py`.
 
+## Code style
+
+- Do not automatically add anything to a module's `__all__` unless it is imported from another module.
+
 ## Plugin imports
 
 - Do not import one plugin from another plugin, or from any other part of the code base, except from that plugin's own tests. If shared code is needed, move it to a shared module instead. Only break this rule when the user explicitly asks for it.
