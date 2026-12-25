@@ -426,6 +426,30 @@ class TestGlossaryDSL(TestGlossaryBase):
 			"headword with escaped {}curly brackets{\ttest",
 		)
 
+	def test_headword_special_chars(self):
+		self.convert_string_dsl_txt(
+			"R&D\n    test\na < b > c\n    test",
+			"R&D\ttest\na < b > c\ttest",
+		)
+
+	def test_headword_special_chars_tilde(self):
+		self.convert_string_dsl_txt(
+			"R&D\n    ~ manager, see [ref]AT&T[/ref]",
+			'R&D\tR&amp;D manager, see <a href="bword://AT&amp;T">AT&amp;T</a>',
+		)
+
+	def test_headword_special_chars_paran(self):
+		self.convert_string_dsl_txt(
+			"Q&A (B&B)\n    test",
+			"Q&A B&B|Q&A\ttest",
+		)
+
+	def test_headword_special_chars_curly(self):
+		self.convert_string_dsl_txt(
+			"R&D {[i]}x & y{[/i]}\n    test",
+			"R&D x & y\t<b>R&amp;D <i>x &amp; y</i></b><br/>test",
+		)
+
 	def test_double_brackets_1(self):
 		self.convert_string_dsl_txt(
 			"test\n    hello [[world]]",
@@ -607,6 +631,23 @@ class TestGlossaryDSL(TestGlossaryBase):
 		reader = Reader(Glossary())
 		with self.assertRaises(ValueError):
 			reader.open(dslPath)
+
+	def test_abbrev_special_chars(self):
+		files = {
+			"main.dsl": '#NAME "main"\n\nterm\n\t[p]R&D[/p] def\n',
+			"main_abrv.dsl": '#NAME "abbr"\n\nR&D\n\tresearch\n',
+		}
+		for name, text in files.items():
+			with open(join(self.tempDir, name), "w", encoding="utf-8") as file:
+				file.write(text)
+		glos = self.glos = Glossary()
+		glos.directRead(join(self.tempDir, "main.dsl"))
+		entries = list(glos)
+		self.assertEqual(len(entries), 1)
+		self.assertEqual(
+			entries[0].defi,
+			'<i class="p"><font color="green" title="research">R&amp;D</font></i> def',
+		)
 
 	def test_abbrev_file_with_resource(self):
 		with open(join(self.tempDir, "main.dsl"), "w", encoding="utf-8") as file:

@@ -39,6 +39,7 @@ from os.path import (
 	splitext,
 )
 from typing import TYPE_CHECKING, cast
+from xml.sax.saxutils import escape
 
 from pyglossary.compress import (
 	compressionOpen,
@@ -229,7 +230,8 @@ class Reader:
 			if entry.isData():
 				continue
 			for term in entry.l_term:
-				self._abbrevDict[term] = entry.defi
+				# labels are looked up as HTML
+				self._abbrevDict[escape(term)] = entry.defi
 		reader.close()
 
 	def detectEncoding(self) -> str:
@@ -392,7 +394,7 @@ class Reader:
 			if term2 != term:
 				terms.append(term2)
 			title = tr.title.strip()
-			if title != term:
+			if title != escape(term):
 				defiTitles.append("<b>" + title + "</b>")
 		return terms, defiTitles
 

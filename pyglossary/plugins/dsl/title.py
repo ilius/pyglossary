@@ -141,15 +141,16 @@ class TitleTransformer:
 	# def resetBuf(self) -> str:
 	# 	self.start = self.pos
 
+	# output and outputAlt are plain text (terms), title is HTML
+
 	def addText(self, st: str) -> None:
-		self.output += escape(st)
+		self.output += st
 		self.title += escape(st)
 
 	def addText2(self, st: str) -> None:
-		esc = escape(st)
-		self.output += esc
-		self.outputAlt += esc
-		self.title += esc
+		self.output += st
+		self.outputAlt += st
+		self.title += escape(st)
 
 	def transform(self) -> tuple[TitleResult | None, ErrorType]:
 		lex: LexType = lexRoot
