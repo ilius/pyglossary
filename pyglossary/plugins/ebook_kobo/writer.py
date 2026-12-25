@@ -70,7 +70,7 @@ def _is_kana(c: str) -> bool:
 	return _unicode_has_prefix(c, "HIRAGANA", "KATAKANA")
 
 
-def _to_katakana(s: str) -> bool:
+def _to_katakana(s: str) -> str:
 	import jaconv
 
 	return jaconv.hira2kata(s)
