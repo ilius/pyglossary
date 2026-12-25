@@ -44,7 +44,10 @@ extensionCreate = ""
 singleFile = True
 kind = "text"
 wiki = "https://en.wikipedia.org/wiki/CEDICT"
-website = None
+website = (
+	"https://jedict.com/HTML/edict_doc.html",
+	"JMdict/EDICT Project - jedict.com",
+)
 
 # Websites / info for different uses of format:
 

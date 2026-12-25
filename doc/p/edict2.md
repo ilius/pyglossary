@@ -18,7 +18,7 @@ To update, modify plugins/edict2/__init__.py file, then run ./scripts/gen
 | Single-file | Yes |
 | Kind | 📝 text |
 | Wiki | [CEDICT](https://en.wikipedia.org/wiki/CEDICT) |
-| Website | ― |
+| Website | [JMdict/EDICT Project - jedict.com](https://jedict.com/HTML/edict_doc.html) |
 
 ### Read options
 
