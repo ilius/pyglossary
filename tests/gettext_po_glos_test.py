@@ -33,6 +33,9 @@ class TestGlossaryGetttestPo(TestGlossaryBase):
 		self.dataFile |= {
 			"4-en-en.po",
 			"4-en-en.po.txt",
+			"5-en-en-context-plural.po",
+			"5-en-en-context-plural.po.txt",
+			"5-en-en-context-plural-no-alts.po.txt",
 		}
 		self.dataFileCRC32 |= {
 			"100-en-fa.po": "694de186",
@@ -79,6 +82,21 @@ class TestGlossaryGetttestPo(TestGlossaryBase):
 		self.convert_po_txt(
 			"4-en-en",
 			"4-en-en.po",
+			config={"enable_alts": False},
+			infoOverride={"input_file_size": None},
+		)
+
+	def test_convert_po_txt_context_plural(self):
+		self.convert_po_txt(
+			"5-en-en-context-plural",
+			"5-en-en-context-plural.po",
+			infoOverride={"input_file_size": None},
+		)
+
+	def test_convert_po_txt_context_plural_no_alts(self):
+		self.convert_po_txt(
+			"5-en-en-context-plural",
+			"5-en-en-context-plural-no-alts.po",
 			config={"enable_alts": False},
 			infoOverride={"input_file_size": None},
 		)

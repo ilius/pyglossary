@@ -1,0 +1,8 @@
+##name	5-en-en-context-plural.po
+##sourceLang	English
+##targetLang	English
+open	show the contents of a file
+open	not closed
+goose|geese	a large bird\nlarge birds
+field mouse|field mice	a small rodent\nsmall rodents
+ox|oxen	cattle

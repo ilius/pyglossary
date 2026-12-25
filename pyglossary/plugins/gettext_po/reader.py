@@ -2,12 +2,13 @@
 Read Gettext ``.po`` translation catalog files.
 
 Parses GNU gettext PO message catalogs into glossary entries keyed by ``msgid``.
-Uses ``msgstr`` text as definitions and preserves translator comments and
-context markers where present.
+Uses ``msgstr`` text as definitions. The plural ``msgid_plural`` is read as an
+alternate term, and comments and contexts (``msgctxt``) are skipped.
 """
 
 from __future__ import annotations
 
+import re
 from os.path import isdir, join
 from typing import TYPE_CHECKING
 
@@ -23,6 +24,8 @@ if TYPE_CHECKING:
 	from pyglossary.stubs.glossary_types import EntryType, ReaderGlossaryType
 
 __all__ = ["Reader"]
+
+_keywordRE = re.compile(r"(msgctxt|msgid|msgid_plural|msgstr)(\[\d+\])? ")
 
 
 class Reader:
@@ -79,9 +82,13 @@ class Reader:
 	def countResourceFiles(self) -> int:
 		return self._resCount
 
-	def makeEntry(self, word: str, defi: str) -> EntryType:
+	def makeEntry(self, word: str, plural: str, defis: list[str]) -> EntryType:
+		defi = "\n".join(filter(None, defis))
 		if self._alts:
-			return self._glos.newEntry(splitByBar(word), defi)
+			terms = splitByBar(word)
+			if plural:
+				terms += splitByBar(plural)
+			return self._glos.newEntry(terms, defi)
 		return self._glos.newEntry(word, defi)
 
 	@staticmethod
@@ -100,36 +107,40 @@ class Reader:
 			raise
 
 		term = ""
-		defi = ""
-		msgstr = False
+		plural = ""
+		defis: list[str] = []
+		keyword = "msgid"
 		for line_ in self._file:
 			line = line_.strip()  # noqa: PLW2901
 			if not line or line.startswith("#"):
 				continue
-			if line.startswith("msgid "):
-				if term:
-					yield self.makeEntry(term, defi)
+			m = _keywordRE.match(line)
+			if m:
+				line = line[m.end() :]
+				if m[1] in {"msgctxt", "msgid"}:
+					if term:
+						yield self.makeEntry(term, plural, defis)
+					# TODO: parse defi and set glos info?
+					# but this should be done in self.open
 					term = ""
-					defi = ""
-				# TODO: parse defi and set glos info?
-				# but this should be done in self.open
-				term = self._unquote(po_unescape(line[6:]))
-				msgstr = False
-				continue
-			if line.startswith("msgstr "):
-				if msgstr:
-					log.error("msgid omitted!")
-				defi = self._unquote(po_unescape(line[7:]))
-				msgstr = True
-				continue
+					plural = ""
+					defis = []
+				elif m[1] == "msgstr":
+					if keyword == "msgstr" and not m[2]:
+						log.error("msgid omitted!")
+						defis = []
+					defis.append("")
+				keyword = m[1]
 
-			line = self._unquote(po_unescape(line))
-			if msgstr:
-				defi += line
-			else:
-				term += line
+			value = self._unquote(po_unescape(line))
+			if keyword == "msgid":
+				term += value
+			elif keyword == "msgid_plural":
+				plural += value
+			elif keyword == "msgstr":
+				defis[-1] += value
 		if term:
-			yield self.makeEntry(term, defi)
+			yield self.makeEntry(term, plural, defis)
 
 	def _iterResourceEntries(self) -> Iterator[EntryType]:
 		resDir = self._resDir
