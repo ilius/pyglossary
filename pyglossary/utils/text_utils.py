@@ -80,7 +80,23 @@ pattern_n_us = re.compile(r"((?<!\\)(?:\\\\)*)\\n")
 pattern_t_us = re.compile(r"((?<!\\)(?:\\\\)*)\\t")
 pattern_r_us = re.compile(r"((?<!\\)(?:\\\\)*)\\r")
 pattern_bar_us = re.compile(r"((?<!\\)(?:\\\\)*)\\\|")
-pattern_bar_sp = re.compile(r"(?:(?<!\\)(?:\\\\)*)\|")
+
+
+def _splitByBar(st: str) -> list[str]:
+	"""Split on unescaped ``|``, keeping escape sequences in each part."""
+	parts: list[str] = []
+	start = 0
+	i = 0
+	while i < len(st):
+		if st[i] == "\\" and i + 1 < len(st) and st[i + 1] in "\\|":
+			i += 2
+			continue
+		if st[i] == "|":
+			parts.append(st[start:i])
+			start = i + 1
+		i += 1
+	parts.append(st[start:])
+	return parts
 
 
 def escapeNTB(st: str, bar: bool = False) -> str:
@@ -110,7 +126,7 @@ def splitByBarUnescapeNTB(st: str) -> list[str]:
 	Tab (\\t), Baskslash (\\) and Bar (\\|) in each part
 	returns a list.
 	"""
-	return [unescapeNTB(part, bar=True) for part in pattern_bar_sp.split(st)]
+	return [unescapeNTB(part, bar=True) for part in _splitByBar(st)]
 
 
 def escapeBar(st: str) -> str:
@@ -129,7 +145,7 @@ def splitByBar(st: str) -> list[str]:
 	Split by "|" (and not "\\|")
 	then unescapes Baskslash (\\) and Bar (\\|) in each part.
 	"""
-	return [unescapeBar(part) for part in pattern_bar_sp.split(st)]
+	return [unescapeBar(part) for part in _splitByBar(st)]
 
 
 def joinByBar(parts: list[str]) -> str:
