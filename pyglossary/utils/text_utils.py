@@ -218,12 +218,19 @@ def urlToPath(url: str) -> str:
 	url = url.rstrip("\r\n")
 	if not url.lower().startswith("file:"):
 		return unquote(url)
-	parts = urlsplit(url)
+	try:
+		parts = urlsplit(url)
+	except ValueError:
+		# malformed URL, eg file://[::1 with an unclosed IPv6 literal
+		return unquote(url)
 	path = parts.path
-	host = parts.hostname or ""
-	if host and host != "localhost":
-		if ":" in host:  # IPv6 literal
-			host = f"[{host}]"
+	# use netloc, not hostname: hostname lowercases UNC host names,
+	# which may matter on case-sensitive POSIX mounts
+	host = parts.netloc
+	if re.fullmatch(r"[A-Za-z]:", host):
+		# file://C:/path -> C:/path (drive letter parsed as host)
+		path = host + path
+	elif host and host.lower() != "localhost":
 		path = f"//{host}{path}"
 	elif re.match(r"^/[A-Za-z]:(/|$)", path):
 		# Windows drive letter: file:///C:/path -> C:/path

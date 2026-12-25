@@ -222,6 +222,9 @@ class TestTextUtils(unittest.TestCase):
 			f("file:/home/test/abc.txt"),
 			"/home/test/abc.txt",
 		)
+		self.assertEqual(f("file://C:/x"), "C:/x")
+		self.assertEqual(f("file://[::1"), "file://[::1")
+		self.assertEqual(f("file://Server/Share"), "//Server/Share")
 
 	def test_replacePostSpaceChar(self):
 		f = replacePostSpaceChar
