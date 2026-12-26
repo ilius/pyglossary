@@ -60,12 +60,6 @@ class NamedSortKey(NamedTuple):
 	sqlite: SQLiteSortKeyMakerType | None
 
 
-def _load_dicformids() -> ModuleType:
-	from pyglossary.sort_modules import dicformids
-
-	return dicformids
-
-
 def _load_ebook_length3() -> ModuleType:
 	from pyglossary.sort_modules import ebook_length3
 
@@ -183,11 +177,6 @@ namedSortKeyList = [
 		name="ebook_length3",
 		desc="E-Book (prefix length: 3)",
 		load=_load_ebook_length3,
-	),
-	LocaleNamedSortKey(
-		name="dicformids",
-		desc="DictionaryForMIDs",
-		load=_load_dicformids,
 	),
 	LocaleNamedSortKey(
 		name="random",

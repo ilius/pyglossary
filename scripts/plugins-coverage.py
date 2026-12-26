@@ -135,7 +135,6 @@ def collectRows(
 			continue
 		if plugin.lname in (
 			"html_dir",
-			"dicformids",
 			"almaany",
 			"makindo_medical",
 			"dict_cc",

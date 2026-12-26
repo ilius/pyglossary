@@ -6,7 +6,6 @@
 | AppleDict Binary | AppleDictBin | [appledict_bin.md](./appledict_bin.md) |
 | Babylon (.BGL) | BabylonBgl | [babylon_bgl.md](./babylon_bgl.md) |
 | CSV (.csv) | Csv | [csv.md](./csv.md) |
-| DictionaryForMIDs | Dicformids | [dicformids.md](./dicformids.md) |
 | Dict.cc (SQLite3) | Dictcc | [dict_cc.md](./dict_cc.md) |
 | Dict.cc source (*.tsv) | Dictcc_source | [dict_cc_source.md](./dict_cc_source.md) |
 | Dict.cc (SQLite3) - Split | Dictcc_split | [dict_cc_split.md](./dict_cc_split.md) |
