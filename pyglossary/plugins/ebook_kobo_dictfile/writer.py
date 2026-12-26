@@ -46,6 +46,9 @@ def fixTerm(term: str) -> str:
 
 
 def escapeDefi(defi: str) -> str:
+	# a space keeps a line from being read as the start of an entry or a variant
+	if defi.startswith(("@", ":", "&")):
+		defi = " " + defi
 	return defi.replace("\n@", "\n @").replace("\n:", "\n :").replace("\n&", "\n &")
 
 

@@ -1,7 +1,9 @@
 import unittest
 
-import mistune  # noqa: F401, to ensure it's installed
+import mistune
 from glossary_v2_test import TestGlossaryBase
+
+from pyglossary.glossary_v2 import Glossary
 
 
 class TestGlossaryDictfile(TestGlossaryBase):
@@ -60,6 +62,25 @@ class TestGlossaryDictfile(TestGlossaryBase):
 		self.convert_txt_df(
 			"022-en-en.df",
 			"022-en-en.df.txt",
+		)
+
+	def test_special_chars_at_line_start(self):
+		defis = {
+			"at": "@ sign\n@ second line",
+			"and": "& co.\n& second line",
+			"colon": ": one\n:: second line",
+		}
+		fname = self.newTempFilePath("special-chars.df")
+		glos = self.glos = Glossary()
+		for term, defi in defis.items():
+			glos.addEntry(glos.newEntry(term, defi, defiFormat="m"))
+		self.assertTrue(glos.write(fname, formatName="Dictfile"))
+
+		glos = self.glos = Glossary()
+		self.assertTrue(glos.directRead(fname, formatName="Dictfile"))
+		self.assertEqual(
+			{entry.s_term: entry.defi for entry in glos},
+			{term: mistune.html(defi).strip() for term, defi in defis.items()},
 		)
 
 
