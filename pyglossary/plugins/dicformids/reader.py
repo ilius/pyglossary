@@ -37,6 +37,7 @@ class Reader:
 		self._glos = glos
 		self._tabFileNames: list[str] = []
 		self._tabFileReader = None
+		self._tabFileIter = None
 
 	def open(self, dirname: str) -> None:
 		self._dirname = dirname
@@ -45,7 +46,7 @@ class Reader:
 			if not fname.startswith("directory"):
 				continue
 			try:
-				num = self.re_number.findall(fname)[-1]
+				num = int(self.re_number.findall(fname)[-1])
 			except IndexError:
 				pass
 			else:
@@ -67,13 +68,12 @@ class Reader:
 		return self
 
 	def __next__(self) -> EntryType:
-		for _ in range(10):
+		while True:
 			try:
-				return next(self._tabFileReader)
-			except StopIteration:  # noqa: PERF203
+				return next(self._tabFileIter)
+			except StopIteration:
 				self._tabFileReader.close()
 				self.nextTabFile()
-		return None
 
 	def nextTabFile(self) -> None:
 		try:
@@ -81,7 +81,8 @@ class Reader:
 		except IndexError:
 			raise StopIteration from None
 		self._tabFileReader = TabfileReader(self._glos, hasInfo=False)
-		self._tabFileReader.open(join(self._dirname, tabFileName), newline="\n")
+		self._tabFileReader.open(join(self._dirname, tabFileName))
+		self._tabFileIter = iter(self._tabFileReader)
 
 	def close(self) -> None:
 		if self._tabFileReader:
@@ -90,4 +91,5 @@ class Reader:
 			except Exception:
 				pass  # noqa: S110
 		self._tabFileReader = None
+		self._tabFileIter = None
 		self._tabFileNames = []
