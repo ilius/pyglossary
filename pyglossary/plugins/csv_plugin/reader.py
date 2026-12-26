@@ -83,7 +83,7 @@ class Reader:
 	_encoding: str = "utf-8"
 	_newline: str = "\n"
 	_delimiter: str = ","
-	_add_defi_format: bool = False
+	_defi_format: bool = False
 
 	def __init__(self, glos: ReaderGlossaryType) -> None:
 		self._glos = glos
@@ -199,7 +199,7 @@ class Reader:
 
 		defiFormat = ""
 		altsIndex = 2
-		if self._add_defi_format:
+		if self._defi_format:
 			altsIndex = 3
 			if len(row) > 2:
 				if row[2] in ("m", "h", "x", "b", ""):

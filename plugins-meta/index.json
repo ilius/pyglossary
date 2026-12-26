@@ -370,14 +370,14 @@
 			"encoding": "utf-8",
 			"newline": "\n",
 			"delimiter": ",",
-			"add_defi_format": false
+			"defi_format": false
 		},
 		"writeOptions": {
 			"encoding": "utf-8",
 			"newline": "\n",
 			"resources": true,
 			"delimiter": ",",
-			"defi_format": false,
+			"add_defi_format": false,
 			"enable_info": true,
 			"word_title": false
 		},

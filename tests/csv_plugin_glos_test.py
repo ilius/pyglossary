@@ -150,7 +150,7 @@ class TestGlossaryCSV(TestGlossaryBase):
 			"3-en-en-csv-escape.txt",
 			"3-en-en-csv-escape-add_defi_format-out.csv",
 			compareText="3-en-en-csv-escape-add_defi_format.csv",
-			writeOptions={"defi_format": True},
+			writeOptions={"add_defi_format": True},
 			infoOverride={"input_file_size": None},
 		)
 
@@ -159,7 +159,7 @@ class TestGlossaryCSV(TestGlossaryBase):
 			"3-en-en-csv-escape-add_defi_format.csv",
 			"3-en-en-csv-escape-add_defi_format-out.txt",
 			compareText="3-en-en-csv-escape.txt",
-			readOptions={"add_defi_format": True},
+			readOptions={"defi_format": True},
 		)
 
 	def test_convert_txt_csv_word_title(self):

@@ -29,7 +29,7 @@ To update, modify plugins/csv/__init__.py file, then run ./scripts/gen
 | encoding | `utf-8` | str | Encoding/charset |
 | newline | `\n` | str | Newline string |
 | delimiter | `,` | str | Column delimiter |
-| add_defi_format | `False` | bool | enable defiFormat column (m/h/x) |
+| defi_format | `False` | bool | enable defiFormat column (m/h/x) |
 
 ### Write options
 
@@ -39,7 +39,7 @@ To update, modify plugins/csv/__init__.py file, then run ./scripts/gen
 | newline | `\n` | str | Newline string |
 | resources | `True` | bool | Enable resources / data files |
 | delimiter | `,` | str | Column delimiter |
-| defi_format | `False` | bool | enable defiFormat column (m/h/x) |
+| add_defi_format | `False` | bool | enable defiFormat column (m/h/x) |
 | enable_info | `True` | bool | Enable glossary info / metedata |
 | word_title | `False` | bool | add headwords title to beginning of definition |
 
