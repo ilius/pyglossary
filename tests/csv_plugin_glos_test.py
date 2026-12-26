@@ -41,7 +41,7 @@ class TestGlossaryCSV(TestGlossaryBase):
 			"3-en-en-csv-escape.csv",
 			"3-en-en-csv-escape.txt",
 			"3-en-en-csv-escape-escaped.csv",
-			"3-en-en-csv-escape-add_defi_format.csv",
+			"3-en-en-csv-escape-defi_format.csv",
 			"3-en-en-csv-escape-no-info.csv",
 			"3-en-en-csv-escape-term_title.csv",
 		}
@@ -162,19 +162,19 @@ class TestGlossaryCSV(TestGlossaryBase):
 			compareText="2-en-en-csv-edge.txt",
 		)
 
-	def test_convert_txt_csv_add_defi_format(self):
+	def test_convert_txt_csv_defi_format(self):
 		self.convert(
 			"3-en-en-csv-escape.txt",
-			"3-en-en-csv-escape-add_defi_format-out.csv",
-			compareText="3-en-en-csv-escape-add_defi_format.csv",
-			writeOptions={"add_defi_format": True},
+			"3-en-en-csv-escape-defi_format-out.csv",
+			compareText="3-en-en-csv-escape-defi_format.csv",
+			writeOptions={"defi_format": True},
 			infoOverride={"input_file_size": None},
 		)
 
-	def test_convert_csv_txt_add_defi_format(self):
+	def test_convert_csv_txt_defi_format(self):
 		self.convert(
-			"3-en-en-csv-escape-add_defi_format.csv",
-			"3-en-en-csv-escape-add_defi_format-out.txt",
+			"3-en-en-csv-escape-defi_format.csv",
+			"3-en-en-csv-escape-defi_format-out.txt",
 			compareText="3-en-en-csv-escape.txt",
 			readOptions={"defi_format": True},
 		)

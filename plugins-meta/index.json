@@ -343,11 +343,6 @@
 				],
 				"comment": "Column delimiter"
 			},
-			"add_defi_format": {
-				"class": "BoolOption",
-				"type": "bool",
-				"comment": "enable defiFormat column (m/h/x)"
-			},
 			"defi_format": {
 				"class": "BoolOption",
 				"type": "bool",
@@ -377,7 +372,7 @@
 			"newline": "\n",
 			"resources": true,
 			"delimiter": ",",
-			"add_defi_format": false,
+			"defi_format": false,
 			"enable_info": true,
 			"term_title": false
 		},
