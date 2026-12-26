@@ -154,6 +154,14 @@ class TestGlossaryCSV(TestGlossaryBase):
 			infoOverride={"input_file_size": None},
 		)
 
+	def test_convert_csv_txt_add_defi_format(self):
+		self.convert(
+			"3-en-en-csv-escape-add_defi_format.csv",
+			"3-en-en-csv-escape-add_defi_format-out.txt",
+			compareText="3-en-en-csv-escape.txt",
+			readOptions={"defi_format": True},
+		)
+
 	def test_convert_txt_csv_word_title(self):
 		self.convert(
 			"3-en-en-csv-escape.txt",

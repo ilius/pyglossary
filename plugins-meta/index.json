@@ -346,7 +346,12 @@
 			"add_defi_format": {
 				"class": "BoolOption",
 				"type": "bool",
-				"comment": "enable adding defiFormat (m/h/x)"
+				"comment": "enable defiFormat column (m/h/x)"
+			},
+			"defi_format": {
+				"class": "BoolOption",
+				"type": "bool",
+				"comment": "enable defiFormat column (m/h/x)"
 			},
 			"enable_info": {
 				"class": "BoolOption",
@@ -364,7 +369,8 @@
 		"readOptions": {
 			"encoding": "utf-8",
 			"newline": "\n",
-			"delimiter": ","
+			"delimiter": ",",
+			"defi_format": false
 		},
 		"writeOptions": {
 			"encoding": "utf-8",
