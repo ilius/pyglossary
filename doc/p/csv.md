@@ -49,7 +49,7 @@ Our supported CSV files consists of these columns:
 
 - Main term (headword)
 - Definition / translation / article
-- Definition format (`m`/`h`/`x`/`b`, only with `defi_format` write option / `add_defi_format` read option)
+- Definition format (`m`/`h`/`x`/`b`, with `defi_format`/`add_defi_format`)
 - Comma-separated alternative terms (optional) (needs to be quoted for multiple terms)
 
 Inside the alternative terms column, a comma is escaped as `\,` and a
