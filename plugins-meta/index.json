@@ -364,7 +364,8 @@
 		"readOptions": {
 			"encoding": "utf-8",
 			"newline": "\n",
-			"delimiter": ","
+			"delimiter": ",",
+			"add_defi_format": false
 		},
 		"writeOptions": {
 			"encoding": "utf-8",

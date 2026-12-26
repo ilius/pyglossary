@@ -29,6 +29,7 @@ To update, modify plugins/csv/__init__.py file, then run ./scripts/gen
 | encoding | `utf-8` | str | Encoding/charset |
 | newline | `\n` | str | Newline string |
 | delimiter | `,` | str | Column delimiter |
+| add_defi_format | `False` | bool | enable adding defiFormat (m/h/x) |
 
 ### Write options
 
@@ -48,6 +49,7 @@ Our supported CSV files consists of these columns:
 
 - Main term (headword)
 - Definition / translation / article
+- Definition format (`m`/`h`/`x`/`b`, only with `add_defi_format` option)
 - Comma-separated alternative terms (optional) (needs to be quoted for multiple terms)
 
 Inside the alternative terms column, a comma is escaped as `\,` and a

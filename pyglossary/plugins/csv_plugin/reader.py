@@ -83,6 +83,7 @@ class Reader:
 	_encoding: str = "utf-8"
 	_newline: str = "\n"
 	_delimiter: str = ","
+	_add_defi_format: bool = False
 
 	def __init__(self, glos: ReaderGlossaryType) -> None:
 		self._glos = glos
@@ -196,8 +197,18 @@ class Reader:
 			log.error(f"invalid row: {row!r}")
 			return None
 
+		defiFormat = ""
+		altsIndex = 2
+		if self._add_defi_format:
+			altsIndex = 3
+			if len(row) > 2:
+				if row[2] in ("m", "h", "x", "b", ""):
+					defiFormat = row[2]
+				else:
+					log.error(f"invalid defiFormat in row: {row!r}")
+
 		try:
-			alts = _splitAlts(row[2])
+			alts = _splitAlts(row[altsIndex])
 		except IndexError:
 			pass
 		else:
@@ -206,6 +217,7 @@ class Reader:
 		return self._glos.newEntry(
 			term,
 			defi,
+			defiFormat=defiFormat,
 			byteProgress=(
 				(self._file.tell(), self._fileSize) if self._fileSize else None
 			),
