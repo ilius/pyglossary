@@ -20,7 +20,6 @@ from pyglossary.utils.text_utils import (
 	uintFromBytes,
 	unescapeBar,
 	unescapeNTB,
-	urlToPath,
 )
 
 
@@ -182,49 +181,6 @@ class TestTextUtils(unittest.TestCase):
 			f(bytes.fromhex("73c3bbc38b7459360ac3a9c2b3c2a2")),
 			"bbfb1610",
 		)
-
-	def test_urlToPath(self):
-		f = urlToPath
-		self.assertEqual(
-			f("https://github.com/ilius/pyglossary"),
-			"https://github.com/ilius/pyglossary",
-		)
-		self.assertEqual(
-			f("file:///home/test/abc.txt"),
-			"/home/test/abc.txt",
-		)
-		self.assertEqual(
-			f("file:///home/test/%D8%AA%D8%B3%D8%AA.txt"),
-			"/home/test/تست.txt",
-		)
-		self.assertEqual(
-			f("file://localhost/home/test/abc.txt"),
-			"/home/test/abc.txt",
-		)
-		self.assertEqual(
-			f("file://server/share/abc.txt"),
-			"//server/share/abc.txt",
-		)
-		self.assertEqual(
-			f("file:///C:/Users/test/abc.txt"),
-			"C:/Users/test/abc.txt",
-		)
-		self.assertEqual(f("file://"), "")
-		self.assertEqual(
-			f("file:///home/test/abc.txt\r\n"),
-			"/home/test/abc.txt",
-		)
-		self.assertEqual(
-			f("file:///home/test/abc.txt\n"),
-			"/home/test/abc.txt",
-		)
-		self.assertEqual(
-			f("file:/home/test/abc.txt"),
-			"/home/test/abc.txt",
-		)
-		self.assertEqual(f("file://C:/x"), "C:/x")
-		self.assertEqual(f("file://[::1"), "file://[::1")
-		self.assertEqual(f("file://Server/Share"), "//Server/Share")
 
 	def test_replacePostSpaceChar(self):
 		f = replacePostSpaceChar

@@ -34,7 +34,6 @@ from typing import AnyStr
 
 __all__ = [
 	"crc32hex",
-	"escapeNRB",
 	"escapeNTB",
 	"excMessage",
 	"fixUtf8",
@@ -50,9 +49,7 @@ __all__ = [
 	"uint64ToBytes",
 	"uintFromBytes",
 	"unescapeBar",
-	"unescapeNRB",
 	"unescapeNTB",
-	"urlToPath",
 ]
 
 log = logging.getLogger("pyglossary")
@@ -78,7 +75,6 @@ def fixUtf8Str(st: str) -> str:
 
 pattern_n_us = re.compile(r"((?<!\\)(?:\\\\)*)\\n")
 pattern_t_us = re.compile(r"((?<!\\)(?:\\\\)*)\\t")
-pattern_r_us = re.compile(r"((?<!\\)(?:\\\\)*)\\r")
 pattern_bar_us = re.compile(r"((?<!\\)(?:\\\\)*)\\\|")
 
 
@@ -153,22 +149,6 @@ def joinByBar(parts: list[str]) -> str:
 	return "|".join(escapeBar(part) for part in parts)
 
 
-def escapeNRB(st: str) -> str:
-	r"""Scapes Newline, \\r, Baskslash."""
-	st = st.replace("\\", "\\\\")
-	st = st.replace("\r", r"\r")
-	st = st.replace("\n", r"\n")
-	return st  # noqa: RET504
-
-
-def unescapeNRB(st: str) -> str:
-	r"""Unscapes Newline, \r, Baskslash."""
-	st = pattern_n_us.sub("\\1\n", st)
-	st = pattern_r_us.sub("\\1\r", st)
-	st = st.replace("\\\\", "\\")  # probably faster than re.sub
-	return st  # noqa: RET504
-
-
 # return a message string describing the current exception
 def excMessage() -> str:
 	i = sys.exc_info()
@@ -207,38 +187,6 @@ def uintFromBytes(bs: bytes) -> int:
 
 def crc32hex(bs: bytes) -> str:
 	return struct.pack(">I", binascii.crc32(bs) & 0xFFFFFFFF).hex()
-
-
-# ___________________________________________ #
-
-
-def urlToPath(url: str) -> str:
-	from urllib.parse import unquote, urlsplit
-
-	# URLs pasted or dropped from a file manager may carry a trailing
-	# line break (text/uri-list lines end with CRLF).
-	url = url.rstrip("\r\n")
-	if not url.lower().startswith("file:"):
-		return unquote(url)
-	try:
-		parts = urlsplit(url)
-	except ValueError:
-		# malformed URL, eg file://[::1 with an unclosed IPv6 literal
-		return unquote(url)
-	path = parts.path
-	# use netloc, not hostname: hostname lowercases UNC host names,
-	# which may matter on case-sensitive POSIX mounts
-	host = parts.netloc
-	if re.fullmatch(r"[A-Za-z]:", host):
-		# file://C:/path -> C:/path (drive letter parsed as host)
-		path = host + path
-	elif host and host.lower() != "localhost":
-		path = f"//{host}{path}"
-	elif re.match(r"^/[A-Za-z]:(/|$)", path):
-		# Windows drive letter: file:///C:/path -> C:/path
-		path = path[1:]
-	# here convert html unicode symbols to utf-8 string:
-	return unquote(path)
 
 
 def replacePostSpaceChar(st: str, ch: str) -> str:

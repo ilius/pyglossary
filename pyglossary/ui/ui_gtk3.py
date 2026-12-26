@@ -35,12 +35,7 @@ import gi
 from pyglossary.core import homePage, pip
 from pyglossary.glossary_v2 import ConvertArgs, Error, Glossary
 from pyglossary.sort_keys import defaultSortKeyName, namedSortKeyList
-from pyglossary.utils.os_utils import abspath2
-from pyglossary.utils.text_utils import (
-	escapeNRB,
-	unescapeNRB,
-	urlToPath,
-)
+from pyglossary.ui.utils import abspath2, escapeNRB, localFileUrlToPath, unescapeNRB
 
 from .base import (
 	UIBase,
@@ -1804,7 +1799,7 @@ class MainWindow(gtk.Dialog):
 		inPath = self.convertInputEntry.get_text()
 		inFormat = self.inputFormatBox.getActive()
 		if inPath.startswith("file://"):
-			inPath = urlToPath(inPath)
+			inPath = localFileUrlToPath(inPath)
 			self.convertInputEntry.set_text(inPath)
 
 		if self.config["ui.auto_set_format"] and not inFormat:
@@ -1831,7 +1826,7 @@ class MainWindow(gtk.Dialog):
 		if self.outputFolder and not self._settingOutputEntry:
 			self.outputFolder = ""
 		if outPath.startswith("file://"):
-			outPath = urlToPath(outPath)
+			outPath = localFileUrlToPath(outPath)
 			self.convertOutputEntry.set_text(outPath)
 
 		if self.config["ui.auto_set_format"] and not outFormat:

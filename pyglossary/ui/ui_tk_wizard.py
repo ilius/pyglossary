@@ -44,8 +44,7 @@ from pyglossary.glossary_utils import Error
 from pyglossary.glossary_v2 import ConvertArgs, Glossary
 from pyglossary.ui.base import UIBase
 from pyglossary.ui.ui_tk.about import createAboutFrame
-from pyglossary.utils.os_utils import abspath2
-from pyglossary.utils.text_utils import urlToPath
+from pyglossary.ui.utils import abspath2, localFileUrlToPath
 
 from .ui_tk.format_widgets import FormatButton, FormatOptionsDialog
 from .ui_tk.general_options import GeneralOptionsDialog
@@ -1091,7 +1090,7 @@ class UI(tk.Frame, UIBase):
 			return
 
 		if pathI.startswith("file://"):
-			pathI = urlToPath(pathI)
+			pathI = localFileUrlToPath(pathI)
 			self.entryInputConvert.delete(0, "end")
 			self.entryInputConvert.insert(0, pathI)
 		if self.config["ui.auto_set_format"]:
@@ -1120,7 +1119,7 @@ class UI(tk.Frame, UIBase):
 			return
 
 		if pathO.startswith("file://"):
-			pathO = urlToPath(pathO)
+			pathO = localFileUrlToPath(pathO)
 			self.entryOutputConvert.delete(0, "end")
 			self.entryOutputConvert.insert(0, pathO)
 		if self.config["ui.auto_set_format"]:

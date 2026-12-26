@@ -24,8 +24,7 @@ from pyglossary.core import confDir, homeDir, sysName
 from pyglossary.glossary_utils import Error
 from pyglossary.glossary_v2 import ConvertArgs, Glossary
 from pyglossary.ui.base import UIBase, logo
-from pyglossary.utils.os_utils import abspath2
-from pyglossary.utils.text_utils import urlToPath
+from pyglossary.ui.utils import abspath2, localFileUrlToPath
 
 from .about import exec_about_dialog
 from .constants import (
@@ -946,7 +945,7 @@ class UI(UIBase):
 	def _input_changed(self) -> None:
 		path_i = self.entry_input.text().strip()
 		if path_i.startswith("file://"):
-			path_i = urlToPath(path_i)
+			path_i = localFileUrlToPath(path_i)
 			self.entry_input.blockSignals(True)
 			self.entry_input.setText(path_i)
 			self.entry_input.blockSignals(False)
@@ -982,7 +981,7 @@ class UI(UIBase):
 	def _output_changed(self) -> None:
 		path_o = self.entry_output.text().strip()
 		if path_o.startswith("file://"):
-			path_o = urlToPath(path_o)
+			path_o = localFileUrlToPath(path_o)
 			self.entry_output.blockSignals(True)
 			self.entry_output.setText(path_o)
 			self.entry_output.blockSignals(False)
