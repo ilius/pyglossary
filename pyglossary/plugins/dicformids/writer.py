@@ -15,6 +15,7 @@ from os.path import join
 from typing import TYPE_CHECKING
 
 from pyglossary.core import log
+from pyglossary.utils.text_utils import escapeNTB
 
 if TYPE_CHECKING:
 	from collections.abc import Generator
@@ -153,7 +154,8 @@ class Writer:
 			for entry in entryList:
 				term = entry.s_term
 				n_term = self.normateTerm(term)
-				defi = entry.defi
+				# one line per entry, with "\n" for a line break in the definition
+				defi = escapeNTB(entry.defi)
 				dicLine = term + "\t" + defi + "\n"
 				dicPos = dicFp.tell()
 				dicFp.write(dicLine)

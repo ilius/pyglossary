@@ -22,12 +22,44 @@ class TestGlossaryDictionaryForMIDs(TestGlossaryBase):
 
 	def test_convert_txt_mids_1(self):
 		sha1sumDict = {
-			"DictionaryForMIDs.properties": "4260a87d6cdd55622dcfe395880bc913f96102b8",
-			"directory1.csv": "1f1ab12b107608a1513254fff3c323bbcdfbd5cf",
-			"index1.csv": "494268da410c520e56142b47610f6bbcfd53c79f",
+			"DictionaryForMIDs.properties": "8be8b5bfb48ebb44d2a57db19de7686b5c474055",
+			"directory1.csv": "daaaa988cfc5ea4f4d7450bd5bc6b5645d0cc2a4",
+			"index1.csv": "7cd33ceb7c43142606542c70aff1a54ebbce4373",
 			"searchlist.csv": "4f4513d1550436e867e1a79dbd073a7e5bb38e32",
 		}
 		self.convert_txt_mids("100-en-fa", sha1sumDict)
+
+	def test_convert_txt_mids_txt(self):
+		# The definitions have line breaks, which must stay in the line of
+		# their entry to be read back.
+		midsDir = join(self.tempDir, "100-en-fa-3.mids")
+		glos = self.glos = Glossary()
+		glos.convert(
+			ConvertArgs(
+				inputFilename=self.downloadFile("100-en-fa.txt"),
+				outputFilename=midsDir,
+				outputFormat="Dicformids",
+			),
+		)
+		outputFpath = self.newTempFilePath("100-en-fa-3.txt")
+		glos = self.glos = Glossary()
+		glos.convert(
+			ConvertArgs(
+				inputFilename=midsDir,
+				inputFormat="Dicformids",
+				outputFilename=outputFpath,
+				outputFormat="Tabfile",
+			),
+		)
+
+		def readEntries(fpath):
+			with open(fpath, encoding="utf-8") as file:
+				return sorted(line for line in file if not line.startswith("#"))
+
+		self.assertEqual(
+			readEntries(outputFpath),
+			readEntries(self.downloadFile("100-en-fa.txt")),
+		)
 
 	def test_convert_mids_txt_many_directory_files(self):
 		# Writer splits entries into directory1.csv, directory2.csv, ...
