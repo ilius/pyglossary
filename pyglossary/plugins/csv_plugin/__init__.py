@@ -84,7 +84,10 @@ optionsProp: dict[str, Option] = {
 		comment="Column delimiter",
 	),
 	"add_defi_format": BoolOption(
-		comment="enable adding defiFormat (m/h/x)",
+		comment="enable defiFormat column (m/h/x)",
+	),
+	"defi_format": BoolOption(
+		comment="enable defiFormat column (m/h/x)",
 	),
 	"enable_info": BoolOption(
 		comment="Enable glossary info / metedata",
@@ -100,7 +103,7 @@ Our supported CSV files consists of these columns:
 
 - Main term (headword)
 - Definition / translation / article
-- Definition format (`m`/`h`/`x`/`b`, only with `add_defi_format` option)
+- Definition format (`m`/`h`/`x`/`b`, only with `defi_format` write option / `add_defi_format` read option)
 - Comma-separated alternative terms (optional) (needs to be quoted for multiple terms)
 
 Inside the alternative terms column, a comma is escaped as `\\,` and a

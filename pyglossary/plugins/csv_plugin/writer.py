@@ -69,7 +69,7 @@ class Writer:
 	_newline: str = "\n"
 	_resources: bool = True
 	_delimiter: str = ","
-	_add_defi_format: bool = False
+	_defi_format: bool = False
 	_enable_info: bool = True
 	_word_title: bool = False
 
@@ -119,7 +119,7 @@ class Writer:
 
 	def write(self) -> Generator[None, EntryType, None]:
 		resources = self._resources
-		add_defi_format = self._add_defi_format
+		defi_format = self._defi_format
 		glos = self._glos
 		resDir = self._resDir
 		writer = self._csvWriter
@@ -146,7 +146,7 @@ class Writer:
 				term,
 				defi,
 			]
-			if add_defi_format:
+			if defi_format:
 				entry.detectDefiFormat()
 				row.append(entry.defiFormat)
 			if alts:

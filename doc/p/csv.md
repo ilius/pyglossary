@@ -29,7 +29,7 @@ To update, modify plugins/csv/__init__.py file, then run ./scripts/gen
 | encoding | `utf-8` | str | Encoding/charset |
 | newline | `\n` | str | Newline string |
 | delimiter | `,` | str | Column delimiter |
-| add_defi_format | `False` | bool | enable adding defiFormat (m/h/x) |
+| add_defi_format | `False` | bool | enable defiFormat column (m/h/x) |
 
 ### Write options
 
@@ -39,7 +39,7 @@ To update, modify plugins/csv/__init__.py file, then run ./scripts/gen
 | newline | `\n` | str | Newline string |
 | resources | `True` | bool | Enable resources / data files |
 | delimiter | `,` | str | Column delimiter |
-| add_defi_format | `False` | bool | enable adding defiFormat (m/h/x) |
+| defi_format | `False` | bool | enable defiFormat column (m/h/x) |
 | enable_info | `True` | bool | Enable glossary info / metedata |
 | word_title | `False` | bool | add headwords title to beginning of definition |
 
@@ -49,7 +49,7 @@ Our supported CSV files consists of these columns:
 
 - Main term (headword)
 - Definition / translation / article
-- Definition format (`m`/`h`/`x`/`b`, only with `add_defi_format` option)
+- Definition format (`m`/`h`/`x`/`b`, only with `defi_format` write option / `add_defi_format` read option)
 - Comma-separated alternative terms (optional) (needs to be quoted for multiple terms)
 
 Inside the alternative terms column, a comma is escaped as `\,` and a
