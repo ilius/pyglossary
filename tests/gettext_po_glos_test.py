@@ -33,6 +33,9 @@ class TestGlossaryGetttestPo(TestGlossaryBase):
 		self.dataFile |= {
 			"4-en-en.po",
 			"4-en-en.po.txt",
+			"5-en-en-context-plural.po",
+			"5-en-en-context-plural.po.txt",
+			"5-en-en-context-plural-no-alts.po.txt",
 		}
 		self.dataFileCRC32 |= {
 			"100-en-fa.po": "694de186",
@@ -83,6 +86,21 @@ class TestGlossaryGetttestPo(TestGlossaryBase):
 			infoOverride={"input_file_size": None},
 		)
 
+	def test_convert_po_txt_context_plural(self):
+		self.convert_po_txt(
+			"5-en-en-context-plural",
+			"5-en-en-context-plural.po",
+			infoOverride={"input_file_size": None},
+		)
+
+	def test_convert_po_txt_context_plural_no_alts(self):
+		self.convert_po_txt(
+			"5-en-en-context-plural",
+			"5-en-en-context-plural-no-alts.po",
+			config={"enable_alts": False},
+			infoOverride={"input_file_size": None},
+		)
+
 	def test_reader_unterminated_quote(self):
 		from pyglossary.plugins.gettext_po.reader import Reader
 
@@ -95,6 +113,57 @@ class TestGlossaryGetttestPo(TestGlossaryBase):
 		with self.assertRaises(ValueError):
 			list(reader)
 		reader.close()
+
+	def test_reader_whitespace_and_no_space_keywords(self):
+		from pyglossary.plugins.gettext_po.reader import Reader
+
+		inputFilename = self.newTempFilePath("2-en-en-whitespace.po")
+		with open(inputFilename, mode="w", encoding="utf-8") as file:
+			file.write(
+				'msgctxt\t"menu"\n'
+				'msgid\t"open"\n'
+				'msgstr\t"show"\n'
+				"\n"
+				'msgid "goose"\n'
+				'msgid_plural\t"geese"\n'
+				'msgstr[0]"a large bird"\n'
+				'msgstr[1]\t"large birds"\n',
+			)
+
+		reader = Reader(Glossary())
+		reader.open(inputFilename)
+		entries = list(reader)
+		reader.close()
+		self.assertEqual(
+			[(entry.l_term, entry.defi) for entry in entries],
+			[
+				(["open (menu)"], "show"),
+				(["goose", "geese"], "a large bird\nlarge birds"),
+			],
+		)
+
+	def test_reader_missing_msgid_after_indexed_msgstr(self):
+		from pyglossary.plugins.gettext_po.reader import Reader
+
+		inputFilename = self.newTempFilePath("1-en-en-missing-msgid.po")
+		with open(inputFilename, mode="w", encoding="utf-8") as file:
+			file.write(
+				'msgid "goose"\n'
+				'msgid_plural "geese"\n'
+				'msgstr[0] "a large bird"\n'
+				'msgstr "missing msgid"\n',
+			)
+
+		reader = Reader(Glossary())
+		reader.open(inputFilename)
+		with self.assertLogs("pyglossary", level="ERROR") as logs:
+			entries = list(reader)
+		reader.close()
+		self.assertTrue(any("msgid omitted!" in line for line in logs.output))
+		self.assertEqual(
+			[(entry.l_term, entry.defi) for entry in entries],
+			[(["goose", "geese"], "missing msgid")],
+		)
 
 	def test_convert_po_po_with_resources(self):
 		from pyglossary.plugins.gettext_po.reader import Reader

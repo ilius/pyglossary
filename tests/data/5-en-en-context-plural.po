@@ -1,0 +1,48 @@
+#
+msgid ""
+msgstr ""
+"Language: en\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+# same msgid in two contexts
+msgctxt "menu"
+msgid "open"
+msgstr "show the contents of a file"
+
+msgctxt "status"
+msgid "open"
+msgstr "not closed"
+
+# plural
+msgid "goose"
+msgid_plural "geese"
+msgstr[0] "a large bird"
+msgstr[1] "large birds"
+
+# context and plural, all multiline
+msgctxt ""
+"name of "
+"an animal"
+msgid ""
+"field "
+"mouse"
+msgid_plural ""
+"field "
+"mice"
+msgstr[0] ""
+"a small "
+"rodent"
+msgstr[1] ""
+"small "
+"rodents"
+
+# only one plural form is translated
+msgid "ox"
+msgid_plural "oxen"
+msgstr[0] ""
+msgstr[1] "cattle"
+
+# obsolete entry
+#~ msgctxt "menu"
+#~ msgid "quit"
+#~ msgstr "leave"
