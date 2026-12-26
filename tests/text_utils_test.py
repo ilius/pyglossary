@@ -197,6 +197,34 @@ class TestTextUtils(unittest.TestCase):
 			f("file:///home/test/%D8%AA%D8%B3%D8%AA.txt"),
 			"/home/test/تست.txt",
 		)
+		self.assertEqual(
+			f("file://localhost/home/test/abc.txt"),
+			"/home/test/abc.txt",
+		)
+		self.assertEqual(
+			f("file://server/share/abc.txt"),
+			"//server/share/abc.txt",
+		)
+		self.assertEqual(
+			f("file:///C:/Users/test/abc.txt"),
+			"C:/Users/test/abc.txt",
+		)
+		self.assertEqual(f("file://"), "")
+		self.assertEqual(
+			f("file:///home/test/abc.txt\r\n"),
+			"/home/test/abc.txt",
+		)
+		self.assertEqual(
+			f("file:///home/test/abc.txt\n"),
+			"/home/test/abc.txt",
+		)
+		self.assertEqual(
+			f("file:/home/test/abc.txt"),
+			"/home/test/abc.txt",
+		)
+		self.assertEqual(f("file://C:/x"), "C:/x")
+		self.assertEqual(f("file://[::1"), "file://[::1")
+		self.assertEqual(f("file://Server/Share"), "//Server/Share")
 
 	def test_replacePostSpaceChar(self):
 		f = replacePostSpaceChar

@@ -211,15 +211,30 @@ def crc32hex(bs: bytes) -> str:
 
 
 def urlToPath(url: str) -> str:
-	from urllib.parse import unquote
+	from urllib.parse import unquote, urlsplit
 
-	if not url.startswith("file://"):
+	# URLs pasted or dropped from a file manager may carry a trailing
+	# line break (text/uri-list lines end with CRLF).
+	url = url.rstrip("\r\n")
+	if not url.lower().startswith("file:"):
 		return unquote(url)
-	path = url[7:]
-	if path[-2:] == "\r\n":
-		path = path[:-2]
-	elif path[-1] == "\r":
-		path = path[:-1]
+	try:
+		parts = urlsplit(url)
+	except ValueError:
+		# malformed URL, eg file://[::1 with an unclosed IPv6 literal
+		return unquote(url)
+	path = parts.path
+	# use netloc, not hostname: hostname lowercases UNC host names,
+	# which may matter on case-sensitive POSIX mounts
+	host = parts.netloc
+	if re.fullmatch(r"[A-Za-z]:", host):
+		# file://C:/path -> C:/path (drive letter parsed as host)
+		path = host + path
+	elif host and host.lower() != "localhost":
+		path = f"//{host}{path}"
+	elif re.match(r"^/[A-Za-z]:(/|$)", path):
+		# Windows drive letter: file:///C:/path -> C:/path
+		path = path[1:]
 	# here convert html unicode symbols to utf-8 string:
 	return unquote(path)
 
