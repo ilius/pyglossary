@@ -53,7 +53,7 @@ class Writer:
 
 	def write(self) -> Generator[None, EntryType, None]:
 		from pyglossary.text_writer import TextGlossaryWriter
-		from pyglossary.utils.text_utils import escapeNTB, joinByBar
+		from pyglossary.utils.text_utils import escapeNTB
 
 		writer = TextGlossaryWriter(
 			self._glos,
@@ -63,7 +63,9 @@ class Writer:
 		)
 		writer.setAttrs(
 			encoding=self._encoding,
-			termListEncodeFunc=joinByBar,
+			termListEncodeFunc=lambda parts: "|".join(
+				escapeNTB(part, bar=True) for part in parts
+			),
 			termEscapeFunc=escapeNTB,
 			defiEscapeFunc=escapeNTB,
 			ext=".txt",
