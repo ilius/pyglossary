@@ -133,18 +133,22 @@ class TestGlossaryBase(unittest.TestCase):
 
 		if "GITHUB_RUN_ID" in os.environ:
 			time.sleep(0.05)
-		try:
-			with urlopen(dataURL.format(filename=unixFilename)) as res:
-				data = res.read()
-		except HTTPError as err:
-			print(f"HTTPError: {err=}, {filename=}")
-			if err.code == 429:
-				time.sleep(0.1)
-				return self.downloadFile(filename)
-			raise err from None
-		except Exception as e:
-			print(f"{filename=}")
-			raise e from None
+		for attempt in range(10):
+			try:
+				with urlopen(dataURL.format(filename=unixFilename)) as res:
+					data = res.read()
+				break
+			except HTTPError as err:
+				print(f"HTTPError: {err=}, {filename=}")
+				if err.code == 429 or 500 <= err.code < 600:
+					if attempt == 9:
+						raise err from None
+					time.sleep(0.1 * (attempt + 1))
+					continue
+				raise err from None
+			except Exception as e:
+				print(f"{filename=}")
+				raise e from None
 		actual_crc32 = crc32hex(data)
 		if actual_crc32 != crc32:
 			raise RuntimeError(
