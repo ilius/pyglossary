@@ -26,8 +26,7 @@ import slint
 
 from pyglossary.glossary_v2 import ConvertArgs, Error, Glossary
 from pyglossary.ui.base import UIBase, aboutText, authors, licenseText
-from pyglossary.utils.os_utils import abspath2
-from pyglossary.utils.text_utils import urlToPath
+from pyglossary.ui.utils import abspath2, localFileUrlToPath
 
 from .alert_dialog import AlertDialog
 from .confirm_dialog import ConfirmDialog
@@ -234,7 +233,7 @@ class UI(UIBase):
 	# detected the current format stays.
 	def _applyInputPath(self, path: str) -> None:
 		if path.startswith("file://"):
-			path = urlToPath(path)
+			path = localFileUrlToPath(path)
 			self.win.input_file_path = path
 		if self.pathI == path:
 			return
@@ -253,7 +252,7 @@ class UI(UIBase):
 
 	def _applyOutputPath(self, path: str) -> None:
 		if path.startswith("file://"):
-			path = urlToPath(path)
+			path = localFileUrlToPath(path)
 			self.win.output_file_path = path
 		if self.pathO == path:
 			return

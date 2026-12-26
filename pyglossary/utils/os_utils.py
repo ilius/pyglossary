@@ -1,9 +1,9 @@
 """
 Filesystem and process helpers for conversion workflows.
 
-Includes non-normalizing ``abspath2``, recursive file listing and counting,
-safe ``rmtree``, ``runDictzip`` for StarDict compression, temporary-directory
-context manager ``indir``, and optional memory-usage logging.
+Includes recursive file listing and counting, safe ``rmtree``, ``runDictzip``
+for StarDict compression, temporary-directory context manager ``indir``, and
+optional memory-usage logging.
 
 This module is used in plugins.
 """
@@ -13,7 +13,7 @@ from __future__ import annotations
 import logging
 import os
 import shutil
-from os.path import isabs, join, normpath
+from os.path import join, normpath
 from pathlib import Path
 from typing import TYPE_CHECKING, Self
 
@@ -24,7 +24,6 @@ if TYPE_CHECKING:
 	from types import TracebackType
 
 __all__ = [
-	"abspath2",
 	"countFilesRecursive",
 	"indir",
 	"listFilesRecursiveRelPath",
@@ -34,17 +33,6 @@ __all__ = [
 ]
 
 log = logging.getLogger("pyglossary")
-
-
-def abspath2(path: str) -> str:
-	"""
-	Return an absolute path, but without normalization.
-	Because os.path.abspath does normalize.
-	"""
-	path = os.fspath(path)
-	if not isabs(path):
-		path = join(os.getcwd(), path)
-	return path
 
 
 class indir:

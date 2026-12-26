@@ -43,9 +43,8 @@ from pyglossary.ui.base import (
 )
 from pyglossary.ui.ui_gtk4.general_options import GeneralOptionsDialog
 from pyglossary.ui.ui_gtk4.info import PreConvertInfoDialog
+from pyglossary.ui.utils import abspath2, localFileUrlToPath
 from pyglossary.ui.version import getAboutHeader
-from pyglossary.utils.os_utils import abspath2
-from pyglossary.utils.text_utils import urlToPath
 
 from .about import AboutWidget
 from .console import ConvertConsole
@@ -692,7 +691,7 @@ progressbar, progressbar progress, progressbar trough
 		inPath = entry.get_text()
 		inFormat = self.inputFormatBox.getActive()
 		if inPath.startswith("file://"):
-			inPath = urlToPath(inPath)
+			inPath = localFileUrlToPath(inPath)
 			entry.set_text(inPath)
 
 		if self.config["ui.auto_set_format"] and not inFormat:
@@ -719,7 +718,7 @@ progressbar, progressbar progress, progressbar trough
 		if self.outputFolder and not self._settingOutputEntry:
 			self.outputFolder = ""
 		if outPath.startswith("file://"):
-			outPath = urlToPath(outPath)
+			outPath = localFileUrlToPath(outPath)
 			entry.set_text(outPath)
 
 		if self.config["ui.auto_set_format"] and not outFormat:
