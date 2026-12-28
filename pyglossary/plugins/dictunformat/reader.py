@@ -50,7 +50,7 @@ class Reader(TextGlossaryReader):
 		for line in defi.split("\n"):
 			if not line.startswith("##:"):
 				if lastKey:
-					glos.setInfo(word, f"{glos.getInfo(lastKey)}\n{line}")
+					glos.setInfo(lastKey, f"{glos.getInfo(lastKey)}\n{line}")
 				continue
 
 			parts = line[3:].split(":")
