@@ -370,7 +370,7 @@ class EbookWriter:
 				),
 			)
 		links_str = self.INDEX_XHTML_LINK_JOINER.join(links)
-		title = self._glos.getInfo("name")
+		title = html.escape(self._glos.getInfo("name"), quote=False)
 		contents = self.INDEX_XHTML_TEMPLATE.format(
 			title=title,
 			indexTitle=title,
@@ -398,9 +398,9 @@ class EbookWriter:
 			identifier=self._glos.getInfo("uuid"),
 			sourceLang=self._glos.sourceLangName,
 			targetLang=self._glos.targetLangName,
-			title=self._glos.getInfo("name"),
-			creator=self._glos.author,
-			copyright=self._glos.getInfo("copyright"),
+			title=html.escape(self._glos.getInfo("name"), quote=False),
+			creator=html.escape(self._glos.author, quote=False),
+			copyright=html.escape(self._glos.getInfo("copyright"), quote=False),
 			creationDate=creationDate,
 			cover=cover,
 			manifest=manifest_contents,
