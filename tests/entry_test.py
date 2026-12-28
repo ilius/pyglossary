@@ -7,7 +7,11 @@ from os.path import abspath, dirname
 rootDir = dirname(dirname(abspath(__file__)))
 sys.path.insert(0, rootDir)
 
-from pyglossary.entry import Entry
+from pyglossary.entry import DataEntry, Entry
+from pyglossary.entry_merge import (
+	mergeHtmlEntriesWithSameHeadword,
+	mergePlaintextEntriesWithSameHeadword,
+)
 
 
 class TestEntryBasic(unittest.TestCase):
@@ -215,6 +219,25 @@ class TestEntryStripFullHtml(unittest.TestCase):
 			fixedDefi="<html><head></head><body>",
 			error="</body close not found",
 		)
+
+
+class TestEntryMergeDataEntries(unittest.TestCase):
+	def test_data_entry_is_not_dropped(self):
+		for merge in (
+			mergePlaintextEntriesWithSameHeadword,
+			mergeHtmlEntriesWithSameHeadword,
+		):
+			for entries in (
+				[Entry("a", "1"), DataEntry("img.png", b"x"), Entry("a", "2")],
+				[Entry("a", "1"), DataEntry("img.png", b"x")],
+				[DataEntry("a", b"x"), Entry("a", "1")],
+			):
+				out = list(merge(iter(entries)))
+				self.assertEqual(len(out), len(entries))
+				self.assertEqual(
+					[e.isData() for e in out],
+					[e.isData() for e in entries],
+				)
 
 
 if __name__ == "__main__":

@@ -66,11 +66,16 @@ def mergeHtmlEntriesWithSameHeadword(
 			if last is not None:
 				yield last
 				last = None
+			yield entry
 			continue
 
 		entry.detectDefiFormat()
 
 		if last is None:
+			last = entry
+			continue
+		if last.isData():
+			yield last
 			last = entry
 			continue
 		if entry.l_term[0] != last.l_term[0]:
@@ -102,9 +107,14 @@ def mergePlaintextEntriesWithSameHeadword(
 			if last is not None:
 				yield last
 				last = None
+			yield entry
 			continue
 
 		if last is None:
+			last = entry
+			continue
+		if last.isData():
+			yield last
 			last = entry
 			continue
 		if entry.l_term[0] != last.l_term[0]:
