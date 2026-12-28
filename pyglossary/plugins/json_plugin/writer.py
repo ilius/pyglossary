@@ -58,6 +58,7 @@ class Writer:
 		from json import dumps
 
 		from pyglossary.text_writer import writeTxt
+		from pyglossary.utils.text_utils import joinByBar
 
 		glos = self._glos
 		encoding = self._encoding
@@ -69,12 +70,16 @@ class Writer:
 		def escape(st: str) -> str:
 			return dumps(st, ensure_ascii=ensure_ascii)
 
+		def encodeTerms(terms: list[str]) -> str:
+			return escape(joinByBar(terms))
+
 		yield from writeTxt(
 			glos,
 			entryFmt="\t{word}: {defi},\n",
 			filename=self._filename,
 			encoding=encoding,
 			writeInfo=enable_info,
+			termListEncodeFunc=encodeTerms,
 			termEscapeFunc=escape,
 			defiEscapeFunc=escape,
 			ext=".json",

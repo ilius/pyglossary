@@ -243,6 +243,7 @@ def writeTxt(  # noqa: PLR0913
 	newline: str = "\n",
 	resources: bool = True,
 	word_title: bool = False,
+	termListEncodeFunc: Callable[[list[str]], str] | None = None,
 ) -> Generator[None, EntryType, None]:
 	writer = TextGlossaryWriter(
 		glos,
@@ -253,6 +254,7 @@ def writeTxt(  # noqa: PLR0913
 	writer.setAttrs(
 		encoding=encoding,
 		newline=newline,
+		termListEncodeFunc=termListEncodeFunc,
 		termEscapeFunc=termEscapeFunc,
 		defiEscapeFunc=defiEscapeFunc,
 		ext=ext,
