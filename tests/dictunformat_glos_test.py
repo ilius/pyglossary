@@ -1,7 +1,7 @@
 import os
 import unittest
 
-from glossary_v2_test import TestGlossaryBase
+from glossary_v2_test import Glossary, TestGlossaryBase
 
 
 class TestGlossaryDictunformat(TestGlossaryBase):
@@ -21,6 +21,35 @@ class TestGlossaryDictunformat(TestGlossaryBase):
 			compareText=f"{fname2}.txt",
 			**convertArgs,
 		)
+
+	def test_reader_info_continuation_line(self):
+		from pyglossary.plugins.dictunformat.reader import Reader
+
+		inputFilename = self.newTempFilePath("info-continuation.dictunformat")
+		with open(inputFilename, mode="w", encoding="utf-8") as file:
+			file.write(
+				"00-database-info\n"
+				"##:name:My Dict\n"
+				"##:description:First line\n"
+				"second line\n"
+				"_____\n"
+				"word\n"
+				"definition\n"
+				"_____\n",
+			)
+
+		glos = Glossary()
+		reader = Reader(glos)
+		reader.open(inputFilename)
+		entries = list(reader)
+		reader.close()
+		self.assertEqual(
+			[(entry.l_term, entry.defi) for entry in entries],
+			[(["word"], "definition")],
+		)
+		self.assertEqual(glos.getInfo("name"), "My Dict")
+		self.assertEqual(glos.getInfo("description"), "First line\nsecond line")
+		self.assertEqual(glos.getInfo("00-database-info"), "")
 
 	def test_convert_dictunformat_txt_1(self):
 		self.convert_dictunformat_txt(
