@@ -26,6 +26,7 @@ EPUB-2 compatible devices.
 
 from __future__ import annotations
 
+import html
 import os
 from typing import TYPE_CHECKING
 
@@ -234,7 +235,7 @@ p.groupDefinition {
 		ncx_items_unicode = "\n".join(ncx_items)
 		ncx_contents = self.NCX_TEMPLATE.format(
 			identifier=self._glos.getInfo("uuid"),
-			title=self._glos.getInfo("name"),
+			title=html.escape(self._glos.getInfo("name"), quote=False),
 			ncx_items=ncx_items_unicode,
 		).encode("utf-8")
 		self.add_file_manifest(

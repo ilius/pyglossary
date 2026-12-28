@@ -106,7 +106,7 @@ class TestGlossaryEPUB2(TestGlossaryBase):
 			"100-en-fa",
 			testId="a1",
 			checkZipContents=False,
-			sha1sum="f52af4681a38df88c2e2916938735499cd700521",
+			sha1sum="66df2b621c4bfcda38e2dbf1eb36aacd520a9b51",
 		)
 
 	def test_convert_to_epub_1(self):
@@ -235,6 +235,38 @@ class TestGlossaryEPUB2(TestGlossaryBase):
 			for entry in page.iterfind(".//x:div[@class='groupEntry']", ns)
 		}
 		self.assertEqual(entries, {"AT&T": "a company & a <brand>", "a<b": "bold"})
+
+	def test_write_epub_escape_info(self):
+		glos = self.glos = Glossary()
+		glos.setInfo("name", "English & French")
+		glos.setInfo("author", "Jane Doe <jane@example.com>")
+		glos.setInfo("copyright", "(c) A & B")
+		glos.addEntry(glos.newEntry(["apple"], "apple definition"))
+		outputFilename = self.newTempFilePath("escape-info.epub")
+		glos.write(outputFilename, formatName="Epub2", include_index_page=True)
+
+		ns = {
+			"dc": "http://purl.org/dc/elements/1.1/",
+			"ncx": "http://www.daisy.org/z3986/2005/ncx/",
+			"x": "http://www.w3.org/1999/xhtml",
+		}
+		with zipfile.ZipFile(outputFilename) as zf:
+			opf = ElementTree.fromstring(zf.read("OEBPS/content.opf"))
+			ncx = ElementTree.fromstring(zf.read("OEBPS/toc.ncx"))
+			index = ElementTree.fromstring(zf.read("OEBPS/index.xhtml"))
+
+		self.assertEqual(opf.find(".//dc:title", ns).text, "English & French")
+		self.assertEqual(
+			opf.find(".//dc:creator", ns).text,
+			"Jane Doe <jane@example.com>",
+		)
+		self.assertEqual(opf.find(".//dc:rights", ns).text, "(c) A & B")
+		self.assertEqual(
+			ncx.find("ncx:docTitle/ncx:text", ns).text,
+			"English & French",
+		)
+		self.assertEqual(index.find(".//x:title", ns).text, "English & French")
+		self.assertEqual(index.find(".//x:h1", ns).text, "English & French")
 
 
 if __name__ == "__main__":
