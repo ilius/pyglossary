@@ -2,7 +2,7 @@
 
 Design notes for the `freedict` plugin, which reads FreeDict TEI sources and
 can produce HTML (the default), Markdown or XDXF definitions through the
-`defiFormat` read option. All outputs share one parser, one layout pass, and one
+`defi_format` read option. All outputs share one parser, one layout pass, and one
 generic formatter traversal; they differ only in the formatter subclass that
 turns the neutral document into output.
 
@@ -34,7 +34,7 @@ These rules keep the layers from leaking into each other:
 ## Pipeline
 
 ```text
-Reader (freedict, defiFormat = h, m or x)
+Reader (freedict, defi_format = h, m or x)
   -> Parser                TEI XML -> parsed TEI dataclasses
   -> layout.buildDocument  parsed dataclasses -> neutral document tree
   -> Formatter             neutral document tree -> generic node methods
@@ -67,7 +67,7 @@ pyglossary/plugins/freedict/
 
 | Module | Responsibility | TEI-aware |
 | ------ | -------------- | --------- |
-| `freedict/reader.py` | `Reader`: compression, byte progress, TEI header metadata, XInclude resolution/cycles, include chain, `iterparse` entry loop, option copying into included readers; selects `HtmlFormatter`, `MdFormatter` or `XdxfFormatter` from the `defiFormat` option. | partly (iterparse tags) |
+| `freedict/reader.py` | `Reader`: compression, byte progress, TEI header metadata, XInclude resolution/cycles, include chain, `iterparse` entry loop, option copying into included readers; selects `HtmlFormatter`, `MdFormatter` or `XdxfFormatter` from the `defi_format` option. | partly (iterparse tags) |
 | `freedict/parser.py` | Parses TEI elements into `Entry`, `Sense`, `TransCit`, `ExampleCit`, `GramGroup`, `Tag`, `Block`, `Inline` dataclasses. Also parses metadata. | yes |
 | `freedict/layout.py` | Converts parsed dataclasses into the neutral tree. Owns ordering decisions: pending usage/label tags, definition/note/translation lists, sub-senses, RTL sense lists, grammar grouping, example structure, comma separators and optional headword titles. | yes |
 | `freedict/document.py` | Neutral node definitions used by all formatters. | no |
@@ -246,7 +246,7 @@ layer reads the options it needs:
 
 | Option | Default | Used by |
 | ------ | ------- | ------- |
-| `defiFormat` | `"h"` | reader (selects `HtmlFormatter`, `MdFormatter` or `XdxfFormatter`) |
+| `defi_format` | `"h"` | reader (selects `HtmlFormatter`, `MdFormatter` or `XdxfFormatter`) |
 | `auto_rtl` | `True` | parser (language attributes), layout (RTL sense lists) |
 | `auto_comma` | `True` | layout (grammar and pronunciation separators) |
 | `comma` | `", "` | layout (fallback separator) |
@@ -308,8 +308,8 @@ Included readers receive the same options through `Reader._copyOptionsTo`.
 
 1. Create a `Formatter` subclass with a `defiFormat` and implementations of
    the generic node output methods.
-2. Extend `Reader._newFormatter()` to select it from a new `defiFormat` option value.
-3. Add the new value to the `defiFormat` option in `options.py`.
+2. Extend `Reader._newFormatter()` to select it from a new `defi_format` option value.
+3. Add the new value to the `defi_format` option in `options.py`.
 
 No parser or layout changes are needed unless the new format must represent
 information that the neutral document model does not yet carry.

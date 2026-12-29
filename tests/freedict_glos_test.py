@@ -71,7 +71,7 @@ class TestGlossaryFreeDict(TestGlossaryBase):
 		)
 
 	def convert_tei_txt_md(self, fname, fname2, **convertArgs):
-		readOptions = {"defiFormat": "m", **convertArgs.pop("readOptions", {})}
+		readOptions = {"defi_format": "m", **convertArgs.pop("readOptions", {})}
 		self.convert_tei_txt(
 			fname,
 			fname2,
@@ -80,7 +80,7 @@ class TestGlossaryFreeDict(TestGlossaryBase):
 		)
 
 	def convert_tei_txt_xdxf(self, fname, fname2, **convertArgs):
-		readOptions = {"defiFormat": "x", **convertArgs.pop("readOptions", {})}
+		readOptions = {"defi_format": "x", **convertArgs.pop("readOptions", {})}
 		self.convert_tei_txt(
 			fname,
 			fname2,
@@ -291,7 +291,7 @@ class TestGlossaryFreeDict(TestGlossaryBase):
 	def test_direct_read_format_option(self):
 		inputFilename = self.downloadFile("1-en-en-usg-nested.tei")
 		glos = self.glos = Glossary()
-		self.assertTrue(glos.directRead(inputFilename, defiFormat="m"))
+		self.assertTrue(glos.directRead(inputFilename, defi_format="m"))
 		entry = next(iter(glos))
 		self.assertEqual(entry.defiFormat, "m")
 		self.assertIn("**[US informal]**", entry.defi)
@@ -299,7 +299,7 @@ class TestGlossaryFreeDict(TestGlossaryBase):
 	def test_direct_read_format_option_xdxf(self):
 		inputFilename = self.downloadFile("1-en-en-usg-nested.tei")
 		glos = self.glos = Glossary()
-		self.assertTrue(glos.directRead(inputFilename, defiFormat="x"))
+		self.assertTrue(glos.directRead(inputFilename, defi_format="x"))
 		entry = next(iter(glos))
 		self.assertEqual(entry.defiFormat, "x")
 		self.assertIn('<c class="usage" c="green">[US informal]</c>', entry.defi)
@@ -340,7 +340,7 @@ class TestGlossaryFreeDict(TestGlossaryBase):
 					self.assertTrue(
 						glos.directRead(
 							inputFilename,
-							defiFormat=defiFormat,
+							defi_format=defiFormat,
 							tag_brackets=tagBrackets,
 						),
 					)

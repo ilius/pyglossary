@@ -22,7 +22,7 @@ __all__ = ["optionsProp"]
 
 
 optionsProp: dict[str, Option] = {
-	"defiFormat": StrOption(
+	"defi_format": StrOption(
 		values=["h", "m", "x"],
 		comment="Definition format: h (HTML), m (Markdown) or x (XDXF)",
 	),

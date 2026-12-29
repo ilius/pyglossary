@@ -1,7 +1,7 @@
 # FreeDict TEI support
 
 This page describes the TEI structure that the PyGlossary FreeDict reader
-understands and how each part is rendered for the `defiFormat` outputs HTML
+understands and how each part is rendered for the `defi_format` outputs HTML
 (`h`, the default), Markdown (`m`) and XDXF (`x`).
 
 The reader accepts FreeDict `.tei` files, compressed or not, and resolves

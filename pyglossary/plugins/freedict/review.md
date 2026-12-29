@@ -12,4 +12,4 @@ Status: `tests/freedict_glos_test.py` passes for HTML, Markdown and XDXF definit
 ## Suggested order
 
 1. Add a non-Latin `auto_comma` fixture and tests for the uncovered options; rename fixtures per CLAUDE.md and regenerate outputs (items 2, 3, 4, 5).
-2. TEI entries are laid out into the neutral tree in `freedict/document.py` by `freedict/layout.py`; formatting is a generic dispatch in `freedict/formatter.py` with HTML, Markdown and XDXF implementations in `freedict/html_formatter.py`, `freedict/md_formatter.py` and `freedict/xdxf_formatter.py`, and file I/O lives in `freedict/reader.py`. The single reader chooses the formatter from the `defiFormat` option.
+2. TEI entries are laid out into the neutral tree in `freedict/document.py` by `freedict/layout.py`; formatting is a generic dispatch in `freedict/formatter.py` with HTML, Markdown and XDXF implementations in `freedict/html_formatter.py`, `freedict/md_formatter.py` and `freedict/xdxf_formatter.py`, and file I/O lives in `freedict/reader.py`. The single reader chooses the formatter from the `defi_format` option.

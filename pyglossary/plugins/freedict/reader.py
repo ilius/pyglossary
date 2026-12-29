@@ -3,7 +3,7 @@ Read FreeDict TEI XML dictionaries as HTML, Markdown or XDXF definitions.
 
 Parses TEI ``<entry>`` elements (including XInclude), resolves FreeDict
 translation and orthography modules, and detects source/target languages from
-``xml:lang``. The ``defiFormat`` read option selects the definition format:
+``xml:lang``. The ``defi_format`` read option selects the definition format:
 ``h`` for HTML (default), ``m`` for Markdown or ``x`` for XDXF.
 
 The TEI parsing lives in :mod:`pyglossary.plugins.freedict.parser`, the neutral
@@ -54,7 +54,7 @@ class Reader:
 		"lxml": "lxml",
 	}
 
-	_defiFormat: str = "h"
+	_defi_format: str = "h"
 	_auto_rtl: bool = True
 	_auto_comma: bool = True
 	_comma: str = ", "
@@ -67,14 +67,14 @@ class Reader:
 	_tag_brackets: bool = True
 
 	def _newFormatter(self) -> HtmlFormatter | MdFormatter | XdxfFormatter:
-		if self._defiFormat == "m":
+		if self._defi_format == "m":
 			return MdFormatter(self)
-		if self._defiFormat == "x":
+		if self._defi_format == "x":
 			return XdxfFormatter(self)
 		return HtmlFormatter(self)
 
 	def _copyOptionsTo(self, other: Reader) -> None:
-		other._defiFormat = self._defiFormat
+		other._defi_format = self._defi_format
 		other._auto_rtl = self._auto_rtl
 		other._auto_comma = self._auto_comma
 		other._comma = self._comma
@@ -157,7 +157,7 @@ class Reader:
 
 		self._filename = filename
 		self._dirname = dirname(filename)
-		# the defiFormat option is set after construction, so pick the formatter here
+		# the defi_format option is set after construction, so pick the formatter here
 		self._formatter = self._newFormatter()
 		# an empty chain means this is the top-level file, not an XInclude
 		isTopLevel = not self._includeChain

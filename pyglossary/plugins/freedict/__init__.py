@@ -3,7 +3,7 @@ PyGlossary FreeDict format plugin.
 
 TEI XML dictionaries from the FreeDict project (``.tei``). Read-only
 ``Reader`` parses TEI entries, resolves XIncludes, and builds definitions with
-detected source/target languages. The ``defiFormat`` read option selects HTML
+detected source/target languages. The ``defi_format`` read option selects HTML
 (default), Markdown or XDXF definitions.
 """
 

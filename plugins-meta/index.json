@@ -916,7 +916,7 @@
 		],
 		"singleFile": true,
 		"optionsProp": {
-			"defiFormat": {
+			"defi_format": {
 				"class": "StrOption",
 				"type": "str",
 				"customValue": false,
@@ -994,7 +994,7 @@
 		"canRead": true,
 		"canWrite": false,
 		"readOptions": {
-			"defiFormat": "h",
+			"defi_format": "h",
 			"auto_rtl": true,
 			"auto_comma": true,
 			"comma": ", ",
