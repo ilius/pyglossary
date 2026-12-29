@@ -57,7 +57,7 @@ class Writer:
 	def write(self) -> Generator[None, EntryType, None]:
 		from json import dumps
 
-		from pyglossary.text_writer import writeTxt
+		from pyglossary.text_writer import TextGlossaryWriter
 		from pyglossary.utils.text_utils import joinByBar
 
 		glos = self._glos
@@ -73,18 +73,20 @@ class Writer:
 		def encodeTerms(terms: list[str]) -> str:
 			return escape(joinByBar(terms))
 
-		yield from writeTxt(
+		writer = TextGlossaryWriter(
 			glos,
 			entryFmt="\t{word}: {defi},\n",
-			filename=self._filename,
-			encoding=encoding,
 			writeInfo=enable_info,
-			termListEncodeFunc=encodeTerms,
-			termEscapeFunc=escape,
-			defiEscapeFunc=escape,
-			ext=".json",
-			head="{\n",
-			tail='\t"": ""\n}',
-			resources=resources,
-			term_title=self._term_title,
 		)
+		writer.encoding = encoding
+		writer.termListEncodeFunc = encodeTerms
+		writer.termEscapeFunc = escape
+		writer.defiEscapeFunc = escape
+		writer.ext = ".json"
+		writer.head = "{\n"
+		writer.tail = '\t"": ""\n}'
+		writer.resources = resources
+		writer.termTitle = self._term_title
+		writer.open(self._filename)
+		yield from writer.write()
+		writer.finish()

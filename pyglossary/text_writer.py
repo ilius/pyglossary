@@ -3,7 +3,7 @@ Generic text-file glossary writer.
 
 ``TextGlossaryWriter`` writes tab-separated headword/definition lines with
 configurable encoding, escaping, compression, and optional resource directories.
-``writeTxt`` is a convenience wrapper for one-shot export.
+``writeTxt`` is a deprecated convenience wrapper for one-shot export.
 
 This module is used in plugins.
 """
@@ -13,6 +13,7 @@ from __future__ import annotations
 import html
 import logging
 import os
+import warnings
 from os.path import isdir
 from typing import TYPE_CHECKING, cast
 
@@ -45,8 +46,8 @@ class TextGlossaryWriter:
 	_head: str = ""
 	_tail: str = ""
 	_resources: bool = True
-	_file_size_approx: int = 0
-	_term_title: bool = False
+	_fileSizeApprox: int = 0
+	_termTitle: bool = False
 
 	def __init__(
 		self,
@@ -68,7 +69,94 @@ class TextGlossaryWriter:
 		self._outInfoKeysAliasDict = outInfoKeysAliasDict or {}
 		# TODO: replace outInfoKeysAliasDict arg with a func?
 
-	# TODO: use @property setters
+	@property
+	def encoding(self) -> str:
+		return self._encoding
+
+	@encoding.setter
+	def encoding(self, value: str) -> None:
+		self._encoding = value
+
+	@property
+	def newline(self) -> str:
+		return self._newline
+
+	@newline.setter
+	def newline(self, value: str) -> None:
+		self._newline = value
+
+	@property
+	def termListEncodeFunc(self) -> Callable[[list[str]], str] | None:
+		return self._termListEncodeFunc
+
+	@termListEncodeFunc.setter
+	def termListEncodeFunc(self, value: Callable[[list[str]], str] | None) -> None:
+		self._termListEncodeFunc = value
+
+	@property
+	def termEscapeFunc(self) -> Callable[[str], str] | None:
+		return self._termEscapeFunc
+
+	@termEscapeFunc.setter
+	def termEscapeFunc(self, value: Callable[[str], str] | None) -> None:
+		self._termEscapeFunc = value
+
+	@property
+	def defiEscapeFunc(self) -> Callable[[str], str] | None:
+		return self._defiEscapeFunc
+
+	@defiEscapeFunc.setter
+	def defiEscapeFunc(self, value: Callable[[str], str] | None) -> None:
+		self._defiEscapeFunc = value
+
+	@property
+	def ext(self) -> str:
+		return self._ext
+
+	@ext.setter
+	def ext(self, value: str) -> None:
+		self._ext = value
+
+	@property
+	def head(self) -> str:
+		return self._head
+
+	@head.setter
+	def head(self, value: str) -> None:
+		self._head = value
+
+	@property
+	def tail(self) -> str:
+		return self._tail
+
+	@tail.setter
+	def tail(self, value: str) -> None:
+		self._tail = value
+
+	@property
+	def resources(self) -> bool:
+		return self._resources
+
+	@resources.setter
+	def resources(self, value: bool) -> None:
+		self._resources = value
+
+	@property
+	def termTitle(self) -> bool:
+		return self._termTitle
+
+	@termTitle.setter
+	def termTitle(self, value: bool) -> None:
+		self._termTitle = value
+
+	@property
+	def fileSizeApprox(self) -> int:
+		return self._fileSizeApprox
+
+	@fileSizeApprox.setter
+	def fileSizeApprox(self, value: int) -> None:
+		self._fileSizeApprox = value
+
 	def setAttrs(  # noqa: PLR0913
 		self,
 		encoding: str | None = None,
@@ -83,31 +171,36 @@ class TextGlossaryWriter:
 		term_title: bool | None = None,
 		file_size_approx: int | None = None,
 	) -> None:
+		warnings.warn(
+			"TextGlossaryWriter.setAttrs is deprecated, set attributes directly",
+			category=DeprecationWarning,
+			stacklevel=2,
+		)
 		if encoding is not None:
-			self._encoding = encoding
+			self.encoding = encoding
 		if newline is not None:
-			self._newline = newline
+			self.newline = newline
 		if termListEncodeFunc is not None:
-			self._termListEncodeFunc = termListEncodeFunc
+			self.termListEncodeFunc = termListEncodeFunc
 		if termEscapeFunc is not None:
-			self._termEscapeFunc = termEscapeFunc
+			self.termEscapeFunc = termEscapeFunc
 		if defiEscapeFunc is not None:
-			self._defiEscapeFunc = defiEscapeFunc
+			self.defiEscapeFunc = defiEscapeFunc
 		if ext is not None:
-			self._ext = ext
+			self.ext = ext
 		if head is not None:
-			self._head = head
+			self.head = head
 		if tail is not None:
-			self._tail = tail
+			self.tail = tail
 		if resources is not None:
-			self._resources = resources
+			self.resources = resources
 		if term_title is not None:
-			self._term_title = term_title
+			self.termTitle = term_title
 		if file_size_approx is not None:
-			self._file_size_approx = file_size_approx
+			self.fileSizeApprox = file_size_approx
 
 	def open(self, filename: str) -> None:
-		if self._file_size_approx > 0:
+		if self._fileSizeApprox > 0:
 			self._glos.setInfo("file_count", "-1")
 		self._open(filename)
 		self._filename = filename
@@ -168,7 +261,7 @@ class TextGlossaryWriter:
 		term = entry.s_term
 		defi = entry.defi
 
-		if self._term_title:
+		if self._termTitle:
 			defi = (
 				self._glos.wordTitleStr(html.escape(entry.l_term[0], quote=False)) + defi
 			)
@@ -193,7 +286,7 @@ class TextGlossaryWriter:
 		file = self._file
 		entryFmt = self._entryFmt
 		resources = self._resources
-		file_size_approx = self._file_size_approx
+		fileSizeApprox = self._fileSizeApprox
 		entryCount = 0
 		fileIndex = 0
 		glosName = self._glos.getInfo("name") or self._filename
@@ -210,11 +303,11 @@ class TextGlossaryWriter:
 			term, defi = self._formatEntry(entry)
 			file.write(entryFmt.format(word=term, defi=defi))
 
-			if file_size_approx > 0:
+			if fileSizeApprox > 0:
 				entryCount += 1
 				if (
 					entryCount % file_size_check_every == 0
-					and file.tell() >= file_size_approx
+					and file.tell() >= fileSizeApprox
 				):
 					file, fileIndex = self._splitFile(fileIndex, glosName)
 
@@ -243,24 +336,27 @@ def writeTxt(  # noqa: PLR0913
 	term_title: bool = False,
 	termListEncodeFunc: Callable[[list[str]], str] | None = None,
 ) -> Generator[None, EntryType, None]:
+	warnings.warn(
+		"writeTxt is deprecated, use TextGlossaryWriter instead",
+		category=DeprecationWarning,
+		stacklevel=2,
+	)
 	writer = TextGlossaryWriter(
 		glos,
 		entryFmt=entryFmt,
 		writeInfo=writeInfo,
 		outInfoKeysAliasDict=outInfoKeysAliasDict,
 	)
-	writer.setAttrs(
-		encoding=encoding,
-		newline=newline,
-		termListEncodeFunc=termListEncodeFunc,
-		termEscapeFunc=termEscapeFunc,
-		defiEscapeFunc=defiEscapeFunc,
-		ext=ext,
-		head=head,
-		tail=tail,
-		resources=resources,
-		term_title=term_title,
-	)
+	writer.encoding = encoding
+	writer.newline = newline
+	writer.termListEncodeFunc = termListEncodeFunc
+	writer.termEscapeFunc = termEscapeFunc
+	writer.defiEscapeFunc = defiEscapeFunc
+	writer.ext = ext
+	writer.head = head
+	writer.tail = tail
+	writer.resources = resources
+	writer.termTitle = term_title
 	writer.open(filename)
 	yield from writer.write()
 	writer.finish()

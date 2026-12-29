@@ -11,7 +11,7 @@ sys.path.insert(0, rootDir)
 from glossary_v2_test import TestGlossaryBase
 
 from pyglossary.glossary_v2 import Glossary
-from pyglossary.text_writer import TextGlossaryWriter, writeTxt
+from pyglossary.text_writer import TextGlossaryWriter
 
 
 class TestTextWriter(TestGlossaryBase):
@@ -19,7 +19,8 @@ class TestTextWriter(TestGlossaryBase):
 
 	def makeWriter(self, glos: Glossary, **attrs) -> TextGlossaryWriter:
 		writer = TextGlossaryWriter(glos, entryFmt=self.entryFmt, writeInfo=False)
-		writer.setAttrs(**attrs)
+		for name, value in attrs.items():
+			setattr(writer, name, value)
 		return writer
 
 	def writeEntries(self, writer: TextGlossaryWriter, filename: str, entries) -> None:
@@ -74,7 +75,7 @@ class TestTextWriter(TestGlossaryBase):
 		glos = self.glos = Glossary()
 		entries = [glos.newEntry(["title-word"], "defi")]
 		filename = self.newTempFilePath("term_title.txt")
-		writer = self.makeWriter(glos, resources=False, term_title=True)
+		writer = self.makeWriter(glos, resources=False, termTitle=True)
 		self.writeEntries(writer, filename, entries)
 
 		expected = f"title-word\t{glos.wordTitleStr('title-word')}defi\n"
@@ -142,7 +143,7 @@ class TestTextWriter(TestGlossaryBase):
 		writer = self.makeWriter(
 			glos,
 			resources=False,
-			file_size_approx=1,
+			fileSizeApprox=1,
 			tail="END\n",
 		)
 		with warnings.catch_warnings():
@@ -171,11 +172,9 @@ class TestTextWriter(TestGlossaryBase):
 			writeInfo=True,
 			outInfoKeysAliasDict={"description": ""},
 		)
-		writer.setAttrs(
-			resources=False,
-			termEscapeFunc=lambda term: "" if term == "##name" else term,
-			defiEscapeFunc=lambda defi: "" if defi == "Author" else defi,
-		)
+		writer.resources = False
+		writer.termEscapeFunc = lambda term: "" if term == "##name" else term
+		writer.defiEscapeFunc = lambda defi: "" if defi == "Author" else defi
 		with self.assertLogs("pyglossary", level="WARNING"):
 			self.writeEntries(writer, filename, [])
 
@@ -187,66 +186,36 @@ class TestTextWriter(TestGlossaryBase):
 		with self.assertRaises(ValueError):
 			TextGlossaryWriter(glos, entryFmt="")
 
-	def test_write_txt(self):
+	def test_write_head_tail(self):
 		glos = self.glos = Glossary()
 		entries = [glos.newEntry(["word"], "defi")]
 		filename = self.newTempFilePath("wrapped.out")
-		gen = writeTxt(
-			glos,
-			entryFmt=self.entryFmt,
-			filename=filename,
-			writeInfo=False,
-			head="HEAD\n",
-			tail="TAIL\n",
-			ext=".out",
-			encoding="utf-8",
-			newline="\n",
-			resources=False,
-		)
-		next(gen)
-		for entry in entries:
-			gen.send(entry)
-		try:
-			gen.send(None)
-		except StopIteration:
-			pass
+		writer = TextGlossaryWriter(glos, entryFmt=self.entryFmt, writeInfo=False)
+		writer.head = "HEAD\n"
+		writer.tail = "TAIL\n"
+		writer.ext = ".out"
+		writer.encoding = "utf-8"
+		writer.newline = "\n"
+		writer.resources = False
+		self.writeEntries(writer, filename, entries)
 
 		with open(filename, encoding="utf-8") as file:
 			self.assertEqual(file.read(), "HEAD\nword\tdefi\nTAIL\n")
 
-	def test_write_txt_default_filename(self):
+	def test_write_default_filename(self):
 		glos = self.glos = Glossary()
 		source = self.newTempFilePath("default-name.txt")
-		gen = writeTxt(
-			glos,
-			entryFmt=self.entryFmt,
-			filename=source,
-			writeInfo=False,
-			resources=False,
-		)
-		next(gen)
-		gen.send(glos.newEntry(["word"], "defi"))
-		try:
-			gen.send(None)
-		except StopIteration:
-			pass
+		writer = TextGlossaryWriter(glos, entryFmt=self.entryFmt, writeInfo=False)
+		writer.resources = False
+		self.writeEntries(writer, source, [glos.newEntry(["word"], "defi")])
 
 		glos2 = Glossary()
 		try:
 			glos2.directRead(source)
-			gen = writeTxt(
-				glos2,
-				entryFmt=self.entryFmt,
-				writeInfo=False,
-				ext=".out",
-				resources=False,
-			)
-			next(gen)
-			gen.send(glos2.newEntry(["word"], "defi"))
-			try:
-				gen.send(None)
-			except StopIteration:
-				pass
+			writer = TextGlossaryWriter(glos2, entryFmt=self.entryFmt, writeInfo=False)
+			writer.ext = ".out"
+			writer.resources = False
+			self.writeEntries(writer, "", [glos2.newEntry(["word"], "defi")])
 		finally:
 			glos2.cleanup()
 			glos2.clear()

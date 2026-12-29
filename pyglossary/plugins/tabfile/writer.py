@@ -61,18 +61,16 @@ class Writer:
 			writeInfo=self._enable_info,
 			outInfoKeysAliasDict=None,
 		)
-		writer.setAttrs(
-			encoding=self._encoding,
-			termListEncodeFunc=lambda parts: "|".join(
-				escapeNTB(part, bar=True) for part in parts
-			),
-			termEscapeFunc=escapeNTB,
-			defiEscapeFunc=escapeNTB,
-			ext=".txt",
-			resources=self._resources,
-			term_title=self._term_title,
-			file_size_approx=self._file_size_approx,
+		writer.encoding = self._encoding
+		writer.termListEncodeFunc = lambda parts: "|".join(
+			escapeNTB(part, bar=True) for part in parts
 		)
+		writer.termEscapeFunc = escapeNTB
+		writer.defiEscapeFunc = escapeNTB
+		writer.ext = ".txt"
+		writer.resources = self._resources
+		writer.termTitle = self._term_title
+		writer.fileSizeApprox = self._file_size_approx
 		writer.open(self._filename)
 		yield from writer.write()
 		writer.finish()

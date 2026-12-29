@@ -50,15 +50,17 @@ class Writer:
 		return defi.replace("\r", "")
 
 	def write(self) -> Generator[None, EntryType, None]:
-		from pyglossary.text_writer import writeTxt
+		from pyglossary.text_writer import TextGlossaryWriter
 		from pyglossary.utils.text_utils import joinByBar
 
-		yield from writeTxt(
+		writer = TextGlossaryWriter(
 			self._glos,
 			entryFmt=":{word}:{defi}\n",
-			filename=self._filename,
-			defiEscapeFunc=self._defiEscapeFunc,
-			termListEncodeFunc=joinByBar,
-			ext=".dtxt",
-			encoding=self._encoding,
 		)
+		writer.defiEscapeFunc = self._defiEscapeFunc
+		writer.termListEncodeFunc = joinByBar
+		writer.ext = ".dtxt"
+		writer.encoding = self._encoding
+		writer.open(self._filename)
+		yield from writer.write()
+		writer.finish()

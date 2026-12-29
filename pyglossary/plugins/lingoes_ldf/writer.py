@@ -59,7 +59,7 @@ class Writer:
 		return defi.replace("\n", "<br/>")
 
 	def write(self) -> Generator[None, EntryType, None]:
-		from pyglossary.text_writer import writeTxt
+		from pyglossary.text_writer import TextGlossaryWriter
 
 		newline = self._newline
 		resources = self._resources
@@ -71,14 +71,16 @@ class Writer:
 			f"###Website: {self.getInfo('website')}\n"
 			f"###Copyright: {self.getInfo('copyright')}\n"
 		)
-		yield from writeTxt(
+		writer = TextGlossaryWriter(
 			self._glos,
 			entryFmt="{word}\n{defi}\n\n",
-			filename=self._filename,
 			writeInfo=False,
-			defiEscapeFunc=self._defiEscapeFunc,
-			ext=".ldf",
-			head=head,
-			newline=newline,
-			resources=resources,
 		)
+		writer.defiEscapeFunc = self._defiEscapeFunc
+		writer.ext = ".ldf"
+		writer.head = head
+		writer.newline = newline
+		writer.resources = resources
+		writer.open(self._filename)
+		yield from writer.write()
+		writer.finish()

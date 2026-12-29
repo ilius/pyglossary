@@ -55,7 +55,7 @@ class Writer:
 	def write(self) -> Generator[None, EntryType, None]:
 		from json import dumps
 
-		from pyglossary.text_writer import writeTxt
+		from pyglossary.text_writer import TextGlossaryWriter
 
 		glos = self._glos
 		encoding = self._encoding
@@ -79,17 +79,19 @@ class Writer:
 			st2 = re.sub(r"\{\[/'\]\}", "", st2)
 			return dumps(st2, ensure_ascii=ensure_ascii)
 
-		yield from writeTxt(
+		writer = TextGlossaryWriter(
 			glos,
 			entryFmt="\t{word}: {defi},\n",
-			filename=self._filename,
-			encoding=encoding,
 			writeInfo=enable_info,
-			termEscapeFunc=escape,
-			defiEscapeFunc=escape,
-			ext=".json",
-			head="{\n",
-			tail='\t"": ""\n}',
-			resources=resources,
-			term_title=self._term_title,
 		)
+		writer.encoding = encoding
+		writer.termEscapeFunc = escape
+		writer.defiEscapeFunc = escape
+		writer.ext = ".json"
+		writer.head = "{\n"
+		writer.tail = '\t"": ""\n}'
+		writer.resources = resources
+		writer.termTitle = self._term_title
+		writer.open(self._filename)
+		yield from writer.write()
+		writer.finish()
