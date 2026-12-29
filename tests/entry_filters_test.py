@@ -17,14 +17,16 @@ class TestNormalizeHtml(unittest.TestCase):
 		entry = Entry(
 			"word",
 			'<A HREF="bword://HelloWorld" CLASS=MyClass>Text</A> '
-			"<IMG SRC='Pic.PNG' ALT=\"A B=C\">",
+			"<IMG SRC='Pic.PNG' ALT=\"A B=C\"> "
+			'<A TITLE="a>b<c" CLASS=X>Text</A>',
 			defiFormat="h",
 		)
 		NormalizeHtml(Glossary()).run(entry)
 		self.assertEqual(
 			entry.defi,
 			'<a href="bword://HelloWorld" class=MyClass>Text</a> '
-			"<img src='Pic.PNG' alt=\"A B=C\">",
+			"<img src='Pic.PNG' alt=\"A B=C\"> "
+			'<a title="a>b<c" class=X>Text</a>',
 		)
 
 
