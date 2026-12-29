@@ -350,9 +350,6 @@ class StripFullHtml(EntryFilter):
 		return entry
 
 
-# FIXME: It's is not safe to lowercases everything between < and >
-# including class name, element ids/names, scripts, <a href="bword://...">
-# etc. How can we fix that?
 class NormalizeHtml(EntryFilter):
 	"""Normalize HTML tags in definition."""
 
@@ -393,7 +390,47 @@ class NormalizeHtml(EntryFilter):
 
 	@staticmethod
 	def _subLower(m: re.Match[str]) -> str:
-		return m.group(0).lower()
+		# Lowercase only the tag and attribute names. Attribute values are
+		# case-sensitive (class names, ids, <a href="bword://..."> targets),
+		# so quoted and unquoted values are copied through unchanged.
+		tag = m.group(0)
+		i = 2 if tag.startswith("</") else 1
+		start = i
+		while i < len(tag) and (tag[i].isalnum() or tag[i] in "-_:"):
+			i += 1
+		out = [tag[:start], tag[start:i].lower()]
+		expect_value = False
+		while i < len(tag):
+			c = tag[i]
+			if c in "\"'":
+				end = tag.find(c, i + 1)
+				end = len(tag) if end == -1 else end + 1
+				out.append(tag[i:end])
+				i = end
+				expect_value = False
+			elif c == "=":
+				out.append(c)
+				i += 1
+				expect_value = True
+			elif c.isspace():
+				out.append(c)
+				i += 1
+			elif expect_value:
+				# Unquoted attribute value: copy until whitespace or ">".
+				start = i
+				while i < len(tag) and not tag[i].isspace() and tag[i] != ">":
+					i += 1
+				out.append(tag[start:i])
+				expect_value = False
+			elif c.isalpha() or c in "_:":
+				start = i
+				while i < len(tag) and (tag[i].isalnum() or tag[i] in "-_:."):
+					i += 1
+				out.append(tag[start:i].lower())
+			else:
+				out.append(c)
+				i += 1
+		return "".join(out)
 
 	def _fixDefi(self, st: str) -> str:
 		return self._pattern.sub(self._subLower, st)
