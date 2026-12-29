@@ -27,6 +27,7 @@ and instantiate the correct plugin for a file extension or format name.
 from __future__ import annotations
 
 import logging
+import re
 from typing import TYPE_CHECKING
 
 from . import core
@@ -43,6 +44,12 @@ if TYPE_CHECKING:
 __all__ = ["PluginProp"]
 
 log = logging.getLogger("pyglossary")
+
+_snake_case_re = re.compile(r"^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$")
+
+
+def _suggestSnakeCase(name: str) -> str:
+	return "".join("_" + x.lower() if x.isupper() else x for x in name)
 
 
 def optionsPropFromDict(
@@ -67,6 +74,20 @@ def sortOnWriteFromStr(sortOnWriteStr: str | None) -> StrWithDesc:
 
 class PluginCheckError(Exception):
 	"""Raised when plugin metadata validation fails."""
+
+
+def _assertSnakeCaseOptionNames(
+	pluginName: str,
+	optionsProp: dict[str, Option],
+) -> None:
+	for optName in optionsProp:
+		if _snake_case_re.fullmatch(optName):
+			continue
+		suggestName = _suggestSnakeCase(optName)
+		msg = f"Option {optName!r} in plugin {pluginName!r} must be snake_case"
+		if suggestName != optName:
+			msg += f"; rename it to {suggestName!r}"
+		raise PluginCheckError(msg)
 
 
 class PluginProp:  # noqa: PLR0904
@@ -423,13 +444,13 @@ class PluginProp:  # noqa: PLR0904
 			)
 
 		for name, opt in self.optionsProp.items():
-			if name.lower() != name:
-				suggestName = "".join("_" + x.lower() if x.isupper() else x for x in name)
-				log.debug(
+			if not _snake_case_re.fullmatch(name):
+				suggestName = _suggestSnakeCase(name)
+				log.warning(
 					f"{self.name}: please rename option {name} to {suggestName}",
 				)
 			if not opt.comment:
-				log.debug(
+				log.warning(
 					f"{self.name}: please add comment for option {name}",
 				)
 
@@ -455,6 +476,7 @@ class PluginProp:  # noqa: PLR0904
 		name = self.name
 		if not hasattr(module, "__all__"):
 			raise PluginCheckError(f"Please add __all__ to plugin {name!r}")
+		_assertSnakeCaseOptionNames(self.name, self.optionsProp)
 		all_ = module.__all__
 		for attr in all_:
 			if not hasattr(module, attr):
