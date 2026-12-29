@@ -350,9 +350,6 @@ class StripFullHtml(EntryFilter):
 		return entry
 
 
-# FIXME: It's is not safe to lowercases everything between < and >
-# including class name, element ids/names, scripts, <a href="bword://...">
-# etc. How can we fix that?
 class NormalizeHtml(EntryFilter):
 	"""Normalize HTML tags in definition."""
 
@@ -387,13 +384,22 @@ class NormalizeHtml(EntryFilter):
 	) -> None:
 		log.info("Normalizing HTML tags")
 		self._pattern = re.compile(
-			"(" + "|".join(rf"</?{tag}[^<>]*?>" for tag in self._tags) + ")",
+			r"(</?)(" + "|".join(self._tags) + r""")((?:[^<>"']|"[^"]*"|'[^']*')*)>""",
 			re.DOTALL | re.IGNORECASE,
 		)
+		self._attrPattern = re.compile(
+			r"""([^\s=/>]+)(\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]*))?""",
+		)
+
+	def _subLower(self, m: re.Match[str]) -> str:
+		# Lowercase only the tag and attribute names. Attribute values are
+		# case-sensitive (class names, ids, <a href="bword://..."> targets),
+		# so quoted and unquoted values are copied through unchanged.
+		return m[1] + m[2].lower() + self._attrPattern.sub(self._subAttrLower, m[3]) + ">"
 
 	@staticmethod
-	def _subLower(m: re.Match[str]) -> str:
-		return m.group(0).lower()
+	def _subAttrLower(m: re.Match[str]) -> str:
+		return m[1].lower() + (m[2] or "")
 
 	def _fixDefi(self, st: str) -> str:
 		return self._pattern.sub(self._subLower, st)
