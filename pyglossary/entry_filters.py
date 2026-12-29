@@ -386,55 +386,24 @@ class NormalizeHtml(EntryFilter):
 		# FIXME: the pattern stops at the first ">" even inside a quoted
 		# attribute value, so a tag like <A TITLE="a>b" CLASS=X> is matched
 		# only up to the ">" inside the quote; attributes after it are left
-		# unlowercased (and the quote handler sees an unclosed quote).
+		# unlowercased (and the value regex sees an unclosed quote).
 		self._pattern = re.compile(
-			"(" + "|".join(rf"</?{tag}[^<>]*?>" for tag in self._tags) + ")",
+			r"(</?)(" + "|".join(self._tags) + r")([^<>]*?)>",
 			re.DOTALL | re.IGNORECASE,
 		)
+		self._attrPattern = re.compile(
+			r"""([^\s=/>]+)(\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]*))?""",
+		)
 
-	@staticmethod
-	def _subLower(m: re.Match[str]) -> str:
+	def _subLower(self, m: re.Match[str]) -> str:
 		# Lowercase only the tag and attribute names. Attribute values are
 		# case-sensitive (class names, ids, <a href="bword://..."> targets),
 		# so quoted and unquoted values are copied through unchanged.
-		tag = m.group(0)
-		i = 2 if tag.startswith("</") else 1
-		start = i
-		while i < len(tag) and (tag[i].isalnum() or tag[i] in "-_:"):
-			i += 1
-		out = [tag[:start], tag[start:i].lower()]
-		expect_value = False
-		while i < len(tag):
-			c = tag[i]
-			if c in "\"'":
-				end = tag.find(c, i + 1)
-				end = len(tag) if end == -1 else end + 1
-				out.append(tag[i:end])
-				i = end
-				expect_value = False
-			elif c == "=":
-				out.append(c)
-				i += 1
-				expect_value = True
-			elif c.isspace():
-				out.append(c)
-				i += 1
-			elif expect_value:
-				# Unquoted attribute value: copy until whitespace or ">".
-				start = i
-				while i < len(tag) and not tag[i].isspace() and tag[i] != ">":
-					i += 1
-				out.append(tag[start:i])
-				expect_value = False
-			elif c.isalpha() or c in "_:":
-				start = i
-				while i < len(tag) and (tag[i].isalnum() or tag[i] in "-_:."):
-					i += 1
-				out.append(tag[start:i].lower())
-			else:
-				out.append(c)
-				i += 1
-		return "".join(out)
+		return m[1] + m[2].lower() + self._attrPattern.sub(self._subAttrLower, m[3]) + ">"
+
+	@staticmethod
+	def _subAttrLower(m: re.Match[str]) -> str:
+		return m[1].lower() + (m[2] or "")
 
 	def _fixDefi(self, st: str) -> str:
 		return self._pattern.sub(self._subLower, st)
