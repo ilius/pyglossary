@@ -383,6 +383,10 @@ class NormalizeHtml(EntryFilter):
 		glos: _GlossaryType,  # noqa: ARG002
 	) -> None:
 		log.info("Normalizing HTML tags")
+		# FIXME: the pattern stops at the first ">" even inside a quoted
+		# attribute value, so a tag like <A TITLE="a>b" CLASS=X> is matched
+		# only up to the ">" inside the quote; attributes after it are left
+		# unlowercased (and the quote handler sees an unclosed quote).
 		self._pattern = re.compile(
 			"(" + "|".join(rf"</?{tag}[^<>]*?>" for tag in self._tags) + ")",
 			re.DOTALL | re.IGNORECASE,
