@@ -33,6 +33,7 @@ import shutil
 import sys
 from os.path import basename, isdir, join
 from typing import TYPE_CHECKING, Any
+from xml.sax.saxutils import escape
 
 from pyglossary.core import log, pip
 from pyglossary.utils.text_utils import toStr
@@ -212,7 +213,7 @@ def _format_default_prefs(default_prefs: dict[str, Any] | None) -> str:
 			"will not be persistent between Dictionary.app restarts.",
 		)
 	return "\n".join(
-		f"\t\t<key>{key}</key>\n\t\t<string>{value}</string>"
+		f"\t\t<key>{escape(key)}</key>\n\t\t<string>{escape(str(value))}</string>"
 		for key, value in sorted(default_prefs.items())
 	).strip()
 
@@ -274,14 +275,14 @@ def _write_plist(  # noqa: PLR0913
 				),
 			).format(
 				# identifier must be unique
-				CFBundleIdentifier=bundle_id,
-				CFBundleDisplayName=glos.getInfo("name"),
-				CFBundleName=fileNameBase,
-				DCSDictionaryCopyright=copyright_,
-				DCSDictionaryManufacturerName=glos.author,
-				DCSDictionaryXSL=basename(xsl) if xsl else "",
+				CFBundleIdentifier=escape(bundle_id),
+				CFBundleDisplayName=escape(glos.getInfo("name")),
+				CFBundleName=escape(fileNameBase),
+				DCSDictionaryCopyright=escape(copyright_),
+				DCSDictionaryManufacturerName=escape(glos.author),
+				DCSDictionaryXSL=escape(basename(xsl)) if xsl else "",
 				DCSDictionaryDefaultPrefs=_format_default_prefs(default_prefs),
-				DCSDictionaryPrefsHTML=basename(prefs_html) if prefs_html else "",
+				DCSDictionaryPrefsHTML=escape(basename(prefs_html)) if prefs_html else "",
 				DCSDictionaryFrontMatterReferenceID=frontMatterReferenceID,
 			),
 		)
