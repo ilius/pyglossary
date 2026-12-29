@@ -55,12 +55,7 @@ def getHtmlDefi(entry: EntryType) -> str:
 def mergeHtmlEntriesWithSameHeadword(
 	entryIter: Iterator[EntryType],
 ) -> Iterator[EntryType]:
-	try:
-		last: EntryType | None = next(entryIter)
-	except StopIteration:
-		return
-	assert last is not None
-	last.detectDefiFormat()
+	last: EntryType | None = None
 	for entry in entryIter:
 		if entry.isData():
 			if last is not None:
@@ -72,10 +67,6 @@ def mergeHtmlEntriesWithSameHeadword(
 		entry.detectDefiFormat()
 
 		if last is None:
-			last = entry
-			continue
-		if last.isData():
-			yield last
 			last = entry
 			continue
 		if entry.l_term[0] != last.l_term[0]:
@@ -98,10 +89,7 @@ def mergeHtmlEntriesWithSameHeadword(
 def mergePlaintextEntriesWithSameHeadword(
 	entryIter: Iterator[EntryType],
 ) -> Iterator[EntryType]:
-	try:
-		last: EntryType | None = next(entryIter)
-	except StopIteration:
-		return
+	last: EntryType | None = None
 	for entry in entryIter:
 		if entry.isData():
 			if last is not None:
@@ -111,10 +99,6 @@ def mergePlaintextEntriesWithSameHeadword(
 			continue
 
 		if last is None:
-			last = entry
-			continue
-		if last.isData():
-			yield last
 			last = entry
 			continue
 		if entry.l_term[0] != last.l_term[0]:

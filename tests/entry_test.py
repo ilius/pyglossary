@@ -222,22 +222,43 @@ class TestEntryStripFullHtml(unittest.TestCase):
 
 
 class TestEntryMergeDataEntries(unittest.TestCase):
+	mergeFuncs = (
+		mergePlaintextEntriesWithSameHeadword,
+		mergeHtmlEntriesWithSameHeadword,
+	)
+
+	def assert_same_entries(self, out, entries):
+		self.assertEqual(len(out), len(entries))
+		for got, expected in zip(out, entries, strict=True):
+			self.assertIs(got, expected)
+
 	def test_data_entry_is_not_dropped(self):
-		for merge in (
-			mergePlaintextEntriesWithSameHeadword,
-			mergeHtmlEntriesWithSameHeadword,
-		):
+		for merge in self.mergeFuncs:
 			for entries in (
 				[Entry("a", "1"), DataEntry("img.png", b"x"), Entry("a", "2")],
 				[Entry("a", "1"), DataEntry("img.png", b"x")],
 				[DataEntry("a", b"x"), Entry("a", "1")],
+				[
+					DataEntry("a", b"x"),
+					DataEntry("img.png", b"x"),
+					Entry("a", "1"),
+				],
+				[
+					Entry("a", "1"),
+					DataEntry("img.png", b"x"),
+					DataEntry("other.png", b"y"),
+				],
 			):
 				out = list(merge(iter(entries)))
-				self.assertEqual(len(out), len(entries))
-				self.assertEqual(
-					[e.isData() for e in out],
-					[e.isData() for e in entries],
-				)
+				self.assert_same_entries(out, entries)
+
+	def test_same_headword_entries_still_merged(self):
+		for merge in self.mergeFuncs:
+			out = list(merge(iter([Entry("a", "1"), Entry("a", "2")])))
+			self.assertEqual(len(out), 1)
+			self.assertEqual(out[0].l_term, ["a"])
+			self.assertIn("1", out[0].defi)
+			self.assertIn("2", out[0].defi)
 
 
 if __name__ == "__main__":
