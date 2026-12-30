@@ -95,12 +95,21 @@ def zipFileOrDir(filename: str) -> None:
 	from .repro_zipfile import ReproducibleZipFile as ZipFile
 	from .utils.os_utils import indir
 
+	# A trailing separator would put the zip file inside the directory
+	# being zipped ("dictdir/.zip"), and removing the directory after
+	# zipping would delete the zip file along with it.
+	filename = filename.rstrip(os.sep) or filename
+
 	def _zipFileAdd(zf: ZipFile, filename: str) -> None:
 		if isfile(filename):
 			zf.write(filename)
 			return
 		if not isdir(filename):
 			raise OSError(f"Not a file or directory: {filename}")
+		if not os.listdir(filename):
+			# Keep empty directories in the zip file.
+			zf.write(filename)
+			return
 		for subFname in os.listdir(filename):
 			_zipFileAdd(zf, join(filename, subFname))
 
@@ -137,6 +146,7 @@ def compress(filename: str, compression: str) -> str:
 
 	log.info(f"Compressing {filename!r} with {compression!r}")
 
+	filename = filename.rstrip(os.sep) or filename
 	compFilename = f"{filename}.{compression}"
 	if compression in stdCompressions:
 		openFunc = compressionOpenFunc(compression)
