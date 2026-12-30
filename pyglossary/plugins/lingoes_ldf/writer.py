@@ -14,6 +14,7 @@ from pyglossary.compress import (
 	# compressionOpen,
 	stdCompressions,
 )
+from pyglossary.utils.text_utils import joinByBar
 
 if TYPE_CHECKING:
 	from collections.abc import Generator
@@ -76,6 +77,7 @@ class Writer:
 			entryFmt="{word}\n{defi}\n\n",
 			filename=self._filename,
 			writeInfo=False,
+			termListEncodeFunc=joinByBar,
 			defiEscapeFunc=self._defiEscapeFunc,
 			ext=".ldf",
 			head=head,

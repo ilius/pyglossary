@@ -1,6 +1,6 @@
 import unittest
 
-from glossary_v2_test import Glossary, TestGlossaryBase
+from glossary_v2_test import ConvertArgs, Glossary, TestGlossaryBase
 
 
 class TestGlossaryLingoesLDF(TestGlossaryBase):
@@ -39,6 +39,23 @@ class TestGlossaryLingoesLDF(TestGlossaryBase):
 			"100-en-fa",
 			"100-en-fa",
 		)
+
+	def test_convert_txt_ldf_single_term_with_bar(self):
+		# A term without alternates must be escaped too, or the reader splits it at "|"
+		lines = ["\\|\\|\tor", "a\\|b|c\talternates", "x\\|y\tz", "c:\\\\d\tpath"]
+		inputFpath = self.newTempFilePath("in.txt")
+		with open(inputFpath, mode="w", encoding="utf-8") as file:
+			file.write("\n".join(lines) + "\n")
+		ldfFpath = self.newTempFilePath("out.ldf")
+		outputFpath = self.newTempFilePath("out.txt")
+		for src, dst in ((inputFpath, ldfFpath), (ldfFpath, outputFpath)):
+			glos = self.glos = Glossary()
+			glos.convert(
+				ConvertArgs(inputFilename=src, outputFilename=dst, sort=False),
+			)
+		with open(outputFpath, encoding="utf-8") as file:
+			result = [line for line in file.read().splitlines() if line[:2] != "##"]
+		self.assertEqual(result, lines)
 
 	def test_convert_ldf_txt_1(self):
 		self.convert_ldf_txt(
