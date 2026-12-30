@@ -322,6 +322,41 @@ class TestGlossaryAppleDict(TestGlossaryBase):
 				)
 			)
 
+	def test_convert_tabfile_to_appledict_plist_escape(self):
+		"""Test that glossary info with XML special characters gives a valid plist."""
+		inputFilePath = join(testLocalDataDir, "21-en-en-appledict-src.txt")
+		outputDirPath = self.newTempFilePath("appledict-plist-escape.apple")
+		self.glos = Glossary()
+		result = self.glos.convert(
+			ConvertArgs(
+				inputFilename=inputFilePath,
+				outputFilename=outputDirPath,
+				inputFormat="Tabfile",
+				outputFormat="AppleDict",
+				infoOverride={
+					"name": "Tom & Jerry <Dict>",
+					"author": "A & B",
+					"copyright": "&copy; 2026 A &amp; B",
+				},
+				writeOptions={"default_prefs": {"version": "1", "a&b": "x<y"}},
+			)
+		)
+		self.assertEqual(result, outputDirPath)
+
+		baseName = basename(outputDirPath).replace(".", "_")
+		with open(join(outputDirPath, f"{baseName}.plist"), "rb") as file:
+			plist = plistlib.load(file)
+		self.assertEqual(plist["CFBundleDisplayName"], "Tom & Jerry <Dict>")
+		self.assertEqual(plist["DCSDictionaryManufacturerName"], "A & B.")
+		self.assertEqual(plist["DCSDictionaryCopyright"], "\xa9 2026 A & B.")
+		self.assertEqual(plist["DCSDictionaryDefaultPrefs"]["a&b"], "x<y")
+
+		glos = Glossary()
+		self.assertTrue(glos.directRead(outputDirPath, formatName="AppleDict"))
+		self.assertEqual(glos.getInfo("name"), "Tom & Jerry <Dict>")
+		glos.cleanup()
+		glos.clear()
+
 	def test_convert_tabfile_to_appledict_jing(self):
 		"""Test that the Jing writer option invokes schema validation."""
 		outputDirPath = self.newTempFilePath("appledict-jing.apple")
