@@ -86,6 +86,29 @@ class TestGlossaryDictOrg(TestGlossaryBase):
 				self.assertLess(pos, len(keys))
 				self.assertEqual(keys[pos], key)
 
+	def test_write_headword_with_tab_or_newline(self):
+		indexPath = self.newTempFilePath("test.index")
+		glos = self.glos = Glossary()
+		for terms, defi in (
+			(["apple"], "a fruit"),
+			(["tab\tbar", "new\nline"], "alternates"),
+			(["zebra"], "an animal"),
+		):
+			glos.addEntry(glos.newEntry(terms, defi))
+		glos.write(indexPath, formatName="DictOrg", install=False)
+
+		glos = self.glos = Glossary()
+		glos.directRead(indexPath, formatName="DictOrg")
+		self.assertEqual(
+			{entry.s_term: entry.defi.removesuffix("<br />") for entry in glos},
+			{
+				"apple": "a fruit",
+				"tab bar": "alternates",
+				"new line": "alternates",
+				"zebra": "an animal",
+			},
+		)
+
 	def test_convert_dict_org_txt_utf8_terms(self):
 		self.convert_dict_org_txt(
 			"5-en-en-utf8.txt",

@@ -8,6 +8,7 @@ DICT protocol server tooling.
 
 from __future__ import annotations
 
+import re
 from os.path import splitext
 from typing import TYPE_CHECKING
 
@@ -20,6 +21,9 @@ if TYPE_CHECKING:
 	from pyglossary.stubs.glossary_types import EntryType, WriterGlossaryType
 
 __all__ = ["Writer"]
+
+# Tabs separate the columns of the index file, and newlines separate its lines
+_re_index_separators = re.compile(r"[\t\r\n]+")
 
 
 def _installToDictd(filename: str, dictzip: bool) -> None:
@@ -112,4 +116,7 @@ class Writer:
 			if entry.isData():
 				# does dictd support resources? and how? FIXME
 				continue
-			dictdb.addEntry(entry.defi, entry.l_term)
+			dictdb.addEntry(
+				entry.defi,
+				[_re_index_separators.sub(" ", term) for term in entry.l_term],
+			)
