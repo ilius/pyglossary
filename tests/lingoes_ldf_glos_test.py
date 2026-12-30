@@ -1,6 +1,6 @@
 import unittest
 
-from glossary_v2_test import TestGlossaryBase
+from glossary_v2_test import Glossary, TestGlossaryBase
 
 
 class TestGlossaryLingoesLDF(TestGlossaryBase):
@@ -48,6 +48,30 @@ class TestGlossaryLingoesLDF(TestGlossaryBase):
 				"name": None,
 				"input_file_size": None,
 			},
+		)
+
+	def readEntries(self, text: str):
+		fpath = self.newTempFilePath("test.ldf")
+		with open(fpath, "w", encoding="utf-8") as file:
+			file.write(text)
+		glos = self.glos = Glossary()
+		glos.directRead(fpath)
+		return [(entry.l_term, entry.defi) for entry in glos]
+
+	def test_read_last_entry_without_empty_line(self):
+		head = "###Title: Test\n###Author: Me\n\napple\na fruit\n\n"
+		expected = [(["apple"], "a fruit"), (["zebra"], "an animal")]
+		for tail in ("zebra\nan animal", "zebra\nan animal\n", "zebra\nan animal\n\n"):
+			with self.subTest(tail=tail):
+				self.assertEqual(self.readEntries(head + tail), expected)
+				self.assertEqual(self.glos.getInfo("title"), "Test")
+
+	def test_read_hash_sign(self):
+		self.assertEqual(
+			self.readEntries(
+				"###Title: Test\n\n#tag\na hash tag\n\nheading\nMarkdown:<br/>\n### x: y\n\n",
+			),
+			[(["#tag"], "a hash tag"), (["heading"], "Markdown:\n\n### x: y")],
 		)
 
 
