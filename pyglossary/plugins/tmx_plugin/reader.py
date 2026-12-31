@@ -9,6 +9,7 @@ multiple ``<tu>`` entries per file.
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, cast
+from xml.sax.saxutils import escape
 
 if TYPE_CHECKING:
 	import io
@@ -125,7 +126,7 @@ class Reader:
 				target_text = tuv_pairs[target_lang]
 
 				terms = [source_text]
-				defi = target_text
+				defi = escape(target_text)
 
 				if self._source_lang and source_lang:
 					self._glos.sourceLangName = source_lang.split("-")[0]
@@ -158,7 +159,7 @@ class Reader:
 		for prop in props:
 			prop_type = prop.get("type", "")
 			if prop.text and prop_type:
-				html_parts.append(f"<b>{prop_type}:</b> {prop.text}")
+				html_parts.append(f"<b>{escape(prop_type)}:</b> {escape(prop.text)}")
 
 		if not html_parts:
 			return ""

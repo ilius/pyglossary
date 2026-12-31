@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+	<file source-language="en" target-language="en" datatype="plaintext" original="sample.txt">
+		<body>
+			<trans-unit id="1">
+				<source>apple</source>
+				<target>a round fruit</target>
+			</trans-unit>
+			<trans-unit id="2">
+				<source>bold tag</source>
+				<target>use &lt;b&gt; if a &lt; b</target>
+				<note>see &lt;strong&gt; &amp; CSS</note>
+			</trans-unit>
+			<trans-unit id="3">
+				<source>R&amp;D</source>
+				<target>research &amp; "development"</target>
+			</trans-unit>
+			<trans-unit id="4">
+				<source>entity</source>
+				<target>write &amp;lt; to get &lt;</target>
+			</trans-unit>
+		</body>
+	</file>
+</xliff>

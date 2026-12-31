@@ -1,0 +1,7 @@
+##name	4-en-en-escape.xlf
+##sourceLang	English
+##targetLang	English
+apple	a round fruit
+bold tag	use &lt;b&gt; if a &lt; b<br/><b>Note:</b> see &lt;strong&gt; &amp; CSS
+R&D	research &amp; "development"
+entity	write &amp;lt; to get &lt;

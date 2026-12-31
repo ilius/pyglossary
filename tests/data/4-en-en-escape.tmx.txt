@@ -1,0 +1,6 @@
+##name	4-en-en-escape.tmx
+##sourceLang	English
+apple	a round fruit
+bold tag	use &lt;b&gt; if a &lt; b<br/><b>Q&amp;A:</b> see &lt;strong&gt; &amp; CSS
+R&D	research &amp; "development"
+entity	write &amp;lt; to get &lt;

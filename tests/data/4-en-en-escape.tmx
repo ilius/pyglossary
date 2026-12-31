@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tmx version="1.4">
+	<header
+		creationtool="SampleTool"
+		creationtoolversion="1.0"
+		segtype="phrase"
+		adminlang="en"
+		srclang="en-US"
+		datatype="PlainText"/>
+	<body>
+		<tu>
+			<tuv xml:lang="en-US">
+				<seg>apple</seg>
+			</tuv>
+			<tuv xml:lang="en-GB">
+				<seg>a round fruit</seg>
+			</tuv>
+		</tu>
+		<tu>
+			<prop type="Q&amp;A">see &lt;strong&gt; &amp; CSS</prop>
+			<tuv xml:lang="en-US">
+				<seg>bold tag</seg>
+			</tuv>
+			<tuv xml:lang="en-GB">
+				<seg>use &lt;b&gt; if a &lt; b</seg>
+			</tuv>
+		</tu>
+		<tu>
+			<tuv xml:lang="en-US">
+				<seg>R&amp;D</seg>
+			</tuv>
+			<tuv xml:lang="en-GB">
+				<seg>research &amp; "development"</seg>
+			</tuv>
+		</tu>
+		<tu>
+			<tuv xml:lang="en-US">
+				<seg>entity</seg>
+			</tuv>
+			<tuv xml:lang="en-GB">
+				<seg>write &amp;lt; to get &lt;</seg>
+			</tuv>
+		</tu>
+	</body>
+</tmx>
