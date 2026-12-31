@@ -97,8 +97,8 @@ class Writer:
 		if self._add_extra_info:
 			extraInfo = glos.getExtraInfos(info_keys)
 			for index, (key, value) in enumerate(extraInfo.items()):
-				key2 = key.replace("'", "''")
-				value2 = value.replace("'", "''")
+				key2 = key.replace("'", "''").replace("\x00", "")
+				value2 = value.replace("'", "''").replace("\x00", "")
 				fileObj.write(
 					f"INSERT INTO dbinfo_extra VALUES({index + 1}, "
 					f"'{key2}', '{value2}');\n",
@@ -127,7 +127,12 @@ class Writer:
 			raise ValueError("fileObj is None")
 
 		def fixStr(term: str) -> str:
-			return term.replace("'", "''").replace("\r", "").replace("\n", newline)
+			return (
+				term.replace("'", "''")
+				.replace("\x00", "")
+				.replace("\r", "")
+				.replace("\n", newline)
+			)
 
 		id_ = 1
 		while True:
@@ -138,6 +143,8 @@ class Writer:
 				# FIXME
 				continue
 			terms = entry.l_term
+			if not terms:
+				continue
 			term = fixStr(terms[0])
 			defi = fixStr(entry.defi)
 			fileObj.write(
