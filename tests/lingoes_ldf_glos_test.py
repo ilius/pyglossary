@@ -50,27 +50,32 @@ class TestGlossaryLingoesLDF(TestGlossaryBase):
 			},
 		)
 
-	def readEntries(self, text: str):
+	def readEntries(
+		self,
+		text: str,
+	) -> tuple[list[tuple[list[str], str]], Glossary]:
 		fpath = self.newTempFilePath("test.ldf")
 		with open(fpath, "w", encoding="utf-8") as file:
 			file.write(text)
-		glos = self.glos = Glossary()
+		glos = Glossary()
 		glos.directRead(fpath)
-		return [(entry.l_term, entry.defi) for entry in glos]
+		return [(entry.l_term, entry.defi) for entry in glos], glos
 
-	def test_read_last_entry_without_empty_line(self):
+	def test_read_last_entry_without_empty_line(self) -> None:
 		head = "###Title: Test\n###Author: Me\n\napple\na fruit\n\n"
 		expected = [(["apple"], "a fruit"), (["zebra"], "an animal")]
 		for tail in ("zebra\nan animal", "zebra\nan animal\n", "zebra\nan animal\n\n"):
 			with self.subTest(tail=tail):
-				self.assertEqual(self.readEntries(head + tail), expected)
-				self.assertEqual(self.glos.getInfo("title"), "Test")
+				entries, glos = self.readEntries(head + tail)
+				self.assertEqual(entries, expected)
+				self.assertEqual(glos.getInfo("title"), "Test")
 
-	def test_read_hash_sign(self):
+	def test_read_hash_sign(self) -> None:
+		entries, _ = self.readEntries(
+			"###Title: Test\n\n#tag\na hash tag\n\nheading\nMarkdown:<br/>\n### x: y\n\n",
+		)
 		self.assertEqual(
-			self.readEntries(
-				"###Title: Test\n\n#tag\na hash tag\n\nheading\nMarkdown:<br/>\n### x: y\n\n",
-			),
+			entries,
 			[(["#tag"], "a hash tag"), (["heading"], "Markdown:\n\n### x: y")],
 		)
 
