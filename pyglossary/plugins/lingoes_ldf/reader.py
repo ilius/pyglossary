@@ -45,7 +45,7 @@ class Reader(TextGlossaryReader):
 	@classmethod
 	def isInfoWord(cls, word: str) -> bool:
 		if isinstance(word, str):
-			return word.startswith("#")
+			return word.startswith("###")
 
 		return False
 
@@ -62,10 +62,10 @@ class Reader(TextGlossaryReader):
 		entryLines: list[str] = []
 		while True:
 			line = self.readline()
-			if not line:
+			if not line and not entryLines:
 				raise StopIteration
 			line = line.rstrip("\n\r")
-			if line.startswith("###"):
+			if line.startswith("###") and not entryLines:
 				parts = line.split(":")
 				key = parts[0].strip()
 				value = ":".join(parts[1:]).strip()
@@ -75,7 +75,8 @@ class Reader(TextGlossaryReader):
 				entryLines.append(line)
 				continue
 
-			# now `line` is empty, process `entryLines`
+			# now `line` is empty (or we are at the end of file, which may not
+			# end with an empty line), process `entryLines`
 			if not entryLines:
 				return None
 			if len(entryLines) < 2:
