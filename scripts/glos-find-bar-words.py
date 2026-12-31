@@ -6,7 +6,7 @@ from os.path import abspath, dirname
 rootDir = dirname(dirname(abspath(__file__)))
 sys.path.insert(0, rootDir)
 
-from pyglossary import Glossary
+from pyglossary.glossary_v2 import Glossary
 
 
 def hasBar(entry):

@@ -12,7 +12,8 @@ import sys
 from os.path import join
 from typing import TYPE_CHECKING
 
-from pyglossary.glossary_v2 import Error, Glossary
+from pyglossary.glossary_utils import Error
+from pyglossary.glossary_v2 import Glossary
 
 if TYPE_CHECKING:
 	from collections.abc import Iterable
