@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING
 
 from pyglossary.core import log
 from pyglossary.text_reader import TextGlossaryReader
+from pyglossary.utils.text_utils import splitByBar
 
 if TYPE_CHECKING:
 	import io
@@ -72,4 +73,4 @@ class Reader(TextGlossaryReader):
 				break
 			defiLines.append(nextLine.rstrip("\n\r"))
 
-		return word, "\n".join(defiLines), None
+		return splitByBar(word), "\n".join(defiLines), None
