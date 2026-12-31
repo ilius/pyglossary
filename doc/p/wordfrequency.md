@@ -27,6 +27,11 @@ To update, modify plugins/wordfrequency/__init__.py file, then run ./scripts/gen
 | encoding | `utf-8` | str | Encoding/charset |
 | gram_color | `green` | str | Grammar color |
 
+### Encoding
+
+The file is decoded with the `encoding` read option (default `utf-8`).
+A byte order mark (BOM) at the beginning of the file is ignored.
+
 ### Input format
 
 Tab-separated lemma frequency lists from [WordFrequency.info](https://www.wordfrequency.info/)

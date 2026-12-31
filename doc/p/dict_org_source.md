@@ -35,6 +35,11 @@ To update, modify plugins/dict_org_source/__init__.py file, then run ./scripts/g
 | encoding | `utf-8` | str | Encoding/charset |
 | remove_html_all | `True` | bool | Remove all HTML tags |
 
+### Encoding
+
+The file is decoded with the `encoding` read option (default `utf-8`).
+A byte order mark (BOM) at the beginning of the file is ignored.
+
 ### Dictionary Applications/Tools
 
 | Name & Website | Source code | License | Platforms | Language |

@@ -57,3 +57,8 @@ optionsProp: dict[str, Option] = {
 	"encoding": EncodingOption(),
 	"extract_inline_images": BoolOption(comment="Extract inline images"),
 }
+
+docTail = """### Encoding
+
+The file is decoded with the `encoding` read option (default `utf-8`).
+A byte order mark (BOM) at the beginning of the file is ignored."""

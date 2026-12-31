@@ -66,6 +66,11 @@ optionsProp: dict[str, Option] = {
 	),
 }
 
-docTail = """### File format specification
+docTail = """### Encoding
+
+The file is decoded with the `encoding` read/write option (default `utf-8`).
+A byte order mark (BOM) at the beginning of the file is ignored.
+
+### File format specification
 
 See [doc/tabfile-spec.md](./doc/tabfile-spec.md)."""

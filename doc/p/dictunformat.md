@@ -27,6 +27,11 @@ To update, modify plugins/dictunformat/__init__.py file, then run ./scripts/gen
 | encoding | `utf-8` | str | Encoding/charset |
 | headword_separator | `;   ` | str | separator for headword and alternates |
 
+### Encoding
+
+The file is decoded with the `encoding` read option (default `utf-8`).
+A byte order mark (BOM) at the beginning of the file is ignored.
+
 ### Dictionary Applications/Tools
 
 | Name & Website | Source code | License | Platforms | Language |

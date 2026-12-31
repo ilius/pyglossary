@@ -65,6 +65,11 @@ optionsProp: dict[str, Option] = {
 	),
 }
 
+docTail = """### Encoding
+
+The file is decoded with the `encoding` read option (auto-detected when unset).
+A byte order mark (BOM) at the beginning of the file is ignored."""
+
 # ABBYY is a Russian company
 # https://ru.wikipedia.org/wiki/ABBYY_Lingvo
 # http://lingvo.helpmax.net/en/troubleshooting/dsl-compiler/compiling-a-dictionary/

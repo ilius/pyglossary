@@ -35,6 +35,11 @@ To update, modify plugins/lingoes_ldf/__init__.py file, then run ./scripts/gen
 | newline | `\n` | str | Newline string |
 | resources | `True` | bool | Enable resources / data files |
 
+### Encoding
+
+The file is decoded with the `encoding` read option (default `utf-8`).
+A byte order mark (BOM) at the beginning of the file is ignored.
+
 ### Dictionary Applications/Tools
 
 | Name & Website | Source code | License | Platforms | Language |

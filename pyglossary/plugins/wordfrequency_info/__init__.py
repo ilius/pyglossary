@@ -54,6 +54,11 @@ optionsProp: dict[str, Option] = {
 }
 
 docTail = """\
+### Encoding
+
+The file is decoded with the `encoding` read option (default `utf-8`).
+A byte order mark (BOM) at the beginning of the file is ignored.
+
 ### Input format
 
 Tab-separated lemma frequency lists from [WordFrequency.info](https://www.wordfrequency.info/)
