@@ -9,11 +9,11 @@ rootDir = dirname(dirname(abspath(__file__)))
 sys.path.insert(0, rootDir)
 
 from glossary_v2_test import (
-	ConvertArgs,
-	Glossary,
 	TestGlossaryBase,
 	testLocalDataDir,
 )
+
+from pyglossary.glossary_v2 import ConvertArgs, Glossary
 
 
 class DummyUI:

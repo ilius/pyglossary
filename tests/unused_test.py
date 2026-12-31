@@ -21,7 +21,6 @@ from pyglossary.plugins.ebook_kobo import (
 	wiki,
 )
 from pyglossary.plugins.stardict import (
-	Reader,
 	description,
 	enable,
 	extensionCreate,
@@ -34,8 +33,8 @@ from pyglossary.plugins.stardict import (
 	website,
 	wiki,
 )
+from pyglossary.plugins.stardict.reader import Reader
 from pyglossary.plugins.tabfile import (
-	Writer,
 	description,
 	enable,
 	extensionCreate,
@@ -48,9 +47,8 @@ from pyglossary.plugins.tabfile import (
 	website,
 	wiki,
 )
+from pyglossary.plugins.tabfile.writer import Writer
 from pyglossary.plugins.wudict_md import (
-	Reader,
-	Writer,
 	description,
 	enable,
 	extensionCreate,
@@ -63,6 +61,8 @@ from pyglossary.plugins.wudict_md import (
 	website,
 	wiki,
 )
+from pyglossary.plugins.wudict_md.reader import Reader
+from pyglossary.plugins.wudict_md.writer import Writer
 from pyglossary.sort_keys import LocaleNamedSortKey
 
 

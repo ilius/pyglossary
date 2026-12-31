@@ -5,11 +5,14 @@ import unittest
 import zipfile
 from unittest import mock
 
-from glossary_v2_test import ConvertArgs, Glossary, TestGlossaryBase
+from glossary_v2_test import TestGlossaryBase
 
-from pyglossary.plugins.wudict_md import Reader, Writer, wumd
+from pyglossary.glossary_v2 import ConvertArgs, Glossary
 from pyglossary.plugins.wudict_md import reader as reader_mod
 from pyglossary.plugins.wudict_md import writer as writer_mod
+from pyglossary.plugins.wudict_md import wumd
+from pyglossary.plugins.wudict_md.reader import Reader
+from pyglossary.plugins.wudict_md.writer import Writer
 
 
 class TestGlossaryWudictMd(TestGlossaryBase):

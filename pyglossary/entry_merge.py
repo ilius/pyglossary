@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 
 	from .stubs.glossary_types import EntryType
 
-__all__ = ["mergePlaintextEntriesWithSameHeadword"]
+__all__ = ["mergeHtmlEntriesWithSameHeadword", "mergePlaintextEntriesWithSameHeadword"]
 
 _xdxfTr: XdxfTransformer | None = None
 

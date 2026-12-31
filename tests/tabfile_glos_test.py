@@ -1,7 +1,9 @@
 import unittest
 from os.path import join
 
-from glossary_v2_test import ConvertArgs, Glossary, TestGlossaryBase
+from glossary_v2_test import TestGlossaryBase
+
+from pyglossary.glossary_v2 import ConvertArgs, Glossary
 
 
 class TestGlossaryTabfile(TestGlossaryBase):

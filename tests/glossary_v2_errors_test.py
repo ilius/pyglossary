@@ -10,7 +10,8 @@ sys.path.insert(0, rootDir)
 from glossary_v2_test import TestGlossaryBase, appTmpDir
 
 from pyglossary.core_test import getMockLogger
-from pyglossary.glossary_v2 import ConvertArgs, Error, Glossary
+from pyglossary.glossary_utils import Error
+from pyglossary.glossary_v2 import ConvertArgs, Glossary
 from pyglossary.utils.os_utils import rmtree
 
 __all__ = ["TestGlossaryErrors", "TestGlossaryErrorsBase"]

@@ -35,7 +35,8 @@ from pathlib import Path
 from pickle import dumps, loads
 from typing import TYPE_CHECKING
 
-from pyglossary.core import exc_note, log, pip, trace
+from pyglossary.core import exc_note, log, pip
+from pyglossary.logger import trace
 from pyglossary.utils.os_utils import indir
 
 if TYPE_CHECKING:

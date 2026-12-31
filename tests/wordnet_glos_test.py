@@ -5,9 +5,9 @@ import shutil
 import unittest
 from os.path import join
 
-from glossary_v2_test import Glossary, TestGlossaryBase, testLocalDataDir
+from glossary_v2_test import TestGlossaryBase, testLocalDataDir
 
-from pyglossary.glossary_v2 import ConvertArgs
+from pyglossary.glossary_v2 import ConvertArgs, Glossary
 from pyglossary.plugins.wordnet.reader import Pointer, Reader, SynSet, WordNet
 
 

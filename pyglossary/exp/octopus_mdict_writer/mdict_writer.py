@@ -22,6 +22,8 @@ from pyglossary.core import log
 from pyglossary.plugin_lib.pureSalsa20 import Salsa20
 from pyglossary.plugin_lib.ripemd128 import ripemd128
 
+__all__ = ["MDictWriter", "ParameterError", "encrypt_key"]
+
 HAVE_CRYPTO = True
 
 try:

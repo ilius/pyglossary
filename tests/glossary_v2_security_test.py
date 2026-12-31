@@ -8,7 +8,8 @@ sys.path.insert(0, rootDir)
 
 from glossary_v2_errors_test import TestGlossaryErrors
 
-from pyglossary.glossary_v2 import ConvertArgs, Error, Glossary, ReadError
+from pyglossary.glossary_utils import Error, ReadError
+from pyglossary.glossary_v2 import ConvertArgs, Glossary
 
 
 class TestGlossarySecurity(TestGlossaryErrors):

@@ -10,7 +10,8 @@ sys.path.insert(0, rootDir)
 
 from glossary_v2_errors_test import TestGlossaryErrorsBase
 
-from pyglossary.glossary_v2 import ConvertArgs, Error, Glossary
+from pyglossary.glossary_utils import Error
+from pyglossary.glossary_v2 import ConvertArgs, Glossary
 from pyglossary.plugins.stardict.reader import Reader
 from pyglossary.plugins.stardict.writer import Writer
 from pyglossary.utils.text_utils import uint32ToBytes

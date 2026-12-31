@@ -1,6 +1,8 @@
 import unittest
 
-from glossary_v2_test import ConvertArgs, Glossary, TestGlossaryBase
+from glossary_v2_test import TestGlossaryBase
+
+from pyglossary.glossary_v2 import ConvertArgs, Glossary
 
 
 class TestGlossaryTmx(TestGlossaryBase):

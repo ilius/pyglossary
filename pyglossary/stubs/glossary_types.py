@@ -22,7 +22,6 @@ if TYPE_CHECKING:
 	from pyglossary.sort_keys import NamedSortKey
 
 __all__ = [
-	"Callable",
 	"EntryListType",
 	"EntryType",
 	"RawEntryType",

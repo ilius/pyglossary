@@ -27,8 +27,10 @@ from . import core
 from .utils.text_utils import fixUtf8Str
 
 if TYPE_CHECKING:
+	from collections.abc import Callable
+
 	from .langs import Lang
-	from .stubs.glossary_types import Callable, EntryType
+	from .stubs.glossary_types import EntryType
 
 
 __all__ = [
@@ -36,9 +38,11 @@ __all__ = [
 	"EntryFilterType",
 	"ExtractInlineHtmlImages",
 	"MarkdownToHtml",
+	"NormalizeHtml",
 	"PreventDuplicateTerms",
 	"RemoveHtmlTagsAll",
 	"ShowMaxMemoryUsage",
+	"SkipEntriesWithDuplicateHeadword",
 	"SkipTermRegex",
 	"StripFullHtml",
 	"entryFiltersRules",

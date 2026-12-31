@@ -1,8 +1,9 @@
 import os
 import unittest
 
-from glossary_v2_test import Glossary, TestGlossaryBase
+from glossary_v2_test import TestGlossaryBase
 
+from pyglossary.glossary_v2 import Glossary
 from pyglossary.plugins.freedict.reader import Reader
 
 

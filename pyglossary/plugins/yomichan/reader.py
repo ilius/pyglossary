@@ -13,14 +13,11 @@ from typing import TYPE_CHECKING
 from pyglossary.plugin_lib.yomichan_package import (
 	YomichanPackageReader,
 )
-from pyglossary.plugin_lib.yomichan_package import (
-	readSubStructuredContent as _readSubStructuredContent,
-)
 
 if TYPE_CHECKING:
 	from pyglossary.stubs.glossary_types import ReaderGlossaryType
 
-__all__ = ["Reader", "_readSubStructuredContent"]
+__all__ = ["Reader"]
 
 
 class Reader(YomichanPackageReader):
