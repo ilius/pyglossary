@@ -1,6 +1,8 @@
 import hashlib
+import os
 import shutil
 import unittest
+import zipfile
 from bisect import bisect_left
 from os.path import join
 
@@ -54,6 +56,47 @@ class TestGlossaryDictOrg(TestGlossaryBase):
 			"5-fa-en.txt",
 			dictSha1="71b0db987dd52b8b0bc6dd4f0c720c15a06f2fa6",
 			writeOptions={"install": False},
+		)
+
+	def test_convert_txt_dict_org_zip(self):
+		inputFilename = self.downloadFile("5-fa-en.txt")
+		expected = {}
+		for ext in ("dict", "index"):
+			with open(self.downloadFile(f"5-fa-en.txt.{ext}"), "rb") as file:
+				expected[f"5-fa-en.{ext}"] = file.read()
+		for ext in (".index.zip", ".zip"):
+			with self.subTest(ext=ext):
+				outputFilename = self.newTempFilePath(f"5-fa-en{ext}")
+				glos = self.glos = Glossary()
+				result = glos.convert(
+					ConvertArgs(
+						inputFilename=inputFilename,
+						outputFilename=outputFilename,
+						outputFormat="DictOrg",
+						writeOptions={"install": False},
+					),
+				)
+				self.assertEqual(outputFilename, result)
+				with zipfile.ZipFile(outputFilename) as zf:
+					self.assertEqual(sorted(zf.namelist()), sorted(expected))
+					for name, data in expected.items():
+						self.assertEqual(zf.read(name), data)
+
+	def test_convert_txt_dict_org_existing_directory(self):
+		outputDir = self.newTempFilePath("existing")
+		os.mkdir(outputDir)
+		self.glos = Glossary()
+		self.glos.convert(
+			ConvertArgs(
+				inputFilename=self.downloadFile("5-fa-en.txt"),
+				outputFilename=outputDir + os.sep,
+				outputFormat="DictOrg",
+				writeOptions={"install": False},
+			),
+		)
+		self.assertEqual(
+			sorted(os.listdir(outputDir)),
+			["existing.dict", "existing.index"],
 		)
 
 	def test_convert_dict_org_txt_fa_en(self):

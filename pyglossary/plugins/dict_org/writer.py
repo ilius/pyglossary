@@ -9,7 +9,7 @@ DICT protocol server tooling.
 from __future__ import annotations
 
 import re
-from os.path import splitext
+from os.path import isdir, join, normpath, split, splitext
 from typing import TYPE_CHECKING
 
 from pyglossary.core import log
@@ -99,6 +99,8 @@ class Writer:
 		self._filename = ""
 
 	def open(self, filename: str) -> None:
+		if isdir(filename):
+			filename = join(filename, split(normpath(filename))[-1])
 		filename_nox, ext = splitext(filename)
 		if ext.lower() == ".index":
 			filename = filename_nox

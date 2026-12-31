@@ -170,14 +170,14 @@ class Writer:
 			partIndex += 1
 
 	def _resolveFileBasePath(self, filename: str) -> str:
-		if splitext(filename)[1].lower() == ".ifo":
-			return splitext(filename)[0]
 		if filename.endswith(os.sep):
 			if not isdir(filename):
 				os.makedirs(filename)
 			return join(filename, split(filename[:-1])[-1])
 		if isdir(filename):
-			return join(filename, split(filename)[-1])
+			filename = join(filename, split(filename)[-1])
+		if splitext(filename)[1].lower() == ".ifo":
+			return splitext(filename)[0]
 		return filename
 
 	def _ensureParentDir(self, fileBasePath: str) -> None:
