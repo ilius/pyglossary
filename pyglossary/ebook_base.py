@@ -36,6 +36,7 @@ from __future__ import annotations
 import html
 import logging
 import os
+import re
 import shutil
 import tempfile
 import zipfile
@@ -56,6 +57,23 @@ if TYPE_CHECKING:
 __all__ = ["EbookWriter"]
 
 log = logging.getLogger("pyglossary")
+
+# HTML tags that are written without an end tag, for example <br> or <img src="a.png">.
+# Tags that are closed already (<br/>, <hr></hr>, <hr>text</hr>) do not match.
+_openVoidTagPattern = re.compile(
+	r"<(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)(?=[\s>])"
+	r"""((?:[^<>"']|"[^"]*"|'[^']*')*)(?<!/)>(?![^<]*</\1\s*>)""",
+	re.IGNORECASE,
+)
+
+
+def _closeVoidTags(defi: str) -> str:
+	"""Close tags like <br> and <hr>. XHTML pages with an open tag are not readable."""
+	# The space keeps the slash out of an unquoted value: <img src=a.png />
+	return _openVoidTagPattern.sub(
+		lambda m: f"<{m[1].lower()}{m[2]}{' ' if m[2] else ''}/>",
+		defi,
+	)
 
 
 class GroupState:
@@ -82,7 +100,7 @@ class GroupState:
 		defi = entry.defi
 		if entry.detectDefiFormat() == "m":
 			defi = html.escape(defi, quote=False)
-		defi = defi.replace("<br>", "<br/>").replace("<BR>", "<BR/>")
+		defi = _closeVoidTags(defi)
 		if not self.first_term:
 			self.first_term = term
 		self.last_term = term

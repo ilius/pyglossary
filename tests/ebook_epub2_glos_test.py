@@ -268,6 +268,50 @@ class TestGlossaryEPUB2(TestGlossaryBase):
 		self.assertEqual(index.find(".//x:title", ns).text, "English & French")
 		self.assertEqual(index.find(".//x:h1", ns).text, "English & French")
 
+	def test_write_epub_void_tags(self):
+		glos = self.glos = Glossary()
+		for term, defi in (
+			("one", "first<hr>second<br>third<BR>fourth"),
+			("two", """<img src="a.png" alt="1 > 0"><img src='b.png' >text"""),
+			("three", '<hr class="x"/>a<br />b<hr></hr>c<img src="c.png"></img>d'),
+			("four", '<link rel="stylesheet" href="a.css"><b>a</b><hr>b</hr><hr>c'),
+		):
+			glos.addEntry(glos.newEntry([term], defi, defiFormat="h"))
+		outputFilename = self.newTempFilePath("void-tags.epub")
+		glos.write(outputFilename, formatName="Epub2")
+
+		ns = {"x": "http://www.w3.org/1999/xhtml"}
+		entries = {}
+		with zipfile.ZipFile(outputFilename) as zf:
+			for name in zf.namelist():
+				if not name.endswith(".xhtml"):
+					continue
+				page = ElementTree.fromstring(zf.read(name))
+				for entry in page.iterfind(".//x:div[@class='groupEntry']", ns):
+					defi = entry.find("x:p", ns)
+					entries[entry.find("x:h2", ns).text] = (
+						[elem.tag.split("}")[1] for elem in defi],
+						"".join(defi.itertext()),
+					)
+		self.assertEqual(
+			entries,
+			{
+				"one": (["hr", "br", "br"], "firstsecondthirdfourth"),
+				"two": (["img", "img"], "text"),
+				"three": (["hr", "br", "hr", "img"], "abcd"),
+				"four": (["link", "b", "hr", "hr"], "abc"),
+			},
+		)
+
+	def test_write_epub_void_tag_unquoted_value(self):
+		glos = self.glos = Glossary()
+		glos.addEntry(glos.newEntry(["one"], "<img src=a.png>text", defiFormat="h"))
+		outputFilename = self.newTempFilePath("void-tag-unquoted.epub")
+		glos.write(outputFilename, formatName="Epub2")
+		with zipfile.ZipFile(outputFilename) as zf:
+			page = zf.read("OEBPS/g000002.xhtml").decode("utf-8")
+		self.assertIn("<img src=a.png />text", page)
+
 
 if __name__ == "__main__":
 	unittest.main()
