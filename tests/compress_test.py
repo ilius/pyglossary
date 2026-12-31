@@ -1,7 +1,12 @@
 import os
+import sys
 import tempfile
 import unittest
 import zipfile
+from os.path import abspath, dirname
+
+rootDir = dirname(dirname(abspath(__file__)))
+sys.path.insert(0, rootDir)
 
 from pyglossary.compress import compress, zipFileOrDir
 
