@@ -55,4 +55,30 @@ optionsProp: dict[str, Option] = {
 docTail = """### Encoding
 
 The file is decoded with the `encoding` read option (default `utf-8`).
-A byte order mark (BOM) at the beginning of the file is ignored."""
+A byte order mark (BOM) at the beginning of the file is ignored.
+
+### Commands
+
+The official `dictunformat` command writes a `.dictunformat` file from an
+`.index` file and its dictionary database on stdin:
+
+```sh
+dictunformat --headword-separator ';   ' mydict.index \\
+  < mydict.dict > mydict.dictunformat
+```
+
+The official `dictfmt -t` command reads that file and creates a DICT.org
+database. Pass matching `--headword-separator` for alternate headwords:
+
+```sh
+dictfmt -t --utf8 --headword-separator ';   ' \\
+  -s "My Dictionary" mydict < mydict.dictunformat
+```
+
+Read a `.dictunformat` file with PyGlossary, matching the separator with the
+`headword_separator` option (default `;   `):
+
+```sh
+pyglossary mydict.dictunformat mydict.txt \\
+  --json-read-options='{"headword_separator": ";   "}'
+```"""
