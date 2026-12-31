@@ -12,6 +12,8 @@ import base64
 import gzip
 import locale
 from os.path import (
+	abspath,
+	basename,
 	dirname,
 	isdir,
 	isfile,
@@ -133,7 +135,7 @@ class Reader:
 		if splitext(filename)[1].lower() == ".ifo":
 			filename = splitext(filename)[0]
 		elif isdir(filename):
-			filename = join(filename, filename)
+			filename = join(filename, basename(abspath(filename)))
 		self._filename = filename
 		self._filename = realpath(self._filename)
 		self.readIfoFile()
