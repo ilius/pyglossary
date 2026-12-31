@@ -85,6 +85,34 @@ class TestGlossaryDictOrg(TestGlossaryBase):
 		self.assertEqual(result, outputFilename)
 		self.compareTextFiles(outputFilename, expectedFilename)
 
+	def test_convert_txt_dict_org_source_txt_alternates(self):
+		inputText = "beta|b2|b 3\tsecond\nx\\|y\tbar in one headword\n"
+		inputFilename = self.newTempFilePath("2-en-en-alts.txt")
+		with open(inputFilename, "w", encoding="utf-8") as file:
+			file.write(inputText)
+		dtxtFilename = self.newTempFilePath("2-en-en-alts.dtxt")
+		outputFilename = self.newTempFilePath("2-en-en-alts-2.txt")
+		glos = self.glos = Glossary()
+		glos.convert(
+			ConvertArgs(
+				inputFilename=inputFilename,
+				outputFilename=dtxtFilename,
+			),
+		)
+		glos = self.glos = Glossary()
+		glos.convert(
+			ConvertArgs(
+				inputFilename=dtxtFilename,
+				outputFilename=outputFilename,
+			),
+		)
+		glos = self.glos = Glossary()
+		self.assertTrue(glos.directRead(outputFilename))
+		self.assertEqual(
+			[entry.l_term for entry in glos],
+			[["beta", "b2", "b 3"], ["x|y"]],
+		)
+
 
 if __name__ == "__main__":
 	unittest.main()
