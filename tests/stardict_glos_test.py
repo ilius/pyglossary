@@ -405,6 +405,17 @@ class TestGlossaryStarDict(TestGlossaryStarDictBase):
 			["audio/en/hello.mp3", "img/icon.png"],
 		)
 
+	def test_read_from_directory(self):
+		dirPath = self.newTempFilePath("stardict-dir")
+		glos = self.glos = Glossary()
+		glos.addEntry(glos.newEntry(["hello"], "world"))
+		glos.write(dirPath + os.sep, formatName="Stardict", sametypesequence="m")
+
+		for inputPath in (dirPath, dirPath + os.sep):
+			glos = self.glos = Glossary()
+			self.assertTrue(glos.directRead(inputPath, formatName="Stardict"))
+			self.assertEqual([entry.s_word for entry in glos], ["hello"])
+
 
 class TestGlossaryErrorsStarDict(TestGlossaryErrorsBase):
 	def __init__(self, *args, **kwargs):
