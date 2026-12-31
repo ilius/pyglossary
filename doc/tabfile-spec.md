@@ -8,7 +8,7 @@ Plugin overview and options: [Tabfile (.txt, .dic)](./p/tabfile.md).
 
 ## Encoding and line endings
 
-The file is decoded with the `encoding` read/write option (default UTF-8). The writer ends each record with a newline (`\n`).
+The file is decoded with the `encoding` read/write option (default UTF-8). A byte order mark (BOM) at the beginning of the file is ignored. The writer ends each record with a newline (`\n`).
 
 ## Glossary info (metadata)
 

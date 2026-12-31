@@ -45,6 +45,11 @@ To install, run:
 pip3 install mistune
 ```
 
+### Encoding
+
+The file is decoded with the `encoding` read option (default `utf-8`).
+A byte order mark (BOM) at the beginning of the file is ignored.
+
 ### Dictionary Applications/Tools
 
 | Name & Website | Source code | License | Platforms | Language |

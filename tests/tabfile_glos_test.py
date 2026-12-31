@@ -40,6 +40,27 @@ class TestGlossaryTabfile(TestGlossaryBase):
 			],
 		)
 
+	def test_read_utf8_bom(self):
+		# Some text editors on Windows start a UTF-8 file with a BOM
+		for rows in (
+			"apple\ta fruit\nzebra\tan animal\n",
+			"##name\tTest\napple\ta fruit\nzebra\tan animal\n",
+		):
+			with self.subTest(rows=rows):
+				fpath = self.newTempFilePath("2-en-en-bom.txt")
+				with open(fpath, mode="w", encoding="utf-8-sig") as file:
+					file.write(rows)
+				glos = self.glos = Glossary()
+				glos.directRead(fpath, formatName="Tabfile")
+				self.assertEqual(
+					glos.getInfo("name"),
+					"Test" if "#" in rows else "2-en-en-bom.txt",
+				)
+				self.assertEqual(
+					[(entry.l_term, entry.defi) for entry in glos],
+					[(["apple"], "a fruit"), (["zebra"], "an animal")],
+				)
+
 
 if __name__ == "__main__":
 	unittest.main()

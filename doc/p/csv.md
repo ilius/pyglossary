@@ -43,6 +43,11 @@ To update, modify plugins/csv/__init__.py file, then run ./scripts/gen
 | enable_info | `True` | bool | Enable glossary info / metedata |
 | word_title | `False` | bool | add headwords title to beginning of definition |
 
+### Encoding
+
+The file is decoded with the `encoding` read option (default `utf-8`).
+A byte order mark (BOM) at the beginning of the file is ignored.
+
 ### Columns / file structure
 
 Our supported CSV files consists of these columns:

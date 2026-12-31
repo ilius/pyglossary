@@ -65,7 +65,11 @@ class TextFilePosWrapper(io.TextIOBase):
 
 	def __next__(self) -> str:  # type: ignore
 		line = self.fileobj.__next__()
+		isFirst = self.pos == 0
 		self.pos += len(line.encode(self._encoding))
+		if isFirst:
+			# UTF-8 files written by some programs (e.g. Excel) start with a BOM
+			line = line.removeprefix("\ufeff")
 		return line
 
 	def tell(self) -> int:

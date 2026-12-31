@@ -38,6 +38,11 @@ To update, modify plugins/tabfile/__init__.py file, then run ./scripts/gen
 | file_size_approx | `0` | int | Split up by given approximate file size<br />examples: 100m, 1g |
 | word_title | `False` | bool | Add headwords title to beginning of definition |
 
+### Encoding
+
+The file is decoded with the `encoding` read/write option (default `utf-8`).
+A byte order mark (BOM) at the beginning of the file is ignored.
+
 ### File format specification
 
 See [doc/tabfile-spec.md](../tabfile-spec.md).

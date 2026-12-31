@@ -29,6 +29,11 @@ To update, modify plugins/dsl/__init__.py file, then run ./scripts/gen
 | example_color | `steelblue` | str | Examples color |
 | abbrev | `hover` | str | Load and apply abbreviation file (`_abrv.dsl`) |
 
+### Encoding
+
+The file is decoded with the `encoding` read option (auto-detected when unset).
+A byte order mark (BOM) at the beginning of the file is ignored.
+
 ### Dictionary Applications/Tools
 
 | Name & Website | Source code | License | Platforms | Language |

@@ -97,7 +97,12 @@ optionsProp: dict[str, Option] = {
 	),
 }
 
-docTail = """### Columns / file structure
+docTail = """### Encoding
+
+The file is decoded with the `encoding` read option (default `utf-8`).
+A byte order mark (BOM) at the beginning of the file is ignored.
+
+### Columns / file structure
 
 Our supported CSV files consists of these columns:
 
