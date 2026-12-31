@@ -84,6 +84,14 @@ def compressionOpen(
 	return open(filename, **kwargs)  # noqa: SIM115
 
 
+def _stripTrailingSep(filename: str) -> str:
+	# A trailing separator would put the zip file inside the directory
+	# being zipped ("dictdir/.zip"), and removing the directory after
+	# zipping would delete the zip file along with it.
+	seps = os.sep + (os.altsep or "")
+	return filename.rstrip(seps) or filename
+
+
 def zipFileOrDir(filename: str) -> None:
 	import shutil
 	from os.path import (
@@ -95,10 +103,7 @@ def zipFileOrDir(filename: str) -> None:
 	from .repro_zipfile import ReproducibleZipFile as ZipFile
 	from .utils.os_utils import indir
 
-	# A trailing separator would put the zip file inside the directory
-	# being zipped ("dictdir/.zip"), and removing the directory after
-	# zipping would delete the zip file along with it.
-	filename = filename.rstrip(os.sep) or filename
+	filename = _stripTrailingSep(filename)
 
 	def _zipFileAdd(zf: ZipFile, filename: str) -> None:
 		if isfile(filename):
@@ -146,7 +151,8 @@ def compress(filename: str, compression: str) -> str:
 
 	log.info(f"Compressing {filename!r} with {compression!r}")
 
-	filename = filename.rstrip(os.sep) or filename
+	if compression == "zip":
+		filename = _stripTrailingSep(filename)
 	compFilename = f"{filename}.{compression}"
 	if compression in stdCompressions:
 		openFunc = compressionOpenFunc(compression)
