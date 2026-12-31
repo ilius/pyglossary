@@ -12,7 +12,8 @@ from typing import TYPE_CHECKING
 
 from pyglossary.core import log
 from pyglossary.text_reader import TextGlossaryReader
-from pyglossary.utils.text_utils import splitByBar
+
+from ._common import splitHeadwords
 
 if TYPE_CHECKING:
 	import io
@@ -26,6 +27,7 @@ class Reader(TextGlossaryReader):
 	defiFormats = ["m", "h", "b"]
 
 	_encoding: str = "utf-8"
+	_term_sep: str = "|"
 
 	@classmethod
 	def isInfoWord(cls, word: str) -> bool:
@@ -73,4 +75,4 @@ class Reader(TextGlossaryReader):
 				break
 			defiLines.append(nextLine.rstrip("\n\r"))
 
-		return splitByBar(word), "\n".join(defiLines), None
+		return splitHeadwords(word, self._term_sep), "\n".join(defiLines), None

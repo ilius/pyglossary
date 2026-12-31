@@ -112,6 +112,36 @@ class TestGlossaryDictOrg(TestGlossaryBase):
 			[["beta", "b2", "b 3"], ["x|y"]],
 		)
 
+	def test_convert_txt_dict_org_source_txt_alternates_custom_separator(self):
+		inputText = "beta|b2\tsecond\nx;   y\tthird\n"
+		inputFilename = self.newTempFilePath("2-en-en-alts-sep.txt")
+		with open(inputFilename, "w", encoding="utf-8") as file:
+			file.write(inputText)
+		dtxtFilename = self.newTempFilePath("2-en-en-alts-sep.dtxt")
+		outputFilename = self.newTempFilePath("2-en-en-alts-sep-2.txt")
+		glos = self.glos = Glossary()
+		glos.convert(
+			ConvertArgs(
+				inputFilename=inputFilename,
+				outputFilename=dtxtFilename,
+				writeOptions={"term_sep": ";   "},
+			),
+		)
+		glos = self.glos = Glossary()
+		glos.convert(
+			ConvertArgs(
+				inputFilename=dtxtFilename,
+				outputFilename=outputFilename,
+				readOptions={"term_sep": ";   "},
+			),
+		)
+		glos = self.glos = Glossary()
+		self.assertTrue(glos.directRead(outputFilename))
+		self.assertEqual(
+			[entry.l_term for entry in glos],
+			[["beta", "b2"], ["x;   y"]],
+		)
+
 
 if __name__ == "__main__":
 	unittest.main()

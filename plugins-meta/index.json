@@ -482,6 +482,12 @@
 				"customValue": true,
 				"comment": "Encoding/charset"
 			},
+			"term_sep": {
+				"class": "StrOption",
+				"type": "str",
+				"customValue": true,
+				"comment": "separator for headword and alternates"
+			},
 			"remove_html_all": {
 				"class": "BoolOption",
 				"type": "bool",
@@ -491,10 +497,12 @@
 		"canRead": true,
 		"canWrite": true,
 		"readOptions": {
-			"encoding": "utf-8"
+			"encoding": "utf-8",
+			"term_sep": "|"
 		},
 		"writeOptions": {
 			"encoding": "utf-8",
+			"term_sep": "|",
 			"remove_html_all": true
 		},
 		"readCompressions": [
