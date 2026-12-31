@@ -209,7 +209,9 @@ def python_classifiers(classifiers: list[str]) -> list[PythonVersion]:
 	for classifier in classifiers:
 		if not classifier.startswith(PYTHON_CLASSIFIER_PREFIX):
 			continue
-		versions.append(PythonVersion.parse(classifier.removeprefix(PYTHON_CLASSIFIER_PREFIX)))
+		versions.append(
+			PythonVersion.parse(classifier.removeprefix(PYTHON_CLASSIFIER_PREFIX))
+		)
 	return sorted(versions, key=lambda item: (item.major, item.minor))
 
 
@@ -274,8 +276,9 @@ def fix_classifiers(
 					tab_match = re.match(r"^(\t+)", python_classifier_lines[0][0])
 					if tab_match:
 						tab = tab_match.group(1)
-				for version in kept_versions:
-					new_lines.append(f'{tab}"{version.classifier()}",\n')
+				new_lines.extend(
+					f'{tab}"{version.classifier()}",\n' for version in kept_versions
+				)
 				new_lines.append(line)
 				python_classifier_lines = []
 				continue
@@ -285,7 +288,9 @@ def fix_classifiers(
 					new_lines.append(line)
 					continue
 				classifier = match.group(1)
-				version = PythonVersion.parse(classifier.removeprefix(PYTHON_CLASSIFIER_PREFIX))
+				version = PythonVersion.parse(
+					classifier.removeprefix(PYTHON_CLASSIFIER_PREFIX)
+				)
 				python_classifier_lines.append((line, version))
 				continue
 		new_lines.append(line)
@@ -310,7 +315,9 @@ class CheckResult:
 		return f"expected {self.expected!r}, got {self.actual!r}"
 
 
-def version_check(name: str, min_version: PythonVersion, actual: str | None) -> CheckResult | None:
+def version_check(
+	name: str, min_version: PythonVersion, actual: str | None
+) -> CheckResult | None:
 	if actual is None:
 		return None
 	try:
@@ -351,7 +358,9 @@ def setup_requires_check(min_version: PythonVersion) -> CheckResult | None:
 	)
 
 
-def classifier_check(min_version: PythonVersion, classifiers: list[str] | None) -> CheckResult | None:
+def classifier_check(
+	min_version: PythonVersion, classifiers: list[str] | None
+) -> CheckResult | None:
 	if classifiers is None:
 		return None
 	classifier_versions = python_classifiers(classifiers)
@@ -360,13 +369,12 @@ def classifier_check(min_version: PythonVersion, classifiers: list[str] | None) 
 		classifier_expected = min_version.short
 		classifier_actual = lowest_classifier.short
 		invalid_classifiers = [
-			item.short
-			for item in classifier_versions
-			if item < min_version
+			item.short for item in classifier_versions if item < min_version
 		]
 		if invalid_classifiers:
 			classifier_actual = (
-				f"{classifier_actual} (also below minimum: {', '.join(invalid_classifiers)})"
+				f"{classifier_actual} (also below minimum: "
+				f"{', '.join(invalid_classifiers)})"
 			)
 	else:
 		classifier_expected = min_version.short
@@ -467,7 +475,7 @@ def collect_checks() -> tuple[PythonVersion, list[CheckResult]]:
 		),
 	]
 
-	for check in (
+	extra_checks = (
 		setup_requires_check(min_version),
 		ruff_check(min_version, get_str(project, "tool", "ruff", "target-version")),
 		version_check(
@@ -484,9 +492,8 @@ def collect_checks() -> tuple[PythonVersion, list[CheckResult]]:
 		classifier_gap_check(classifiers),
 		workflow_extra_check(workflow_versions, classifiers),
 		workflow_missing_check(workflow_versions, classifiers),
-	):
-		if check is not None:
-			checks.append(check)
+	)
+	checks.extend(check for check in extra_checks if check is not None)
 
 	return min_version, checks
 
@@ -532,7 +539,11 @@ def main() -> int:
 	args = parser.parse_args()
 
 	min_version, checks = collect_checks()
-	failures = [check for check in checks if not check.ok and check.name != "project.requires-python (reference)"]
+	failures = [
+		check
+		for check in checks
+		if not check.ok and check.name != "project.requires-python (reference)"
+	]
 
 	if args.fix:
 		if failures:
@@ -552,10 +563,14 @@ def main() -> int:
 					)
 			else:
 				print(
-					f"Updated Python version settings to match requires-python ({min_version.short}).",
+					"Updated Python version settings to match requires-python "
+					f"({min_version.short}).",
 				)
 		else:
-			print(f"Python version settings already match requires-python ({min_version.short}).")
+			print(
+				"Python version settings already match requires-python "
+				f"({min_version.short})."
+			)
 		return 1 if failures else 0
 
 	for check in checks:

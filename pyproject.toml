@@ -67,6 +67,17 @@ exclude = [
 [tool.ruff]
 line-length = 90
 target-version = "py312"
+extend-include = [
+	"pkg/debian/pyglossary-diff",
+	"pkg/debian/pyglossary-view",
+	"pkg/debian-gtk3/pyglossary",
+	"pkg/debian-gtk4/pyglossary",
+	"scripts/check-python-version",
+	"scripts/diff-glossary",
+	"scripts/gen",
+	"scripts/view-glossary",
+	"scripts/view-glossary-plaintext",
+]
 
 # Exclude a variety of commonly ignored directories.
 exclude = [
@@ -352,8 +363,8 @@ mccabe.max-complexity = 13
 	"PLR0904", # Too many public methods
 ]
 "test.py" = ["ANN", "T201"]
-"scripts/*.py" = ["ANN", "T201", "INP001"]
-"scripts/*/*.py" = ["ANN", "T201", "INP001"]
+"scripts/*" = ["ANN", "T201", "INP001", "T201"]
+"scripts/*/*" = ["ANN", "T201", "INP001"]
 "doc/lib/examples/*.py" = ["ANN", "INP"]
 ".github/scripts/*/*.py" = ["T201"]
 
