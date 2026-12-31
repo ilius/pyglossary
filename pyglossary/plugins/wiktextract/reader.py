@@ -476,9 +476,22 @@ class Reader:
 		ruby = example.pop("ruby", None)
 		if not textValue or not ruby:
 			return
+		# Wiktextract lists readings in text order. A repeated character
+		# can have a different reading at each occurrence.
+		parts = []
+		start = 0
 		for word, phon in ruby:
-			textValue = textValue.replace(word, f"{word}({phon})")
-		example["text"] = textValue
+			if not word:
+				continue
+			index = textValue.find(word, start)
+			if index < 0:
+				continue
+			end = index + len(word)
+			parts.append(textValue[start:end])
+			parts.append(f"({phon})")
+			start = end
+		parts.append(textValue[start:])
+		example["text"] = "".join(parts)
 
 	def _addExampleItems(
 		self,
@@ -537,7 +550,12 @@ class Reader:
 		if exampleValue:
 			assert isinstance(exampleValue, str), f"{exampleValue=}"
 			textList.append((None, exampleValue))
+		hasRuby = bool(example.get("ruby"))
 		self._applyRuby(example)
+		if hasRuby:
+			# A translation may precede the annotated text in the source.
+			for key in ("text", "roman"):
+				self._addExampleValue(textList, key, example.pop(key, ""))
 
 		for key, value in example.items():
 			self._addExampleValue(textList, key, value)

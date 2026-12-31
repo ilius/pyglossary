@@ -13,6 +13,10 @@ class TestGlossaryWiktextract(TestGlossaryBase):
 	def __init__(self, *args, **kwargs):
 		TestGlossaryBase.__init__(self, *args, **kwargs)
 
+		self.dataFile |= {
+			"wiktextract/1-ja-en-ruby.jsonl",
+			"wiktextract/1-ja-en-ruby.txt",
+		}
 		self.dataFileCRC32 |= {
 			"wiktextract/10-kaikki-fa-PlacesInIran.jsonl": "f7f4a92f",
 			"wiktextract/10-kaikki-fa-pos-adv.jsonl": "2ddcbbbd",
@@ -37,6 +41,9 @@ class TestGlossaryWiktextract(TestGlossaryBase):
 			},
 			**convertArgs,
 		)
+
+	def test_convert_jsonl_txt_repeated_ruby(self):
+		self.convert_jsonl_txt("1-ja-en-ruby", "1-ja-en-ruby")
 
 	def test_convert_jsonl_txt_1(self):
 		self.convert_jsonl_txt(
