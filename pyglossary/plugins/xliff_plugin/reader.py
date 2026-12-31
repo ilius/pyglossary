@@ -9,6 +9,7 @@ element.
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, cast
+from xml.sax.saxutils import escape
 
 if TYPE_CHECKING:
 	import io
@@ -115,11 +116,11 @@ class Reader:
 						continue
 
 					terms = [source_text]
-					defi = target_text
+					defi = escape(target_text)
 
 					note_elem = elem.find(f"{_XLIFF_NS}note")
 					if note_elem is not None and note_elem.text:
-						defi = f"{defi}<br/><b>Note:</b> {note_elem.text}"
+						defi = f"{defi}<br/><b>Note:</b> {escape(note_elem.text)}"
 
 					yield self._glos.newEntry(
 						terms,
