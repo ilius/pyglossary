@@ -1,0 +1,353 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import argparse
+import contextlib
+import os
+import sys
+import tempfile
+import time
+import traceback
+import unittest
+from pathlib import Path
+from types import TracebackType
+from typing import Self
+
+RED = "\x1b[31m"
+RESET = "\x1b[0m"
+
+
+def colorize(text: str, color: str = RED) -> str:
+	if os.environ.get("NO_COLOR"):
+		return text
+	return f"{color}{text}{RESET}"
+
+
+def write(text: str) -> None:
+	sys.stderr.write(text)
+	sys.stderr.flush()
+
+
+def getTerminalWidth() -> int:
+	columns = os.environ.get("COLUMNS", "")
+	if columns:
+		with contextlib.suppress(ValueError):
+			width = int(columns)
+			if width > 0:
+				return width
+	return 80
+
+
+class OutputCapture:
+	def __init__(self) -> None:
+		self.stdout = ""
+		self.stderr = ""
+		self._out_file = None
+		self._err_file = None
+		self._savedOut = None
+		self._savedErr = None
+
+	def __enter__(self) -> Self:
+		with contextlib.suppress(Exception):
+			sys.stdout.flush()
+		with contextlib.suppress(Exception):
+			sys.stderr.flush()
+		self._out_file = tempfile.TemporaryFile(mode="w+b")
+		self._err_file = tempfile.TemporaryFile(mode="w+b")
+		try:
+			self._savedOut = os.dup(1)
+			self._savedErr = os.dup(2)
+			os.dup2(self._out_file.fileno(), 1)
+			os.dup2(self._err_file.fileno(), 2)
+		except OSError:
+			self.__exit__(None, None, None)
+			raise
+		return self
+
+	def __exit__(
+		self,
+		exc_type: type[BaseException] | None,
+		exc_value: BaseException | None,
+		exc_tb: TracebackType | None,
+	) -> None:
+		with contextlib.suppress(Exception):
+			sys.stdout.flush()
+		with contextlib.suppress(Exception):
+			sys.stderr.flush()
+		if self._savedOut is not None:
+			os.dup2(self._savedOut, 1)
+			os.close(self._savedOut)
+			self._savedOut = None
+		if self._savedErr is not None:
+			os.dup2(self._savedErr, 2)
+			os.close(self._savedErr)
+			self._savedErr = None
+		if self._out_file is not None:
+			self._out_file.seek(0)
+			self.stdout = self._out_file.read().decode("utf-8", "replace")
+			self._out_file.close()
+			self._out_file = None
+		if self._err_file is not None:
+			self._err_file.seek(0)
+			self.stderr = self._err_file.read().decode("utf-8", "replace")
+			self._err_file.close()
+			self._err_file = None
+
+
+class ProgressBar:
+	def __init__(self, total: int, width: int | None = None) -> None:
+		self.total = total
+		self.width = getTerminalWidth() if width is None else width
+		self.current = 0
+		self.module = ""
+		self.started = False
+
+	def _render(self) -> str:
+		ratio = self.current / self.total if self.total else 1.0
+		suffix = f" {self.current}/{self.total} ({ratio * 100:3.0f}%)"
+		barWidth = max(1, self.width - len(suffix) - 2)
+		filled = int(barWidth * ratio)
+		bar = "#" * filled + "-" * (barWidth - filled)
+		return f"[{bar}]{suffix}"
+
+	def _moduleLine(self) -> str:
+		line = self.module.splitlines()[0] if self.module else ""
+		return line[: self.width]
+
+	def update(self, current: int, module: str | None = None) -> None:
+		if module is not None:
+			self.module = module
+		self.current = current
+		self.started = True
+		write(
+			f"\r{self._render()}\x1b[K\n{self._moduleLine()}\x1b[K\x1b[1A\r",
+		)
+
+	def finish(self) -> None:
+		write(
+			f"\r{self._render()}\x1b[K\n{self._moduleLine()}\x1b[K\n",
+		)
+
+
+def getTestModule(test: unittest.TestCase) -> str:
+	moduleName = getattr(test.__class__, "__module__", "")
+	if moduleName == "unittest.loader":
+		testId = test.id()
+		if testId:
+			return testId.split(" ", 1)[0]
+	return moduleName
+
+
+ExcInfo = tuple[
+	type[BaseException] | None,
+	BaseException | None,
+	TracebackType | None,
+]
+
+
+class TestResult(unittest.TestResult):
+	def __init__(
+		self,
+		*,
+		verbose: bool = False,
+		debug: bool = False,
+		progress: ProgressBar | None = None,
+	) -> None:
+		super().__init__()
+		self.verbose = verbose
+		self.debug = debug
+		self.progress = progress
+		self._status = "ok"
+		self._capture: OutputCapture | None = None
+
+	def startTest(self, test: unittest.TestCase) -> None:
+		if self.verbose:
+			write(f"{test.id()} ... ")
+		super().startTest(test)
+		self._status = "ok"
+		if self.progress is not None:
+			self.progress.update(self.testsRun - 1, getTestModule(test))
+		if not self.debug:
+			self._capture = OutputCapture()
+			self._capture.__enter__()
+
+	def stopTest(self, test: unittest.TestCase) -> None:
+		if self._capture is not None:
+			self._capture.__exit__(None, None, None)
+			self._capture = None
+		super().stopTest(test)
+		if self.verbose:
+			labels = {
+				"ok": "ok",
+				"failure": colorize("FAIL"),
+				"error": colorize("ERROR"),
+				"skipped": "skipped",
+				"expectedFailure": "expected failure",
+				"unexpectedSuccess": colorize("unexpected success"),
+			}
+			write(f"{labels.get(self._status, self._status)}\n")
+		if self.progress is not None:
+			self.progress.update(self.testsRun, getTestModule(test))
+
+	def addSuccess(self, test: unittest.TestCase) -> None:
+		self._status = "ok"
+		super().addSuccess(test)
+
+	def addError(self, test: unittest.TestCase, err: ExcInfo) -> None:
+		self._status = "error"
+		super().addError(test, err)
+
+	def addFailure(self, test: unittest.TestCase, err: ExcInfo) -> None:
+		self._status = "failure"
+		super().addFailure(test, err)
+
+	def addSkip(self, test: unittest.TestCase, reason: str) -> None:
+		self._status = "skipped"
+		super().addSkip(test, reason)
+
+	def addExpectedFailure(self, test: unittest.TestCase, err: ExcInfo) -> None:
+		self._status = "expectedFailure"
+		super().addExpectedFailure(test, err)
+
+	def addUnexpectedSuccess(self, test: unittest.TestCase) -> None:
+		self._status = "unexpectedSuccess"
+		super().addUnexpectedSuccess(test)
+
+	def addSubTest(
+		self, test: unittest.TestCase, subtest: unittest.TestCase, err: ExcInfo | None
+	) -> None:
+		if err is not None:
+			if issubclass(err[0], test.failureException):
+				self._status = "failure"
+			else:
+				self._status = "error"
+		super().addSubTest(test, subtest, err)
+
+	def printErrors(self) -> None:
+		for label, entries in (
+			("ERROR", self.errors),
+			("FAIL", self.failures),
+		):
+			for test, detail in entries:
+				block = "=" * 70 + f"\n{label}: {test}\n" + "-" * 70 + "\n" + detail
+				write(colorize(block))
+
+	def wasSuccessful(self) -> bool:
+		return (
+			len(self.failures) == 0
+			and len(self.errors) == 0
+			and len(self.unexpectedSuccesses) == 0
+		)
+
+
+def findTestModules(rootDir: Path) -> list[str]:
+	testsDir = rootDir / "tests"
+	modules = sorted(path.stem for path in testsDir.glob("*_test.py"))
+	modules.append("pyglossary.plugins.aard2_slob.test")
+	return modules
+
+
+def loadTests(
+	moduleNames: list[str],
+	*,
+	debug: bool,
+) -> unittest.TestSuite:
+	loader = unittest.TestLoader()
+	suite = unittest.TestSuite()
+	for moduleName in moduleNames:
+		if debug:
+			moduleSuite = loader.loadTestsFromName(moduleName)
+		else:
+			with OutputCapture():
+				moduleSuite = loader.loadTestsFromName(moduleName)
+		suite.addTests(moduleSuite)
+	return suite
+
+
+def parseArgs(argv: list[str]) -> argparse.Namespace:
+	parser = argparse.ArgumentParser(
+		description="Run the PyGlossary test suite.",
+	)
+	parser.add_argument(
+		"-v",
+		"--verbose",
+		action="store_true",
+		help="show test module and test function names",
+	)
+	parser.add_argument(
+		"-d",
+		"--debug",
+		action="store_true",
+		help="show output produced by tests",
+	)
+	return parser.parse_args(argv)
+
+
+def main(argv: list[str]) -> int:
+	args = parseArgs(argv)
+	rootDir = Path(__file__).resolve().parent.parent
+	testsDir = rootDir / "tests"
+
+	sys.path.insert(0, str(rootDir))
+	sys.path.insert(0, str(testsDir))
+	os.chdir(testsDir)
+
+	moduleNames = findTestModules(rootDir)
+	suite = loadTests(moduleNames, debug=args.debug)
+
+	showProgress = not args.verbose and not args.debug
+	progress = ProgressBar(suite.countTestCases()) if showProgress else None
+	result = TestResult(
+		verbose=args.verbose,
+		debug=args.debug,
+		progress=progress,
+	)
+
+	startTime = time.perf_counter()
+	try:
+		suite.run(result)
+	finally:
+		if progress is not None:
+			if result.testsRun > progress.current:
+				progress.update(result.testsRun)
+			progress.finish()
+	duration = time.perf_counter() - startTime
+
+	if result.failures or result.errors or result.unexpectedSuccesses:
+		write("\n")
+		result.printErrors()
+		for test in result.unexpectedSuccesses:
+			write(colorize(f"UNEXPECTED SUCCESS: {test}\n"))
+
+	summary = f"Ran {result.testsRun} tests in {duration:.3f}s\n"
+	if result.wasSuccessful():
+		if result.skipped:
+			summary += f"OK (skipped={len(result.skipped)})\n"
+		else:
+			summary += "OK\n"
+		write(summary)
+		return 0
+
+	parts = []
+	if result.failures:
+		parts.append(f"failures={len(result.failures)}")
+	if result.errors:
+		parts.append(f"errors={len(result.errors)}")
+	if result.unexpectedSuccesses:
+		parts.append(f"unexpected successes={len(result.unexpectedSuccesses)}")
+	if result.skipped:
+		parts.append(f"skipped={len(result.skipped)}")
+	summary += "FAILED (" + ", ".join(parts) + ")\n"
+	write(colorize(summary))
+	return 1
+
+
+if __name__ == "__main__":
+	try:
+		sys.exit(main(sys.argv[1:]))
+	except KeyboardInterrupt:
+		write(colorize("\nInterrupted\n"))
+		sys.exit(130)
+	except Exception:
+		write(colorize(traceback.format_exc()))
+		sys.exit(1)

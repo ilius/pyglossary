@@ -5,7 +5,6 @@ scripts/mypy-deps.sh
 scripts/test-cover-html.sh
 scripts/test-deps.sh
 scripts/test-glossary.sh
-scripts/test.sh
 pyglossary/exp/test.sh
 scripts/version
 scripts/ci/no-diff.sh

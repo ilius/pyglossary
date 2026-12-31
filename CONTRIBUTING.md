@@ -93,7 +93,7 @@ Core and UI tests use the standard library’s `unittest` module.
 - **All tests** (from repo root):
 
 ```bash
-bash scripts/test.sh # main tests: often enough for plugin development
+./scripts/test # main tests: often enough for plugin development
 bash scripts/test-deprecated.sh # tests for deprecated Glossary API
 bash scripts/test-ui.sh # tests for UI (only run if you changed ui/)
 ```
@@ -182,7 +182,7 @@ The README [Plugin development](README.md#plugin-development) section points to 
 
 Before you open or update a PR:
 
-1. **Tests**: `bash scripts/test.sh` or `bash scripts/test-ui.sh`
+1. **Tests**: `./scripts/test` or `bash scripts/test-ui.sh`
 1. **Ruff**: `ruff format` and `ruff check --fix` with a clean `git diff`.
 1. **Plugins / metadata**: if applicable, `./scripts/gen` and commit the generated changes.
 1. **Description**: explain the motivation, what changed, and any trade-offs or limitations. Link related issues when they exist.

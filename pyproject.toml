@@ -77,6 +77,7 @@ extend-include = [
 	"scripts/gen",
 	"scripts/view-glossary",
 	"scripts/view-glossary-plaintext",
+	"scripts/test"
 ]
 
 # Exclude a variety of commonly ignored directories.

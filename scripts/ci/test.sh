@@ -9,7 +9,7 @@ export TEST_REDOWNLOAD_OUTDATED_CACHE=1
 export TEST_VERBOSE=1
 
 set -o pipefail
-bash ./scripts/test.sh 2>&1 | tee test.out
+./scripts/test --verbose 2>&1 | tee test.out
 STATUS=$?
 bash ./scripts/test-ui.sh 2>&1 | tee -a test.out
 UI_STATUS=$?
@@ -21,7 +21,7 @@ grep -v FileNotFoundError test.out | grep -o "'/tmp/pyglossary/[^']*'" | sed "s/
 ls -l artifacts
 set -e
 if [ "$STATUS" -ne 0 ]; then
-	echo "./scripts/test.sh failed with exit status $STATUS"
+	echo "./scripts/test failed with exit status $STATUS"
 	exit 1
 fi
 if [ "$UI_STATUS" -ne 0 ]; then
