@@ -1246,54 +1246,6 @@
 		]
 	},
 	{
-		"module": "lingoes_ldf",
-		"lname": "lingoes_ldf",
-		"name": "LingoesLDF",
-		"description": "Lingoes Source (.ldf)",
-		"extensions": [
-			".ldf"
-		],
-		"singleFile": true,
-		"optionsProp": {
-			"newline": {
-				"class": "NewlineOption",
-				"type": "str",
-				"customValue": true,
-				"values": [
-					"\r\n",
-					"\n",
-					"\r"
-				],
-				"comment": "Newline string"
-			},
-			"resources": {
-				"class": "BoolOption",
-				"type": "bool",
-				"comment": "Enable resources / data files"
-			},
-			"encoding": {
-				"class": "EncodingOption",
-				"type": "str",
-				"customValue": true,
-				"comment": "Encoding/charset"
-			}
-		},
-		"canRead": true,
-		"canWrite": true,
-		"readOptions": {
-			"encoding": "utf-8"
-		},
-		"writeOptions": {
-			"newline": "\n",
-			"resources": true
-		},
-		"readCompressions": [
-			"gz",
-			"bz2",
-			"lzma"
-		]
-	},
-	{
 		"module": "makindo_medical",
 		"lname": "makindo_medical",
 		"name": "MakindoMedical",

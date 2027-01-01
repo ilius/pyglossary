@@ -8,6 +8,7 @@ the Wordset schema.
 
 from __future__ import annotations
 
+from html import escape
 from json import load
 from os import listdir
 from os.path import isfile, join, splitext
@@ -97,9 +98,15 @@ class Reader:
 						self.defiTemplate.format(
 							**{
 								"word": word,
-								"def": meaning.get("def", ""),
-								"example": meaning.get("example", ""),
-								"speech_part": meaning.get("speech_part", ""),
+								"def": escape(meaning.get("def", ""), quote=False),
+								"example": escape(
+									meaning.get("example", ""),
+									quote=False,
+								),
+								"speech_part": escape(
+									meaning.get("speech_part", ""),
+									quote=False,
+								),
 							},
 						)
 						for meaning in entryDict.get("meanings", [])

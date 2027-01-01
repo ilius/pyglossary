@@ -67,7 +67,6 @@ Web interface
 | [JSON](./doc/p/json.md) | 📝 | .json | ✅ | ✅ |
 | [Kobo E-Reader Dictionary](./doc/p/kobo.md) | 📦 | .kobo.zip | ❌ | ✅ |
 | [Kobo E-Reader Dictfile](./doc/p/kobo_dictfile.md) | 📝 | .df | ✅ | ✅ |
-| [Lingoes Source](./doc/p/lingoes_ldf.md) | 📝 | .ldf | ✅ | ✅ |
 | [Mobipocket E-Book](./doc/p/mobi.md) | 🔢 | .mobi | ❌ | ✅ |
 | [Octopus MDict](./doc/p/octopus_mdict.md) | 🔢 | .mdx | ✅ | |
 | [PocketBook SDIC](./doc/p/pocketbook_sdic.md) | 🔢 | .dic | ❌ | ✅ |
@@ -133,7 +132,7 @@ different ways to use the program.
   It requires either PySide6 or PyQt6, and uses a wizard-based flow for simplicity.
 
 - **wxPython-based interface** is a wizard-style GUI built with wxPython. Install it with
-  `pip install pyglossary[wx]`, or install `wxPython` separately.
+  `pip install "pyglossary[wx]"`, or install `wxPython` separately.
 
 - **Tkinter-based interface** is meant for situations where no more modern UI is available.
   It is especially useful on Windows, where Tkinter is installed with Python itself.
@@ -232,9 +231,9 @@ Then open the app: right-click the app in Finder, select **Open**, and confirm t
 Some formats have additional requirements. If you have trouble with a format,
 see its documentation via the link in the [supported formats](#supported-formats) table.
 
-The **Qt 6 wizard** GUI (`--ui=qt`, `--ui=qt6`, `--qt`, or `--qt6`) needs PySide6 or PyQt6: `pip install pyglossary[qt6]` (or install `PySide6` separately). On macOS, this extra also installs **`pyobjc-framework-Cocoa`**, so the Dock and app switcher can show the PyGlossary icon. Otherwise, runs started with plain `python` have no app bundle icon.
+The **Qt 6 wizard** GUI (`--ui=qt`, `--ui=qt6`, `--qt`, or `--qt6`) needs PySide6 or PyQt6: `pip install "pyglossary[qt6]"` (or install `PySide6` separately). On macOS, this extra also installs **`pyobjc-framework-Cocoa`**, so the Dock and app switcher can show the PyGlossary icon. Otherwise, runs started with plain `python` have no app bundle icon.
 
-The **wxPython wizard** GUI (`--ui=wx` or `--wx`) needs wxPython: `pip install pyglossary[wx]` (or install `wxPython` separately). On macOS, this extra also installs **`pyobjc-framework-Cocoa`** for the same Dock icon behavior as the Qt extra.
+The **wxPython wizard** GUI (`--ui=wx` or `--wx`) needs wxPython: `pip install "pyglossary[wx]"` (or install `wxPython` separately). On macOS, this extra also installs **`pyobjc-framework-Cocoa`** for the same Dock icon behavior as the Qt extra.
 
 **Using Termux on Android?** See [doc/termux.md](./doc/termux.md).
 

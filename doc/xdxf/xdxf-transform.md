@@ -131,66 +131,66 @@ Each example below was rendered with the pure-Python transformer (XSLT disabled)
 
 ### `issue562` — issue #562: spaces between tags preserved
 
-![issue562](res/issue562.svg)
+![issue562](https://raw.githubusercontent.com/wiki/ilius/pyglossary/doc/xdxf/res/issue562.svg)
 
 ### `kref_spaces` — issue #532: spaces before/after kref preserved
 
-![kref_spaces](res/kref_spaces.svg)
+![kref_spaces](https://raw.githubusercontent.com/wiki/ilius/pyglossary/doc/xdxf/res/kref_spaces.svg)
 
 ### `newlines` — issue #532: newlines render as line breaks
 
-![newlines](res/newlines.svg)
+![newlines](https://raw.githubusercontent.com/wiki/ilius/pyglossary/doc/xdxf/res/newlines.svg)
 
 ### `lingvo_entry` — issue #532: Lingvo-style entry with numbered defs, grey indented examples
 
-![lingvo_entry](res/lingvo_entry.svg)
+![lingvo_entry](https://raw.githubusercontent.com/wiki/ilius/pyglossary/doc/xdxf/res/lingvo_entry.svg)
 
 ### `ex_orig_tran` — issue #532: <ex> grey + indented, ex_orig/ex_tran inline
 
-![ex_orig_tran](res/ex_orig_tran.svg)
+![ex_orig_tran](https://raw.githubusercontent.com/wiki/ilius/pyglossary/doc/xdxf/res/ex_orig_tran.svg)
 
 ### `nested_defs` — 2 nested <def> elements render as an unordered list
 
-![nested_defs](res/nested_defs.svg)
+![nested_defs](https://raw.githubusercontent.com/wiki/ilius/pyglossary/doc/xdxf/res/nested_defs.svg)
 
 ### `single_def` — single <def> renders as a block
 
-![single_def](res/single_def.svg)
+![single_def](https://raw.githubusercontent.com/wiki/ilius/pyglossary/doc/xdxf/res/single_def.svg)
 
 ### `transcription` — transcription in brackets, <c>/<co>/<abr> inline formatting
 
-![transcription](res/transcription.svg)
+![transcription](https://raw.githubusercontent.com/wiki/ilius/pyglossary/doc/xdxf/res/transcription.svg)
 
 ### `image_ex` — <img> rendered self-closing inside definition and example
 
-![image_ex](res/image_ex.svg)
+![image_ex](https://raw.githubusercontent.com/wiki/ilius/pyglossary/doc/xdxf/res/image_ex.svg)
 
 ### `iref` — <iref> external link and audio speaker
 
-![iref](res/iref.svg)
+![iref](https://raw.githubusercontent.com/wiki/ilius/pyglossary/doc/xdxf/res/iref.svg)
 
 ### `nu_opt` — <nu> markers and <opt> suffix in headword
 
-![nu_opt](res/nu_opt.svg)
+![nu_opt](https://raw.githubusercontent.com/wiki/ilius/pyglossary/doc/xdxf/res/nu_opt.svg)
 
 ### `blockquote` — <blockquote> as indented block
 
-![blockquote](res/blockquote.svg)
+![blockquote](https://raw.githubusercontent.com/wiki/ilius/pyglossary/doc/xdxf/res/blockquote.svg)
 
 ### `gr_c` — <c> color tag and <gr> grammatical tag
 
-![gr_c](res/gr_c.svg)
+![gr_c](https://raw.githubusercontent.com/wiki/ilius/pyglossary/doc/xdxf/res/gr_c.svg)
 
 ### `basic_format` — basic inline formatting tags
 
-![basic_format](res/basic_format.svg)
+![basic_format](https://raw.githubusercontent.com/wiki/ilius/pyglossary/doc/xdxf/res/basic_format.svg)
 
 ### `etm_abbr` — <etm> etymology and <abbr> abbreviation
 
-![etm_abbr](res/etm_abbr.svg)
+![etm_abbr](https://raw.githubusercontent.com/wiki/ilius/pyglossary/doc/xdxf/res/etm_abbr.svg)
 
 ### `br_inline` — explicit <br/> inside a definition
 
-![br_inline](res/br_inline.svg)
+![br_inline](https://raw.githubusercontent.com/wiki/ilius/pyglossary/doc/xdxf/res/br_inline.svg)
 
 

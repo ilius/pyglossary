@@ -161,6 +161,23 @@ class TestGlossaryYomichan(TestGlossaryBase):
 			{"だいがく【大学】", "大学", "だいがく"},
 		)
 
+	def test_write_options_alternates_from_word_pattern_multiple_terms(self):
+		# Only the original words are searched, not the alternates found
+		termBanks = self.convert_to_yomichan(
+			self.writeOptionsFixturePath(),
+			testId="alternates_from_word_pattern_multiple_terms",
+			writeOptions={
+				"term_from_headword_only": False,
+				"no_term_from_reading": False,
+				"alternates_from_word_pattern": "[^·]+",
+			},
+		)
+		terms = self.getTermsWithDefinition(termBanks, "sweet")
+		self.assertEqual(
+			{term[0] for term in terms},
+			{"あま·い", "あまい", "あま", "い"},
+		)
+
 	def test_write_options_alternates_from_defi_pattern(self):
 		termBanks = self.convert_to_yomichan(
 			self.writeOptionsFixturePath(),

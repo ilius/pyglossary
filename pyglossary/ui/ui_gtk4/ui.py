@@ -45,9 +45,9 @@ log = logging.getLogger("pyglossary")
 glib.set_prgname("pyglossary")
 gtk.Window.set_default_icon_name("pyglossary")
 
-# ~/.local/share/icons/hicolor/scalable/apps/pyglossary.svg must exist
+# ~/.local/share/icons/hicolor/64x64/apps/pyglossary.png must exist
 # unless we call iconTheme.add_search_path with our res dir, and make sure
-# this file exists: res/hicolor/scalable/apps/pyglossary.svg
+# this file exists: res/hicolor/64x64/apps/pyglossary.png
 gtk.IconTheme.get_for_display(gdk.Display.get_default()).add_search_path(appResDir)
 
 

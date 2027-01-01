@@ -27,7 +27,6 @@
 | JMDict (xml) | JMDict | [jmdict.md](./jmdict.md) |
 | JMnedict | JMnedict | [jmnedict.md](./jmnedict.md) |
 | JSON (.json) | Json | [json.md](./json.md) |
-| Lingoes Source (.ldf) | LingoesLDF | [lingoes_ldf.md](./lingoes_ldf.md) |
 | Makindo Medical Reference (SQLite3) | MakindoMedical | [makindo_medical.md](./makindo_medical.md) |
 | Octopus MDict (.mdx) | OctopusMdict | [octopus_mdict.md](./octopus_mdict.md) |
 | PocketBook SDIC (.dic) | PocketBookSdic | [pocketbook_sdic.md](./pocketbook_sdic.md) |
