@@ -3,7 +3,7 @@ Helpers for streaming lxml trees.
 
 Contains the sibling-cleanup helper used by ``iterparse`` based readers to
 release elements that have already been processed, and a helper to remove an
-element without the text that follows it.
+element while keeping the text that follows it.
 """
 
 from __future__ import annotations
@@ -28,9 +28,11 @@ def drop_previous_siblings(elem: Element) -> None:
 
 def remove_keep_tail(elem: Element) -> None:
 	"""
-	Remove an element from its parent, but keep the text that follows it.
+	Remove an element from its parent while keeping its tail text.
 
-	Whitespace is dropped if there is no other text, or nothing before it.
+	Whitespace-only tails are dropped. Otherwise the tail is appended to the
+	previous sibling's tail, or to the parent's text; if neither has visible
+	text, the tail is left-stripped and used as the parent's text.
 	"""
 	parent = elem.getparent()
 	if parent is None:
