@@ -40,7 +40,6 @@ hasIconSet = {
 	"epub2",
 	"jmdict",
 	"kobo",
-	"lingoes_ldf",
 	"mobi",
 	"octopus_mdict",
 	"sql",

@@ -452,9 +452,6 @@ disable = [
 	"global-statement",
 	"R0917", # Too many positional arguments (?/5) (too-many-positional-arguments)
 
-	# pyglossary/plugins/lingoes_ldf/reader.py:23:5
-	"E0203", #Access to member '_entryCount' before its definition line 25 (access-member-before-definition)
-
 	# pyglossary/plugins/appledict/writer.py:
 	"R1708", # Do not raise StopIteration in generator, use return statement instead (stop-iteration-return)
 
