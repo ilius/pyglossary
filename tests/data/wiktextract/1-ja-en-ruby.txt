@@ -1,5 +1,0 @@
-##name	1-ja-en-ruby.jsonl
-##input_file_size	466
-##sourceLang	Japanese
-##targetLang	English
-日	<div><div class="pos"><font color="green">noun</font></div>day<br><div class="examples">Examples:<br><div class="example" style="padding: 10px 20px;"><ul><li>日(にち)曜(よう)日(び)。</li><li><b>roman</b>: Nichiyōbi.</li><li><b>english</b>: Sunday.</li></ul></div><div class="example" style="padding: 10px 20px;">今日(きょう)は良い日(ひ)だ。</div><div class="example" style="padding: 10px 20px;">雨の日(ひ)も雪の日(ひ)も。</div><div class="example" style="padding: 10px 20px;">日(にち)曜日</div></div><br></div>
