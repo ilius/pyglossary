@@ -485,7 +485,9 @@ class Reader:
 				continue
 			index = textValue.find(word, start)
 			if index < 0:
-				continue
+				# Alignment is lost; stop rather than applying later
+				# readings to earlier occurrences.
+				break
 			end = index + len(word)
 			parts.append(textValue[start:end])
 			parts.append(f"({phon})")
