@@ -39,3 +39,6 @@ class MemSdList:
 
 	def sort(self) -> None:
 		self._l.sort(key=self.sortKey)
+
+	def close(self) -> None:
+		pass

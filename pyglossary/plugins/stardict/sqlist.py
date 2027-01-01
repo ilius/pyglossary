@@ -7,7 +7,7 @@ write. Used by the StarDict writer to batch and flush ``.syn`` companion files.
 
 from __future__ import annotations
 
-import os
+from os import remove
 from os.path import isfile
 from typing import TYPE_CHECKING, Any
 
@@ -35,9 +35,10 @@ class _BaseSqList:
 	) -> None:
 		from sqlite3 import connect
 
+		# the previous part must close its connection before the database
+		# can be removed, which Windows requires to create a new one
 		if isfile(database):
-			log.warning(f"Renaming {database} to {database}.bak")
-			os.rename(database, database + "bak")
+			remove(database)
 
 		self._con: sqlite3.Connection | None = connect(database)
 		self._cur: sqlite3.Cursor | None = self._con.cursor()

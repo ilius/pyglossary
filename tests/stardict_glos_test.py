@@ -614,6 +614,28 @@ class TestGlossaryStarDictSplit(TestGlossaryErrorsBase):
 		self.assertIn("wordcount=2", part0Ifo)
 		self.assertIn("wordcount=1", part1Ifo)
 
+	def test_convert_splits_with_max_file_size_in_sqlite_mode(self):
+		inputFilename = self.newTempFilePath("split-sqlite.txt")
+		outputFilename = self.newTempFilePath("split-sqlite.ifo")
+		with open(inputFilename, "w", encoding="utf-8") as file:
+			file.writelines(f"word{i}|alt{i}\t{'x' * 20}\n" for i in range(3))
+
+		glos = self.glos = Glossary()
+		glos.convert(
+			ConvertArgs(
+				inputFilename=inputFilename,
+				outputFilename=outputFilename,
+				outputFormat="Stardict",
+				writeOptions={"sametypesequence": "m", "max_file_size": 30},
+				sqlite=True,
+			),
+		)
+
+		base = outputFilename[: -len(".ifo")]
+		for i, partBase in enumerate((base, f"{base}.1", f"{base}.2")):
+			with open(f"{partBase}.syn", "rb") as file:
+				self.assertEqual(file.read(), f"alt{i}".encode() + bytes(5))
+
 	def test_write_single_entry_too_big_raises(self):
 		glos = self.glos = Glossary()
 		glos.addEntry(glos.newEntry(["big"], "x" * 100))
