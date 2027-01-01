@@ -154,7 +154,7 @@ class Writer:
 		}
 
 	def _getTermExpressions(self, entry: EntryType) -> list[str]:
-		term_expressions = entry.l_term
+		term_expressions = list(entry.l_term)
 
 		if self.alternates_from_word_pattern:
 			for term in entry.l_term:
