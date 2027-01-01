@@ -82,6 +82,46 @@ class TestGlossaryXDXF(TestGlossaryBase):
 			reader.open("4-en-en-xdxf-css.xdxf")
 		reader.close()
 
+	def test_abbr_js(self):
+		from pyglossary.glossary_v2 import Glossary
+
+		fpath = self.newTempFilePath("abbr.xdxf")
+		with open(fpath, mode="w", encoding="utf-8") as file:
+			file.write(
+				"""<?xml version="1.0" encoding="UTF-8"?>
+<xdxf version="1.0">
+	<meta_info>
+		<full_name>Abbreviations</full_name>
+		<abbr_def>
+			<abbr_k>sb's</abbr_k>
+			<abbr_v>somebody's</abbr_v>
+		</abbr_def>
+	</meta_info>
+	<lexicon>
+		<ar>
+			<k>alpha</k>
+			<def>
+				<dtrn>first letter</dtrn>
+			</def>
+		</ar>
+	</lexicon>
+</xdxf>
+""",
+			)
+
+		glos = self.glos = Glossary()
+		glos.directRead(fpath, formatName="XdxfCss")
+		jsData = {entry.s_term: entry.data for entry in glos if entry.isData()}[
+			"js/xdxf.js"
+		]
+		self.assertEqual(
+			jsData.decode("utf-8").split("\n")[:2],
+			[
+				"const abbr_map = new Map();",
+				'abbr_map.set("sb\'s", "somebody\'s");',
+			],
+		)
+
 
 if __name__ == "__main__":
 	unittest.main()
