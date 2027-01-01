@@ -16,6 +16,31 @@
 
 - Do not automatically add anything to a module's `__all__` unless it is imported from another module.
 
+## Documentation
+
+### Command-line arguments
+
+Quote command-line arguments when needed, such as arguments containing brackets or spaces. In the character lists below, `\x20`, `\t`, `\n`, and `\r` denote space, tab, newline, and carriage return.
+
+#### Unix-like / POSIX shells (`sh`, `bash`, `zsh`)
+
+- Characters: `` \x20\t\n\r|&;()<>$\x60\x5c"'*?[]#~!{}=^ ``
+- Quoting: use `shlex.quote` or `shlex.join`.
+
+#### Windows (`cmd.exe` and PowerShell)
+
+- Do not use `shlex`; use platform-appropriate quoting. Prefer showing commands that take argv without a shell. `subprocess.list2cmdline` is only for CreateProcess/MSVCRT argv quoting, not `cmd.exe` metacharacters.
+- `cmd.exe`:
+  - Characters: `` \x20\t\n&|<>^"%!,;=*?\x5c ``
+  - Single quotes are literal characters, so `shlex.quote` quoting and `& | < > ^ %` protection fail.
+- PowerShell:
+  - Characters: `` \x20\t\n&|;(){}<>"'$\x60@,*?[]#~%? ``
+  - Simple single-quoted strings work, but embedded `'` needs `''`, and native-argument quoting differs.
+
+#### All platforms
+
+- NUL (`\x00`) cannot appear in any command-line argument.
+
 ## Plugin imports
 
 - Do not import one plugin from another plugin, or from any other part of the code base, except from that plugin's own tests. If shared code is needed, move it to a shared module instead. Only break this rule when the user explicitly asks for it.
