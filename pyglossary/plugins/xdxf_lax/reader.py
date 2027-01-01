@@ -47,6 +47,7 @@ from pyglossary.compress import (
 )
 from pyglossary.core import log
 from pyglossary.utils.io_utils import nullBinaryIO
+from pyglossary.utils.lxml_utils import remove_keep_tail
 from pyglossary.utils.text_utils import toStr
 from pyglossary.xdxf.py_transform import XdxfTransformer
 from pyglossary.xdxf.xsl_transform import XslXdxfTransformer
@@ -193,7 +194,7 @@ class Reader:
 			if self._htmlTr:
 				if not self._word_title:
 					for titleElement in article.findall("k"):
-						article.remove(titleElement)
+						remove_keep_tail(titleElement)
 				defi = self._htmlTr.transform(article)
 				defiFormat = "h"
 			else:

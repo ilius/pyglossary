@@ -46,7 +46,7 @@ from pyglossary.compress import (
 )
 from pyglossary.core import log
 from pyglossary.utils.io_utils import nullBinaryIO
-from pyglossary.utils.lxml_utils import drop_previous_siblings
+from pyglossary.utils.lxml_utils import drop_previous_siblings, remove_keep_tail
 from pyglossary.utils.text_utils import toStr
 
 __all__ = ["Reader"]
@@ -205,7 +205,7 @@ class Reader:
 			if self._htmlTr:
 				if not self._word_title:
 					for titleElement in article.findall("k"):
-						article.remove(titleElement)
+						remove_keep_tail(titleElement)
 				defi = self._htmlTr.transform(article)
 				defiFormat = "h"
 			else:

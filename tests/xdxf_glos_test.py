@@ -173,6 +173,35 @@ class TestGlossaryXDXF(TestGlossaryBase):
 			self.downloadFile("4-en-en-xdxf-raw.txt"),
 		)
 
+	def test_text_after_k(self):
+		from pyglossary.glossary_v2 import Glossary
+
+		filename = self.newTempFilePath("text-after-k.xdxf")
+		with open(filename, "w", encoding="utf-8") as file:
+			file.write(
+				'<?xml version="1.0" encoding="UTF-8"?>\n'
+				'<xdxf lang_from="ENG" lang_to="ENG" format="visual">\n'
+				"<full_name>Test</full_name>\n"
+				"<description>Test</description>\n"
+				"<ar><k>home</k>\nplace to live</ar>\n"
+				"<ar><k>go</k><k>went</k> to <b>move</b> on</ar>\n"
+				"</xdxf>\n",
+			)
+		for xsl in (False, True):
+			with self.subTest(xsl=xsl):
+				glos = self.glos = Glossary()
+				glos.directRead(filename, formatName="Xdxf", xsl=xsl)
+				self.assertEqual(
+					[(entry.l_term, entry.defi) for entry in glos],
+					[
+						(["home"], '<div class="article">place to live</div>'),
+						(
+							["go", "went"],
+							'<div class="article">to <b>move</b> on</div>',
+						),
+					],
+				)
+
 	def test_reader_api(self):
 		from pyglossary.glossary_v2 import Glossary
 		from pyglossary.plugins.xdxf.reader import Reader
