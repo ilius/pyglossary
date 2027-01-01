@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 
 from pyglossary.core import exc_note, pip
 from pyglossary.utils.io_utils import nullTextIO
+from pyglossary.utils.text_utils import joinByBar
 
 if TYPE_CHECKING:
 	import io
@@ -79,6 +80,6 @@ class Writer:
 					entry.save(filename + "_res")
 				continue
 			file.write(
-				f'msgid "{po_escape(entry.s_term)}"\n'
+				f'msgid "{po_escape(joinByBar(entry.l_term))}"\n'
 				f'msgstr "{po_escape(entry.defi)}"\n\n',
 			)
