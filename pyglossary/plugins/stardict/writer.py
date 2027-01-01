@@ -116,7 +116,7 @@ class Writer:
 		self._glos = glos
 		self._filename = ""
 		self._resDir = ""
-		self._openMultipartFiles: list[io.BufferedWriter] = []
+		self._currentPartFiles: _PartFiles | None = None
 		self._sourceLang: Lang | None = None
 		self._targetLang: Lang | None = None
 		self._p_pattern = re.compile(
@@ -143,11 +143,11 @@ class Writer:
 	)
 
 	def finish(self) -> None:
+		self._closePartFiles()
 		self._filename = ""
 		self._resDir = ""
 		self._sourceLang = None
 		self._targetLang = None
-		self._openMultipartFiles = []
 
 	def partBasePath(self, partIndex: int) -> str:
 		if partIndex <= 0:
@@ -316,11 +316,13 @@ class Writer:
 		partFiles.dictFile.close()
 		partFiles.idxFile.close()
 
+		synWordCount = len(partFiles.altIndexList)
 		self.writeSynFile(partFiles.altIndexList, fileBasePath)
+		partFiles.altIndexList.close()
 		partNumber = partState.partIndex + 1 if partState.multiPart else None
 		self.writeIfoFile(
 			partState.entryCount,
-			len(partFiles.altIndexList),
+			synWordCount,
 			fileBasePath,
 			partNumber=partNumber,
 		)
@@ -332,10 +334,12 @@ class Writer:
 			runDictzip(syn_file)
 
 	def _closePartFiles(self) -> None:
-		for partFile in self._openMultipartFiles:
-			if not partFile.closed:
-				partFile.close()
-		self._openMultipartFiles = []
+		if self._currentPartFiles is None:
+			return
+		self._currentPartFiles.dictFile.close()
+		self._currentPartFiles.idxFile.close()
+		self._currentPartFiles.altIndexList.close()
+		self._currentPartFiles = None
 
 	def _writeMultipartMain(
 		self,
@@ -345,8 +349,7 @@ class Writer:
 		dictMarkMax = self.dictMarkMax()
 
 		partState = _MultipartState()
-		partFiles = self._openPartFiles(partState.partIndex)
-		self._openMultipartFiles[:] = [partFiles.dictFile, partFiles.idxFile]
+		partFiles = self._currentPartFiles = self._openPartFiles(partState.partIndex)
 		while True:
 			entry = yield
 			if entry is None:
@@ -364,8 +367,9 @@ class Writer:
 				self._finishPart(partState, partFiles)
 				partState.partIndex += 1
 				log.info(f"Creating {self.partBasePath(partState.partIndex)}")
-				partFiles = self._openPartFiles(partState.partIndex)
-				self._openMultipartFiles[:] = [partFiles.dictFile, partFiles.idxFile]
+				partFiles = self._currentPartFiles = self._openPartFiles(
+					partState.partIndex,
+				)
 				partState.resetPart()
 
 			partState.entryIndex += 1
