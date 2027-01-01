@@ -52,8 +52,10 @@ class Writer(StdWriter):
 		if not dictFile.closed:
 			dictFile.close()
 		self._openMultipartFiles.clear()
+		count = len(idxBlockList)
 		self.writeIdxFile(idxBlockList, fileBasePath)
-		self.writeIfoFile(len(idxBlockList), 0, fileBasePath, partNumber=partNumber)
+		idxBlockList.close()
+		self.writeIfoFile(count, 0, fileBasePath, partNumber=partNumber)
 		if self._dictzip:
 			runDictzip(f"{fileBasePath}.dict")
 
@@ -115,6 +117,7 @@ class Writer(StdWriter):
 				partNumber=partIndex + 1 if multiPart else None,
 			)
 		finally:
+			idxBlockList.close()
 			self._closePartFiles()
 
 	def writeCompact(
