@@ -38,8 +38,8 @@ override_dh_auto_install:
 
 	install -Dm644 res/pyglossary-256x256.png \
 		debian/$(PACKAGE)/usr/share/icons/hicolor/256x256/apps/pyglossary.png
-	install -Dm644 res/pyglossary.svg \
-		debian/$(PACKAGE)/usr/share/icons/hicolor/scalable/apps/pyglossary.svg
+	install -Dm644 res/pyglossary.png \
+		debian/$(PACKAGE)/usr/share/icons/hicolor/64x64/apps/pyglossary.png
 	install -Dm644 pkg/pyglossary.desktop \
 		debian/$(PACKAGE)/usr/share/applications/pyglossary.desktop
 

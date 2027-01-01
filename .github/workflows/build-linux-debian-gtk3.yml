@@ -29,7 +29,6 @@ jobs:
           submodules: true
           fetch-depth: 0
           fetch-tags: true
-          lfs: true
 
       - name: Install packaging and runtime dependencies
         run: |

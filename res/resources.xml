@@ -1,23 +1,18 @@
 <?xml version="1.0"?>
 <resources>
-	<resource path="pyglossary.svg">
+	<resource path="pyglossary.png">
 		<author>Saeed Rasooli</author>
 		<license>GNU GPLv2</license>
-		<source></source>
+		<source>https://raw.githubusercontent.com/wiki/ilius/pyglossary/res/pyglossary.svg</source>
 		<comment>
 			Created based on QStarDict logo and Python logo.
 			Python logo is a trademark of Python Software Foundation: https://www.python.org/psf/trademarks/
 		</comment>
 	</resource>
-	<resource path="pyglossary.png">
-		<author>Saeed Rasooli</author>
-		<license>GNU GPLv2</license>
-		<source>pyglossary.svg</source>
-	</resource>
 	<resource path="pyglossary.ico">
 		<author>Saeed Rasooli</author>
 		<license>GNU GPLv2</license>
-		<source>pyglossary.svg</source>
+		<source>https://raw.githubusercontent.com/wiki/ilius/pyglossary/res/pyglossary.svg</source>
 	</resource>
 	<resource path="dialog-information.png">
 		<author>Oxygen Icons</author>

@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 
 
-import logging
 import os
 import re
 import sys
@@ -11,7 +10,6 @@ from os.path import dirname, isdir, join
 from setuptools import find_packages, setup
 
 VERSION = "5.6.0"
-log = logging.getLogger("root")
 relRootDir = "share/pyglossary"
 
 
@@ -47,29 +45,6 @@ def getPipSafeVersion() -> str:
 	return VERSION
 
 
-def checkoutGitLfsFiles() -> None:
-	if not isdir(".git"):
-		return
-	import subprocess
-
-	try:
-		subprocess.run(
-			["git", "lfs", "checkout"],
-			check=True,
-			stdout=subprocess.DEVNULL,
-			stderr=subprocess.DEVNULL,
-		)
-	except (subprocess.CalledProcessError, OSError):
-		log.warning(
-			"git-lfs is not installed or failed; "
-			"LFS-tracked files (e.g. res/pyglossary.svg) may be "
-			"packaged as pointer files"
-		)
-
-
-checkoutGitLfsFiles()
-
-
 root_data_file_names = [
 	"about",
 	"LICENSE",
@@ -81,14 +56,10 @@ root_data_file_names = [
 	"config.json",
 ]
 
-res_files = (
-	glob("res/*.png")
-	+ glob("res/*.svg")
-	+ [
-		"res/pyglossary.ico",
-		"res/resources.xml",
-	]
-)
+res_files = glob("res/*.png") + [
+	"res/pyglossary.ico",
+	"res/resources.xml",
+]
 
 sep = "\\\\" if os.sep == "\\" else os.sep
 
