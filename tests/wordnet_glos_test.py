@@ -109,6 +109,34 @@ class TestGlossaryWordNet(TestGlossaryBase):
 		self.assertIn('<cite class="ex">quoted example</cite>', article)
 		self.assertNotIn("<tag>", article)
 
+	def test_semantic_pointers_with_same_symbol(self):
+		inputDir = join(self.tempDir, "two-hypernyms")
+		os.makedirs(inputDir)
+		header = "  header\n"
+		lines = [header]
+		offset = len(header)
+		for word in ("organism", "causal_agent"):
+			line = f"{offset:08d} 03 n 01 {word} 0 000 | gloss\n"
+			lines.append(line)
+			offset += len(line)
+		lines.append(
+			f"{offset:08d} 03 n 01 person 0 002"
+			f" @ {len(header):08d} n 0000 @ {len(header) + len(lines[1]):08d} n 0000"
+			" | a human being\n",
+		)
+		with open(join(inputDir, "data.noun"), "w", encoding="utf-8") as file:
+			file.writelines(lines)
+		wordnet = WordNet(inputDir, "green")
+		with contextlib.redirect_stdout(io.StringIO()):
+			wordnet.prepare()
+		articles = dict(wordnet.process())
+		self.assertIn(
+			'<small class="co">Hypernyms:</small> '
+			'<a href="organism">organism</a>, '
+			'<a href="causal agent">causal agent</a>',
+			articles["person"],
+		)
+
 	def test_prepare_progress_output(self):
 		inputDir = join(self.tempDir, "many-synsets")
 		os.makedirs(inputDir)
