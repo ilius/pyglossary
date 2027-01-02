@@ -295,11 +295,10 @@ class WordNet:
 			symbol_desc = self._pointerDescription(synset, symbol)
 			referenced_synset = self._readSynset(files, pointer)
 			if pointer.source == pointer.target == 0:
-				pointers[symbol_desc] = [
-					w for w in referenced_synset.words if w not in words
-				]
+				referenced_words = [w for w in referenced_synset.words if w not in words]
 			else:
-				referenced_word = referenced_synset.words[pointer.target - 1]
+				referenced_words = [referenced_synset.words[pointer.target - 1]]
+			for referenced_word in referenced_words:
 				if referenced_word not in pointers[symbol_desc]:
 					pointers[symbol_desc].append(referenced_word)
 		return pointers
