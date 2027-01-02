@@ -32,6 +32,7 @@ from __future__ import annotations
 # mypy: ignore-errors
 import re
 import typing
+from json import dumps
 from os.path import join
 from typing import TYPE_CHECKING, cast
 
@@ -234,13 +235,15 @@ class Reader:
 			abbr_v_text = ""
 			for child in abbr_def.iterchildren():
 				if child.tag == "abbr_k":
-					abbr_k_list.append(self._htmlTr.stringify_children(child))
+					abbr_k_list.append(self._htmlTr.stringify_children(child).strip())
 				if child.tag == "abbr_v":
-					abbr_v_text = self._htmlTr.stringify_children(child)
-			# TODO escape apostrophes
+					abbr_v_text = self._htmlTr.stringify_children(child).strip()
 			for abbr_k in abbr_k_list:
 				if abbr_k and abbr_v_text:
-					abbr_map_js += f"abbr_map.set('{abbr_k}', '{abbr_v_text}');\n"
+					abbr_map_js += (
+						f"abbr_map.set({dumps(abbr_k, ensure_ascii=False)}, "
+						f"{dumps(abbr_v_text, ensure_ascii=False)});\n"
+					)
 		with open(join(rootDir, "pyglossary", "xdxf", "xdxf.js"), "rb") as js_file:
 			return abbr_map_js.encode(encoding="utf-8") + js_file.read()
 
