@@ -78,10 +78,11 @@ class TestGlossaryStarDictBase(TestGlossaryErrorsBase):
 		sha1sumDict,
 		dictzip=False,
 		config=None,
+		ext=".zip",
 		**convertArgs,
 	):
 		inputFilename = self.downloadFile(f"{fname}.txt")
-		outputFilename = self.newTempFilePath(f"{fname}.zip")
+		outputFilename = self.newTempFilePath(f"{fname}{ext}")
 
 		glos = self.glos = Glossary()
 
@@ -234,11 +235,13 @@ class TestGlossaryStarDict(TestGlossaryStarDictBase):
 			"100-en-fa.syn": "fcefc76628fed18b84b9aa83cd7139721b488545",
 		}
 		for sqlite in (None, False, True):
-			self.convert_txt_stardict_zip(
-				"100-en-fa",
-				sha1sumDict=sha1sumDict,
-				sqlite=sqlite,
-			)
+			for ext in (".zip", ".ifo.zip"):
+				self.convert_txt_stardict_zip(
+					"100-en-fa",
+					sha1sumDict=sha1sumDict,
+					ext=ext,
+					sqlite=sqlite,
+				)
 
 	def test_convert_txt_stardict_2(self):
 		for sqlite in (None, False, True):
