@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+	<file source-language="en" target-language="en" datatype="html" original="sample.html">
+		<body>
+			<trans-unit id="1">
+				<source>save <g id="1">file</g> as</source>
+				<target>click <g id="1">the <mrk mtype="term">Save</mrk> button</g> now</target>
+			</trans-unit>
+			<trans-unit id="2">
+				<source><x id="1"/>picture</source>
+				<target><bpt id="1">&lt;i&gt;</bpt>an image<ept id="1">&lt;/i&gt;</ept> &amp; more</target>
+			</trans-unit>
+			<trans-unit id="3">
+				<source>isolated</source>
+				<target><it id="1" pos="open">&lt;b&gt;</it>one <bx id="2"/>two<ex id="2"/> three</target>
+			</trans-unit>
+			<trans-unit id="4">
+				<source>footnote</source>
+				<target>a note<ph id="1">{\fn <sub>text of the note</sub>}</ph> in a page</target>
+			</trans-unit>
+			<trans-unit id="5">
+				<source>comment</source>
+				<target>before <!-- hidden -->after</target>
+			</trans-unit>
+			<trans-unit id="6">
+				<source>only codes</source>
+				<target><x id="1"/></target>
+			</trans-unit>
+		</body>
+	</file>
+</xliff>

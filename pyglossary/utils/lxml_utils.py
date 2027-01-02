@@ -2,8 +2,9 @@
 Helpers for streaming lxml trees.
 
 Contains the sibling-cleanup helper used by ``iterparse`` based readers to
-release elements that have already been processed, and a helper to remove an
-element while keeping the text that follows it.
+release elements that have already been processed, a helper to remove an
+element while keeping the text that follows it, and a helper to get the text of
+a translation segment without its native codes.
 """
 
 from __future__ import annotations
@@ -14,7 +15,10 @@ if TYPE_CHECKING:
 	from pyglossary.stubs.lxml_types import Element
 
 
-__all__ = ["drop_previous_siblings", "remove_keep_tail"]
+__all__ = ["drop_previous_siblings", "remove_keep_tail", "segment_text"]
+
+# TMX and XLIFF 1.2 inline elements that hold native codes, not text
+_NATIVE_CODE_TAGS = frozenset({"bpt", "ept", "it", "ph", "ut"})
 
 
 def drop_previous_siblings(elem: Element) -> None:
@@ -47,3 +51,22 @@ def remove_keep_tail(elem: Element) -> None:
 		else:
 			parent.text = tail.lstrip()
 	parent.remove(elem)
+
+
+def segment_text(elem: Element) -> str:
+	"""
+	Return the text of a TMX or XLIFF segment, including its inline elements.
+
+	The content of elements that hold native codes (such as ``<ph>``) and of
+	comments is skipped, but the text that follows them is kept.
+	"""
+	parts = [elem.text or ""]
+	for child in elem:
+		# the tag of a comment or processing instruction is not a string
+		if (
+			isinstance(child.tag, str)
+			and child.tag.rpartition("}")[2] not in _NATIVE_CODE_TAGS
+		):
+			parts.append(segment_text(child))
+		parts.append(child.tail or "")
+	return "".join(parts)

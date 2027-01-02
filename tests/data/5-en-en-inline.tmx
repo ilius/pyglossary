@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tmx version="1.4">
+	<header
+		creationtool="SampleTool"
+		creationtoolversion="1.0"
+		segtype="phrase"
+		adminlang="en"
+		srclang="en-US"
+		datatype="html"/>
+	<body>
+		<tu>
+			<tuv xml:lang="en-US">
+				<seg>save <hi type="term">file</hi> as</seg>
+			</tuv>
+			<tuv xml:lang="en-GB">
+				<seg>click <bpt i="1">&lt;b&gt;</bpt>Save<ept i="1">&lt;/b&gt;</ept> now</seg>
+			</tuv>
+		</tu>
+		<tu>
+			<tuv xml:lang="en-US">
+				<seg><ph>&lt;img/&gt;</ph>picture</seg>
+			</tuv>
+			<tuv xml:lang="en-GB">
+				<seg><it pos="begin">&lt;i&gt;</it>an image<ut>{\b}</ut> &amp; more</seg>
+			</tuv>
+		</tu>
+		<tu>
+			<tuv xml:lang="en-US">
+				<seg>nested</seg>
+			</tuv>
+			<tuv xml:lang="en-GB">
+				<seg>a <hi>b <hi>c</hi><ph>&lt;br/&gt;</ph> d</hi> e</seg>
+			</tuv>
+		</tu>
+		<tu>
+			<tuv xml:lang="en-US">
+				<seg>footnote</seg>
+			</tuv>
+			<tuv xml:lang="en-GB">
+				<seg>a note<ph>{\fn <sub>text of the note</sub>}</ph> in a page</seg>
+			</tuv>
+		</tu>
+		<tu>
+			<tuv xml:lang="en-US">
+				<seg>comment</seg>
+			</tuv>
+			<tuv xml:lang="en-GB">
+				<seg>before <!-- hidden -->after</seg>
+			</tuv>
+		</tu>
+		<tu>
+			<tuv xml:lang="en-US">
+				<seg>only codes</seg>
+			</tuv>
+			<tuv xml:lang="en-GB">
+				<seg><ph>&lt;br/&gt;</ph></seg>
+			</tuv>
+		</tu>
+	</body>
+</tmx>
