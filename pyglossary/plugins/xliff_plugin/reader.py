@@ -23,7 +23,7 @@ from lxml import etree as ET
 from pyglossary.compress import compressionOpen, stdCompressions
 from pyglossary.core import log
 from pyglossary.utils.io_utils import nullBinaryIO
-from pyglossary.utils.lxml_utils import drop_previous_siblings
+from pyglossary.utils.lxml_utils import drop_previous_siblings, segment_text
 
 __all__ = ["Reader"]
 
@@ -109,8 +109,8 @@ class Reader:
 					if not (source_elem and target_elem):
 						continue
 
-					source_text = source_elem[0].text or ""
-					target_text = target_elem[0].text or ""
+					source_text = segment_text(source_elem[0])
+					target_text = segment_text(target_elem[0])
 
 					if not source_text or not target_text:
 						continue

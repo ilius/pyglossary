@@ -1,0 +1,8 @@
+##name	5-en-en-inline.xlf
+##sourceLang	English
+##targetLang	English
+save file as	click the Save button now
+picture	an image &amp; more
+isolated	one two three
+footnote	a note in a page
+comment	before after
